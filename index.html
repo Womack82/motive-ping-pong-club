@@ -91,6 +91,41 @@ main{padding-block:24px 48px}
 .badge.fini{background:var(--ball);color:#fff}
 .empty{color:var(--mute);text-align:center;padding:24px 0}
 </style>
+<style>
+.tabs{display:flex;gap:6px;margin-bottom:20px;background:var(--card);border-radius:12px;padding:4px;max-width:720px}
+.tabs[hidden]{display:none}
+.tabs a{flex:1;text-align:center;padding:10px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:600}
+.tabs a[aria-current=page]{background:var(--table);color:#fff}
+.rk{flex:none;vertical-align:-5px;margin-right:6px}
+.champ .rk circle{stroke:#fff;stroke-width:1.6}
+#roster[hidden]{display:none}
+#roster{max-width:720px}
+#roster .addrow{margin-bottom:20px}
+.rlist{display:grid;gap:8px}
+.rc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:10px 16px;min-height:64px;border-radius:14px;background:var(--card)}
+.rc .rk{margin:0}
+.rc .tx{flex:1;min-width:0}
+.rc b{display:block;font-size:18px;overflow-wrap:anywhere}
+.rc small{color:var(--mute);font-weight:400;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{min-height:40px;padding:0 12px;display:inline-flex;align-items:center;border-radius:999px;background:var(--bg)}
+.chip.all{background:var(--table);border-color:var(--table);color:#fff}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.sw{width:44px;height:44px;min-height:0;border-radius:50%;padding:0;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
+.sw.custom{position:relative;overflow:hidden;background:conic-gradient(#e33,#eb0,#3b3,#1bd,#36e,#c3c,#e33)}
+.sw.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.field{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg);color:var(--ink);margin-bottom:12px}
+.rprev{display:flex;justify-content:center;margin:0 0 8px}
+</style>
+<nav id="tabs" class="tabs" hidden><a href="#" data-tab="home">Tournois</a><a href="#joueurs" data-tab="roster">Joueurs</a></nav>
+<section id="roster" hidden>
+  <form id="rform" class="addrow" autocomplete="off">
+    <input id="rinput" placeholder="Nom du joueur" aria-label="Nouveau joueur">
+    <button class="primary" type="submit">Ajouter</button>
+  </form>
+  <div id="rlist" class="rlist"></div>
+</section>
 <section id="home" hidden>
   <button type="button" class="primary newt" data-act="new">+ Nouveau tournoi</button>
   <div id="hlist"></div>
@@ -103,6 +138,7 @@ main{padding-block:24px 48px}
       <button class="primary" type="submit">Ajouter</button>
     </form>
     <ul id="plist"></ul>
+    <div id="pick"></div>
     <p class="note" id="samplenote">Joueurs d'exemple : supprime-les ou <button type="button" data-act="clearp" style="min-height:32px;padding:0 10px">vide la liste</button></p>
   </div>
   <div class="panel">
@@ -234,10 +270,20 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fresh=()=>({name:'Tournoi de ping-pong',players:SAMPLE.map((n,i)=>({id:'p'+i,n})),sample:true,seq:SAMPLE.length,format:'elim',bestOf:3,shuffle:true,nGroups:2,nQual:2,started:false,matches:[],rounds:0,groups:[],ko:[],koR:0,koKey:null});
 const K2='pingpong-tournois-v2';
-let DB={list:[]}, S=null, modal=null;
+let DB={list:[],roster:[]}, S=null, modal=null, VIEW='home';
+const COLORS=[['#d7263d','Rouge'],['#1b1b1f','Noir'],['#1f6fd1','Bleu'],['#2a9d4b','Vert'],['#ff7a1a','Orange'],['#7b4bd1','Violet'],['#e64fa0','Rose'],['#e8b500','Jaune'],['#14a3a3','Turquoise'],['#8a8f98','Gris']];
+const racket=(c,s=20)=>`<svg class="rk" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 15l5.5 5.5" stroke="#c08a52" stroke-width="4" stroke-linecap="round"/><circle cx="9.5" cy="9.5" r="7.5" fill="${esc(c)}" stroke="rgba(127,127,127,.6)" stroke-width="1"/></svg>`;
+const rosterOf=p=>p&&p.rid?DB.roster.find(r=>r.id===p.rid)||null:null;
+const pObj=id=>S.players.find(p=>p.id===id);
+const pcol=id=>{const r=rosterOf(pObj(id));return r?r.c:'#8a8f98'};
+const nm=id=>id==null?'':racket(pcol(id))+esc(pn(id));
+function nextColor(){const cnt=COLORS.map(([c])=>DB.roster.filter(r=>r.c===c).length),m=Math.min(...cnt);return COLORS[cnt.indexOf(m)][0]}
+const rosterFind=n=>{const k=n.trim().toLocaleLowerCase('fr');return DB.roster.find(r=>r.n.toLocaleLowerCase('fr')===k)};
+function rosterAdd(n){let r=rosterFind(n);if(!r){r={id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:n.trim().slice(0,40),c:nextColor()};DB.roster.push(r)}return r}
+function addToT(r){if(!S.players.some(p=>p.rid===r.id))S.players.push({id:'p'+(S.seq++),n:r.n,rid:r.id})}
 
 function save(){try{localStorage.setItem(K2,JSON.stringify(DB))}catch(e){}}
-const pn=id=>id==null?null:(S.players.find(p=>p.id===id)||{n:'?'}).n;
+const pn=id=>{if(id==null)return null;const p=S.players.find(x=>x.id===id);if(!p)return'?';const r=rosterOf(p);return r?r.n:p.n};
 const need=()=>Math.ceil(S.bestOf/2);
 const isPE=()=>S.format==='pe';
 const allMs=()=>S.matches.concat(S.ko||[]);
@@ -413,7 +459,7 @@ function awards(){
 }
 function awardsHtml(){
   const a=awards();if(!a)return'';
-  return`<h2 class="sect">Récompenses</h2><div class="agrid">${a.list.map(w=>`<div class="aw"><span class="em" aria-hidden="true">${w.e}</span><div><p class="at">${w.t}</p><h3>${esc(pn(w.id))}</h3><p class="ax">${w.x}</p></div></div>`).join('')}</div>
+  return`<h2 class="sect">Récompenses</h2><div class="agrid">${a.list.map(w=>`<div class="aw"><span class="em" aria-hidden="true">${w.e}</span><div><p class="at">${w.t}</p><h3>${nm(w.id)}</h3><p class="ax">${w.x}</p></div></div>`).join('')}</div>
   <div class="panel facts"><h2>Faits du tournoi</h2><ul>${a.facts.map(f=>`<li>${f}</li>`).join('')}</ul></div>`;
 }
 function koName(r,R){
@@ -446,21 +492,49 @@ function renderHome(){
   const sec=(st,title)=>{const l=info.filter(x=>x.st===st);return l.length?`<h2 class="hsec">${title}</h2><div class="hlist">${l.map(x=>x.html).join('')}</div>`:''};
   $('hlist').innerHTML=DB.list.length?sec('cours','En cours')+sec('prep','En préparation')+sec('fini','Terminés'):'<p class="empty">Aucun tournoi pour l’instant.</p>';
 }
+function renderRoster(){
+  document.title='Joueurs';
+  $('tname').textContent='Joueurs';$('tname').contentEditable='false';$('tname').removeAttribute('role');
+  $('sub').textContent=DB.roster.length?`${plur(DB.roster.length,'joueur')} enregistré${DB.roster.length>1?'s':''} · touche un joueur pour changer sa couleur`:'Ajoute les joueurs une fois, retrouve-les dans chaque tournoi.';
+  const stat={};DB.roster.forEach(r=>stat[r.id]={t:0,w:0,v:0});
+  DB.list.forEach(t=>withT(t,()=>{
+    t.players.forEach(p=>{if(p.rid&&stat[p.rid])stat[p.rid].t++});
+    allMs().forEach(m=>{if(m.w!=null&&!m.bye){const r=pObj(m.w)?.rid;if(r&&stat[r])stat[r].v++}});
+    const c=champion();const r=c!=null&&pObj(c)?.rid;if(r&&stat[r])stat[r].w++;
+  }));
+  const l=[...DB.roster].sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+  $('rlist').innerHTML=l.length?l.map(r=>{const st=stat[r.id];return`<button type="button" class="rc" data-r="${esc(r.id)}">${racket(r.c,36)}<span class="tx"><b>${esc(r.n)}</b><small>${st.t?plur(st.t,'tournoi')+' · '+plur(st.v,'victoire')+(st.w?' · 🏆 '+plur(st.w,'titre'):''):'Pas encore de tournoi'}</small></span><span class="chev" aria-hidden="true" style="font-size:26px;color:var(--mute)">›</span></button>`}).join(''):'<p class="empty">Aucun joueur pour l’instant.</p>';
+}
+function editPlayer(id){const r=DB.roster.find(x=>x.id===id);if(!r)return;modal={rid:id,n:r.n,c:r.c};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}
+function drawPlayer(){
+  const known=COLORS.some(([c])=>c===modal.c);
+  $('dlg').innerHTML=`<h2>Modifier le joueur</h2>
+  <div class="rprev">${racket(modal.c,72)}</div>
+  <input id="rname" class="field" value="${esc(modal.n)}" maxlength="40" aria-label="Nom">
+  <p class="lbl">Couleur de la raquette</p>
+  <div class="swatches">${COLORS.map(([c,l])=>`<button type="button" class="sw" style="background:${c}" data-col="${c}" aria-label="${l}" aria-pressed="${c===modal.c}"></button>`).join('')}<label class="sw custom" aria-pressed="${!known}" title="Autre couleur"><input type="color" id="rcol" value="${esc(modal.c)}" aria-label="Autre couleur"></label></div>
+  <p id="derr" role="alert"></p>
+  <div class="acts"><button type="button" data-act="rdel">Supprimer</button><button type="button" data-act="close">Annuler</button><button type="button" class="primary" data-act="rsave">Enregistrer</button></div>`;
+  $('rcol').addEventListener('input',e=>{modal.n=$('rname').value;modal.c=e.target.value;drawPlayer()});
+}
 function newTournament(){
   const last=DB.list[0],now=Date.now();
   const t={...fresh(),id:'t'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,name:'Tournoi du '+dateFr(now)};
+  if(!last&&DB.roster.length)Object.assign(t,{players:[],sample:false});
   if(last){Object.assign(t,{players:last.players.map(p=>({...p})),seq:last.seq,sample:last.sample,format:last.format,bestOf:last.bestOf,shuffle:last.shuffle,nGroups:last.nGroups,nQual:last.nQual})}
   DB.list.unshift(t);save();location.hash='#t/'+t.id;
 }
 function route(){
   const m=location.hash.match(/^#t\/(.+)$/);
+  VIEW=location.hash==='#joueurs'?'roster':'home';
   S=m?DB.list.find(t=>t.id===decodeURIComponent(m[1]))||null:null;
   if(m&&!S){location.hash='';return}
   close();render();window.scrollTo({top:0});
 }
 function render(){
-  $('home').hidden=!!S;$('back').hidden=!S;
-  if(!S){$('setup').hidden=$('play').hidden=true;renderHome();save();return}
+  $('home').hidden=!!S||VIEW!=='home';$('roster').hidden=!!S||VIEW!=='roster';$('tabs').hidden=!!S;$('back').hidden=!S;
+  document.querySelectorAll('[data-tab]').forEach(a=>a.dataset.tab===VIEW?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(!S){$('setup').hidden=$('play').hidden=true;VIEW==='roster'?renderRoster():renderHome();save();return}
   document.title=S.name;
   $('tname').contentEditable='plaintext-only';$('tname').setAttribute('role','textbox');
   if(document.activeElement!==$('tname'))$('tname').textContent=S.name;
@@ -474,7 +548,9 @@ function render(){
 function renderSetup(){
   const n=S.players.length;
   $('pcount').textContent='('+n+')';
-  $('plist').innerHTML=S.players.map(p=>`<li><span>${esc(p.n)}</span><button type="button" data-del="${esc(p.id)}" aria-label="Retirer ${esc(p.n)}">×</button></li>`).join('');
+  $('plist').innerHTML=S.players.map(p=>`<li><span>${nm(p.id)}</span><button type="button" data-del="${esc(p.id)}" aria-label="Retirer ${esc(pn(p.id))}">×</button></li>`).join('');
+  const avail=DB.roster.filter(r=>!S.players.some(p=>p.rid===r.id)).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+  $('pick').innerHTML=avail.length?`<p class="lbl" style="margin-top:18px">Joueurs enregistrés : touche pour ajouter</p><div class="chips">${avail.map(r=>`<button type="button" class="chip" data-pick="${esc(r.id)}">${racket(r.c)}${esc(r.n)}</button>`).join('')}${avail.length>1?'<button type="button" class="chip all" data-pick="*">Tout ajouter</button>':''}</div>`:'';
   $('samplenote').hidden=!S.sample;
   document.querySelectorAll('[data-fmt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fmt===S.format));
   document.querySelectorAll('[data-bo]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bo===S.bestOf));
@@ -496,7 +572,7 @@ function card(m){
   const play=m.a!=null&&m.b!=null&&!m.bye;
   const row=(id,s)=>{
     const cls=id==null?'tbd':(m.w!=null&&m.w===id?'w':'');
-    const label=id==null?(m.bye?'exempt':'à déterminer'):esc(pn(id));
+    const label=id==null?(m.bye?'exempt':'à déterminer'):nm(id);
     return `<span class="p ${cls}"><span>${label}</span><b>${m.bye||s==null?'':s}</b></span>`;
   };
   const todo=play&&m.w==null;
@@ -508,7 +584,7 @@ function bracketHtml(ms,R){
   return h+'</div>';
 }
 function tableHtml(st,isQ){
-  return `<table><thead><tr><th>#</th><th>Joueur</th><th>J</th><th>V</th><th>D</th><th>Sets</th></tr></thead><tbody>${st.map((s,i)=>`<tr class="${isQ(s,i)?'q':''}"><td>${i+1}</td><td>${esc(s.n)}</td><td>${s.j}</td><td>${s.v}</td><td>${s.d}</td><td>${s.sp}-${s.sc}</td></tr>`).join('')}</tbody></table>`;
+  return `<table><thead><tr><th>#</th><th>Joueur</th><th>J</th><th>V</th><th>D</th><th>Sets</th></tr></thead><tbody>${st.map((s,i)=>`<tr class="${isQ(s,i)?'q':''}"><td>${i+1}</td><td>${nm(s.id)}</td><td>${s.j}</td><td>${s.v}</td><td>${s.d}</td><td>${s.sp}-${s.sc}</td></tr>`).join('')}</tbody></table>`;
 }
 function roundsHtml(ms,ids){
   let h='';const R=nRounds(ms);
@@ -516,7 +592,7 @@ function roundsHtml(ms,ids){
     const rm=ms.filter(m=>m.r===r);
     const inm=new Set(rm.flatMap(m=>[m.a,m.b]));
     const rest=ids.filter(id=>!inm.has(id)).map(id=>esc(pn(id)));
-    h+=`<div class="round"><h3>Tour ${r+1}</h3>${rest.length?`<p class="rest">Au repos : ${rest.join(', ')}</p>`:''}${rm.map(m=>`<button type="button" class="rm${m.w==null?' todo':''}" data-m="${m.id}"><span class="${m.w===m.a?'won':''}">${esc(pn(m.a))}</span><span class="sc">${m.w==null?'–':m.sa+'–'+m.sb}</span><span class="${m.w===m.b?'won':''}">${esc(pn(m.b))}</span></button>`).join('')}</div>`;
+    h+=`<div class="round"><h3>Tour ${r+1}</h3>${rest.length?`<p class="rest">Au repos : ${rest.join(', ')}</p>`:''}${rm.map(m=>`<button type="button" class="rm${m.w==null?' todo':''}" data-m="${m.id}"><span class="${m.w===m.a?'won':''}">${nm(m.a)}</span><span class="sc">${m.w==null?'–':m.sa+'–'+m.sb}</span><span class="${m.w===m.b?'won':''}">${nm(m.b)}</span></button>`).join('')}</div>`;
   }
   return h;
 }
@@ -530,7 +606,7 @@ function renderPlay(){
     $('pinfo').textContent=d+' / '+t+' matchs joués · touche un match pour entrer le score';
   }
   const c=champion();
-  $('champ').innerHTML=c!=null?`<div class="champ"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M14 6h24v10a12 12 0 0 1-24 0z" fill="#fff"/><path d="M14 10H6a8 8 0 0 0 8 10M38 10h8a8 8 0 0 1-8 10" stroke="#fff" stroke-width="3" fill="none"/><rect x="23" y="28" width="6" height="10" fill="#fff"/><rect x="15" y="38" width="22" height="6" rx="2" fill="#fff"/></svg><div><p>Vainqueur du tournoi</p><h2>${esc(pn(c))}</h2></div></div>`+awardsHtml():'';
+  $('champ').innerHTML=c!=null?`<div class="champ"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M14 6h24v10a12 12 0 0 1-24 0z" fill="#fff"/><path d="M14 10H6a8 8 0 0 0 8 10M38 10h8a8 8 0 0 1-8 10" stroke="#fff" stroke-width="3" fill="none"/><rect x="23" y="28" width="6" height="10" fill="#fff"/><rect x="15" y="38" width="22" height="6" rx="2" fill="#fff"/></svg><div><p>Vainqueur du tournoi</p><h2>${racket(pcol(c),30)}${esc(pn(c))}</h2></div></div>`+awardsHtml():'';
   if(S.format==='elim'){
     $('board').innerHTML=bracketHtml(S.matches,S.rounds);
   }else if(S.format==='rr'){
@@ -616,8 +692,14 @@ $('addform').addEventListener('submit',e=>{
   e.preventDefault();
   const names=$('pinput').value.split(',').map(s=>s.trim()).filter(Boolean);
   if(!names.length)return;
-  names.forEach(n=>S.players.push({id:'p'+(S.seq++),n:n.slice(0,40)}));
+  names.forEach(n=>addToT(rosterAdd(n)));
   S.sample=false;$('pinput').value='';$('err').textContent='';render();$('pinput').focus();
+});
+$('rform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const names=$('rinput').value.split(',').map(s=>s.trim()).filter(Boolean);
+  if(!names.length)return;
+  names.forEach(n=>rosterAdd(n));$('rinput').value='';render();$('rinput').focus();
 });
 $('shuf').addEventListener('change',e=>{S.shuffle=e.target.checked;save()});
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))close()});
@@ -626,6 +708,9 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)close()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.pick){(d.pick==='*'?DB.roster:DB.roster.filter(r=>r.id===d.pick)).forEach(addToT);S.sample=false;render();return}
+  if(d.r){editPlayer(d.r);return}
+  if(d.col&&modal){modal.n=$('rname').value;modal.c=d.col;drawPlayer();return}
   if(d.del){S.players=S.players.filter(p=>p.id!==d.del);S.sample=false;render();return}
   if(d.fmt){S.format=d.fmt;$('err').textContent='';render();return}
   if(d.bo){S.bestOf=+d.bo;render();return}
@@ -641,6 +726,21 @@ document.addEventListener('click',e=>{
     case'start':start();break;
     case'reset':confirmReset();break;
     case'new':newTournament();break;
+    case'rsave':{
+      const n=$('rname').value.trim().slice(0,40),other=n&&rosterFind(n);
+      if(!n){$('derr').textContent='Le nom ne peut pas être vide.';return}
+      if(other&&other.id!==modal.rid){$('derr').textContent='Un autre joueur porte déjà ce nom.';return}
+      const r=DB.roster.find(x=>x.id===modal.rid);r.n=n;r.c=modal.c;
+      DB.list.forEach(t=>t.players.forEach(p=>{if(p.rid===r.id)p.n=n}));
+      close();render();break;
+    }
+    case'rdel':{
+      const r=DB.roster.find(x=>x.id===modal.rid);
+      modal={rdel:r.id};
+      $('dlg').innerHTML=`<h2>Supprimer ${esc(r.n)} ?</h2><p style="margin:0">Le joueur disparaît de la liste. Son nom reste dans les tournois déjà créés.</p><div class="acts"><button type="button" data-act="close">Annuler</button><button type="button" class="primary" data-act="rdodel">Supprimer</button></div>`;
+      break;
+    }
+    case'rdodel':DB.roster=DB.roster.filter(x=>x.id!==modal.rdel);close();render();break;
     case'del':
       modal={del:true};
       $('dlg').innerHTML=`<h2>Supprimer ce tournoi ?</h2><p style="margin:0">« ${esc(S.name)} » et tous ses scores seront effacés de cet appareil.</p><div class="acts"><button type="button" data-act="close">Annuler</button><button type="button" class="primary" data-act="dodel">Supprimer</button></div>`;
@@ -667,6 +767,12 @@ if(!localStorage.getItem(K2)){
   try{const old=JSON.parse(localStorage.getItem(K));
     if(old&&Array.isArray(old.players)&&(old.started||!old.sample))DB.list.push({...fresh(),...old,id:'t'+Date.now().toString(36),created:Date.now()});
   }catch(e){}
+  save();
+}
+if(!Array.isArray(DB.roster)){
+  // Crée la liste des joueurs à partir des tournois existants
+  DB.roster=[];
+  DB.list.filter(t=>t.started||!t.sample).forEach(t=>t.players.forEach(p=>{if(!p.rid)p.rid=rosterAdd(p.n).id}));
   save();
 }
 addEventListener('hashchange',route);
