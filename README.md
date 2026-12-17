@@ -1,4 +1,4 @@
-# tennis-table-tournament
+# Motive Ping Pong Club
 
 https://womack82.github.io/tennis-table-tournament/
 

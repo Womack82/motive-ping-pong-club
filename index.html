@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tournoi de ping-pong</title>
+<title>Motive Ping Pong Club</title>
 <meta name="description" content="Une app pour organiser un tournoi de tennis de table : on inscrit les joueurs, on choisit élimination directe ou poule unique (round robin), puis on saisit les scores en sets. Le tableau avance tout seul et le classement se calcule automatiquement.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
@@ -97,7 +97,7 @@ main{padding-block:24px 48px}
 .tabs a{flex:1;text-align:center;padding:10px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:600}
 .tabs a[aria-current=page]{background:var(--table);color:#fff}
 .rk{flex:none;vertical-align:-5px;margin-right:6px}
-.champ .rk circle{stroke:#fff;stroke-width:1.6}
+.champ .rk .rim{stroke:#fff;stroke-width:5}
 #roster[hidden]{display:none}
 #roster{max-width:720px}
 #roster .addrow{margin-bottom:20px}
@@ -295,7 +295,7 @@ let DB={list:[],roster:[]}, S=null, modal=null, VIEW='home';
 // Stockage : « local » (ce navigateur seulement) tant que firebase-config.js vaut null, sinon Firebase (partagé).
 let store=null, EDIT=true, USER=null, GATE=null, READY=false;
 const COLORS=[['#d7263d','Rouge'],['#1b1b1f','Noir'],['#1f6fd1','Bleu'],['#2a9d4b','Vert'],['#ff7a1a','Orange'],['#7b4bd1','Violet'],['#e64fa0','Rose'],['#e8b500','Jaune'],['#14a3a3','Turquoise'],['#8a8f98','Gris']];
-const racket=(c,s=20)=>`<svg class="rk" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 15l5.5 5.5" stroke="#c08a52" stroke-width="4" stroke-linecap="round"/><circle cx="9.5" cy="9.5" r="7.5" fill="${esc(c)}" stroke="rgba(127,127,127,.6)" stroke-width="1"/></svg>`;
+const racket=(c,s=20)=>`<svg class="rk" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><g transform="translate(50 50) rotate(-28) scale(.94) translate(-50 -50)"><path d="M27 42c9 11 15 16 16 24h14c1-8 7-13 16-24z" fill="#e8c497"/><rect x="43" y="62" width="14" height="36" rx="3.5" fill="#d4d4d0"/><path d="M43 62h14v7l-14 13z" fill="#454545"/><path class="rim" d="M50 3C33 3 23 15 23 30c0 16 11 27 27 27s27-11 27-27C77 15 67 3 50 3z" fill="#1d1d1f"/><path d="M50 5.5C35 5.5 25.5 16.5 25.5 30c0 14.5 10 24.5 24.5 24.5S74.5 44.5 74.5 30C74.5 16.5 65 5.5 50 5.5z" fill="${esc(c)}"/></g></svg>`;
 const rosterOf=p=>p&&p.rid?DB.roster.find(r=>r.id===p.rid)||null:null;
 const pObj=id=>S.players.find(p=>p.id===id);
 const pcol=id=>{const r=rosterOf(pObj(id));return r?r.c:'#8a8f98'};
@@ -544,8 +544,8 @@ const dateFr=ts=>new Date(ts).toLocaleDateString('fr-FR',{day:'numeric',month:'l
 const withT=(t,fn)=>{const o=S;S=t;try{return fn()}finally{S=o}};
 function progress(){const p=allMs().filter(m=>!m.bye);return[p.filter(m=>m.w!=null).length,p.length+(isPE()&&!S.ko.length?S.groups.length*S.nQual-1:0)]}
 function renderHome(){
-  document.title='Tournois de ping-pong';
-  $('tname').textContent='Tournois de ping-pong';$('tname').contentEditable='false';$('tname').removeAttribute('role');
+  document.title='Motive Ping Pong Club';
+  $('tname').textContent='Motive Ping Pong Club';$('tname').contentEditable='false';$('tname').removeAttribute('role');
   const info=DB.list.map(t=>withT(t,()=>{
     const c=champion(),st=!t.started?'prep':c!=null?'fini':'cours';
     let res='';
@@ -560,7 +560,7 @@ function renderHome(){
   $('hlist').innerHTML=DB.list.length?sec('cours','En cours')+sec('prep','En préparation')+sec('fini','Terminés'):'<p class="empty">Aucun tournoi pour l’instant.</p>';
 }
 function renderRoster(){
-  document.title='Joueurs';
+  document.title='Joueurs · Motive Ping Pong Club';
   $('tname').textContent='Joueurs';$('tname').contentEditable='false';$('tname').removeAttribute('role');
   $('sub').textContent=DB.roster.length?`${plur(DB.roster.length,'joueur')} enregistré${DB.roster.length>1?'s':''}${EDIT?' · touche un joueur pour changer sa couleur':''}`:'Ajoute les joueurs une fois, retrouve-les dans chaque tournoi.';
   const stat={};DB.roster.forEach(r=>stat[r.id]={t:0,w:0,v:0});
@@ -601,7 +601,7 @@ function route(){
 }
 function renderGate(){
   ['home','roster','setup','play','tabs','acct','importer'].forEach(i=>$(i).hidden=true);$('back').hidden=true;
-  $('tname').textContent='Tournois de ping-pong';$('tname').contentEditable='false';$('sub').textContent='';
+  $('tname').textContent='Motive Ping Pong Club';$('tname').contentEditable='false';$('sub').textContent='';
   const g=$('gate');g.hidden=false;
   const G='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
   g.innerHTML=GATE==='login'?`<h2>Connexion</h2><p>Connecte-toi pour voir les tournois et les scores en direct.</p><button type="button" class="google" data-act="login">${G}Se connecter avec Google</button>`
