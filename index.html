@@ -30,12 +30,17 @@ header::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;bac
 header .wrap{position:relative;z-index:1;padding-block:28px 24px;display:flex;align-items:center;gap:16px}
 #tname{margin:0;color:#fff;font:800 clamp(32px,7vw,52px)/1.05 "Barlow Condensed",sans-serif;padding:4px 0;border-bottom:2px dashed transparent;overflow-wrap:anywhere;cursor:text}
 #tname:hover,#tname:focus{border-bottom-color:rgba(255,255,255,.5);outline:none}
+#tname[contenteditable=false]{cursor:default;border-bottom-color:transparent}
 .ball{flex:none;width:clamp(44px,10vw,72px);height:auto}
 #sub{color:rgba(255,255,255,.85);margin:4px 0 0}
+.back{display:inline-flex;align-items:center;min-height:36px;color:#fff;font-weight:600;text-decoration:none;opacity:.9;margin:-8px 0 4px}
+.back[hidden]{display:none}
+.back:hover{opacity:1;text-decoration:underline}
 </style>
 <header>
   <div class="wrap">
     <div style="flex:1">
+      <a id="back" class="back" href="#" hidden>‹ Tous les tournois</a>
       <h1 id="tname" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Nom du tournoi">Tournoi de ping-pong</h1>
       <p id="sub">Inscris les joueurs, choisis la formule, c'est parti.</p>
     </div>
@@ -66,7 +71,31 @@ main{padding-block:24px 48px}
 #err{color:#d13b2f;font-weight:600;min-height:1.5em;margin:8px 0 0}
 </style>
 <main class="wrap">
-<section id="setup" class="setup">
+<style>
+#home[hidden]{display:none}
+#home{max-width:720px}
+.newt{width:100%;min-height:56px;font-size:18px;margin-bottom:28px}
+.hsec{font-size:26px;margin:0 0 10px}
+.hlist{display:grid;gap:10px;margin-bottom:28px}
+.tc{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;color:var(--ink);text-decoration:none}
+.tc:hover{border-color:var(--table)}
+.tc:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.tc .tx{flex:1;min-width:0}
+.tc h3{font-size:22px;overflow-wrap:anywhere}
+.tc p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.tc .res{color:var(--ink);font-weight:600}
+.tc .chev{font-size:28px;color:var(--mute);line-height:1}
+.badge{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;margin-bottom:4px}
+.badge.cours{background:var(--table);color:#fff}
+.badge.prep{background:var(--line);color:var(--ink)}
+.badge.fini{background:var(--ball);color:#fff}
+.empty{color:var(--mute);text-align:center;padding:24px 0}
+</style>
+<section id="home" hidden>
+  <button type="button" class="primary newt" data-act="new">+ Nouveau tournoi</button>
+  <div id="hlist"></div>
+</section>
+<section id="setup" class="setup" hidden>
   <div class="panel">
     <h2>Joueurs <span id="pcount" style="color:var(--mute);font-weight:600"></span></h2>
     <form id="addform" class="addrow" autocomplete="off">
@@ -101,6 +130,7 @@ main{padding-block:24px 48px}
     <label class="chk"><input type="checkbox" id="shuf"> Tirage au sort de l'ordre</label>
     <button id="start" class="primary" type="button" data-act="start">Lancer le tournoi</button>
     <p id="err" role="alert"></p>
+    <button type="button" data-act="del" style="width:100%;margin-top:8px">Supprimer ce tournoi</button>
   </div>
 </section>
 
@@ -163,6 +193,7 @@ tr.q td:first-child{color:var(--ball)}
     <span class="info" id="pinfo"></span>
     <button type="button" data-act="copy">Copier les résultats</button>
     <button type="button" data-act="reset">Recommencer</button>
+    <button type="button" data-act="del">Supprimer</button>
   </div>
   <div id="champ"></div>
   <div id="board"></div>
@@ -195,9 +226,10 @@ const GL='ABCDEFGH';
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fresh=()=>({name:'Tournoi de ping-pong',players:SAMPLE.map((n,i)=>({id:'p'+i,n})),sample:true,seq:SAMPLE.length,format:'elim',bestOf:3,shuffle:true,nGroups:2,nQual:2,started:false,matches:[],rounds:0,groups:[],ko:[],koR:0,koKey:null});
-let S, modal=null;
+const K2='pingpong-tournois-v2';
+let DB={list:[]}, S=null, modal=null;
 
-function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(K2,JSON.stringify(DB))}catch(e){}}
 const pn=id=>id==null?null:(S.players.find(p=>p.id===id)||{n:'?'}).n;
 const need=()=>Math.ceil(S.bestOf/2);
 const isPE=()=>S.format==='pe';
@@ -308,7 +340,42 @@ function matchTitle(m){
 }
 const fmtName=()=>S.format==='elim'?'Élimination directe':S.format==='rr'?'Poule, tous contre tous':'Poules puis élimination';
 
+const dateFr=ts=>new Date(ts).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const withT=(t,fn)=>{const o=S;S=t;try{return fn()}finally{S=o}};
+function progress(){const p=allMs().filter(m=>!m.bye);return[p.filter(m=>m.w!=null).length,p.length+(isPE()&&!S.ko.length?S.groups.length*S.nQual-1:0)]}
+function renderHome(){
+  document.title='Tournois de ping-pong';
+  $('tname').textContent='Tournois de ping-pong';$('tname').contentEditable='false';$('tname').removeAttribute('role');
+  const info=DB.list.map(t=>withT(t,()=>{
+    const c=champion(),st=!t.started?'prep':c!=null?'fini':'cours';
+    let res='';
+    if(st==='fini')res=`<p class="res">🏆 ${esc(pn(c))}</p>`;
+    else if(st==='cours'){const[d,n]=progress();res=`<p class="res">${d} / ${n} matchs joués</p>`}
+    else res=`<p>À lancer</p>`;
+    return{t,st,html:`<a class="tc" href="#t/${esc(t.id)}"><div class="tx"><h3>${esc(t.name)}</h3><p>${dateFr(t.created)} · ${fmtName()} · ${t.players.length} joueurs</p>${res}</div><span class="chev" aria-hidden="true">›</span></a>`};
+  }));
+  const nc=info.filter(x=>x.st==='cours').length;
+  $('sub').textContent=DB.list.length?`${DB.list.length} tournoi${DB.list.length>1?'s':''}${nc?' · '+nc+' en cours':''}`:'Crée ton premier tournoi.';
+  const sec=(st,title)=>{const l=info.filter(x=>x.st===st);return l.length?`<h2 class="hsec">${title}</h2><div class="hlist">${l.map(x=>x.html).join('')}</div>`:''};
+  $('hlist').innerHTML=DB.list.length?sec('cours','En cours')+sec('prep','En préparation')+sec('fini','Terminés'):'<p class="empty">Aucun tournoi pour l’instant.</p>';
+}
+function newTournament(){
+  const last=DB.list[0],now=Date.now();
+  const t={...fresh(),id:'t'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,name:'Tournoi du '+dateFr(now)};
+  if(last){Object.assign(t,{players:last.players.map(p=>({...p})),seq:last.seq,sample:last.sample,format:last.format,bestOf:last.bestOf,shuffle:last.shuffle,nGroups:last.nGroups,nQual:last.nQual})}
+  DB.list.unshift(t);save();location.hash='#t/'+t.id;
+}
+function route(){
+  const m=location.hash.match(/^#t\/(.+)$/);
+  S=m?DB.list.find(t=>t.id===decodeURIComponent(m[1]))||null:null;
+  if(m&&!S){location.hash='';return}
+  close();render();window.scrollTo({top:0});
+}
 function render(){
+  $('home').hidden=!!S;$('back').hidden=!S;
+  if(!S){$('setup').hidden=$('play').hidden=true;renderHome();save();return}
+  document.title=S.name;
+  $('tname').contentEditable='plaintext-only';$('tname').setAttribute('role','textbox');
   if(document.activeElement!==$('tname'))$('tname').textContent=S.name;
   $('setup').hidden=S.started;$('play').hidden=!S.started;
   $('sub').textContent=S.started
@@ -453,9 +520,9 @@ function resultsText(){
   return t;
 }
 
-$('tname').addEventListener('input',e=>{S.name=e.target.textContent.slice(0,80);save()});
-$('tname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}});
-$('tname').addEventListener('blur',()=>{if(!S.name.trim()){S.name='Tournoi de ping-pong';render()}});
+$('tname').addEventListener('input',e=>{if(!S)return;S.name=e.target.textContent.slice(0,80);save()});
+$('tname').addEventListener('keydown',e=>{if(S&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
+$('tname').addEventListener('blur',()=>{if(S&&!S.name.trim()){S.name='Tournoi de ping-pong';render()}});
 $('addform').addEventListener('submit',e=>{
   e.preventDefault();
   const names=$('pinput').value.split(',').map(s=>s.trim()).filter(Boolean);
@@ -484,6 +551,12 @@ document.addEventListener('click',e=>{
     case'clearp':S.players=[];S.sample=false;render();$('pinput').focus();break;
     case'start':start();break;
     case'reset':confirmReset();break;
+    case'new':newTournament();break;
+    case'del':
+      modal={del:true};
+      $('dlg').innerHTML=`<h2>Supprimer ce tournoi ?</h2><p style="margin:0">« ${esc(S.name)} » et tous ses scores seront effacés de cet appareil.</p><div class="acts"><button type="button" data-act="close">Annuler</button><button type="button" class="primary" data-act="dodel">Supprimer</button></div>`;
+      $('ov').hidden=false;break;
+    case'dodel':{const t=S;DB.list=DB.list.filter(x=>x!==t);close();save();location.hash='';break}
     case'doreset':S.started=false;S.matches=[];S.rounds=0;S.groups=[];S.ko=[];S.koR=0;S.koKey=null;close();render();break;
     case'close':close();break;
     case'clear':{const m=findM(modal.id);m.sa=m.sb=m.w=null;recompute();close();render();break}
@@ -498,10 +571,17 @@ document.addEventListener('click',e=>{
   }
 });
 
-let saved=null;
-try{saved=JSON.parse(localStorage.getItem(K))}catch(e){}
-S=saved&&Array.isArray(saved.players)?{...fresh(),...saved}:fresh();
-render();
+try{const d=JSON.parse(localStorage.getItem(K2));if(d&&Array.isArray(d.list))DB=d}catch(e){}
+DB.list=DB.list.map(t=>({...fresh(),...t}));
+if(!localStorage.getItem(K2)){
+  // Reprend le tournoi de l'ancienne version (un seul tournoi par appareil)
+  try{const old=JSON.parse(localStorage.getItem(K));
+    if(old&&Array.isArray(old.players)&&(old.started||!old.sample))DB.list.push({...fresh(),...old,id:'t'+Date.now().toString(36),created:Date.now()});
+  }catch(e){}
+  save();
+}
+addEventListener('hashchange',route);
+route();
 }
 </script>
 </body>
