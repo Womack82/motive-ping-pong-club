@@ -1,0 +1,39 @@
+rules_version = '2';
+// Accès : le document config/acces = { lecteurs: [courriels], editeurs: [courriels] }.
+// Il se crée et se modifie à la main dans la console Firebase : personne ne peut l'écrire depuis l'app,
+// et aucune adresse n'est dans le dépôt. Mettre "*" dans lecteurs ouvre la lecture à tout compte Google connecté.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function courriel() {
+      return request.auth != null && request.auth.token.email_verified == true
+        ? request.auth.token.email.lower() : '';
+    }
+    function acces() { return get(/databases/$(db)/documents/config/acces).data; }
+    // Liste comparée sans tenir compte des majuscules ni des espaces (adresses saisies à la main dans la console).
+    function normaliser(l) { return l.join(',').lower().replace(' ', '').split(','); }
+    function editeur() { return courriel() in normaliser(acces().get('editeurs', [])); }
+    function lecteur() {
+      return editeur() || (courriel() != '' && (courriel() in normaliser(acces().get('lecteurs', []))
+        || '*' in acces().get('lecteurs', [])));
+    }
+
+    match /config/acces { allow read: if lecteur(); allow write: if false; }
+
+    // Joueurs enregistrés : { n: nom, c: couleur de la raquette }.
+    match /joueurs/{id} {
+      allow read: if lecteur();
+      allow write: if editeur() && request.resource.data.n is string && request.resource.data.n.size() <= 40
+        && request.resource.data.c is string && request.resource.data.c.size() <= 20;
+      allow delete: if editeur();
+    }
+
+    // Un tournoi par document : réglages, joueurs, matchs et scores (voir index.html).
+    match /tournois/{id} {
+      allow read: if lecteur();
+      allow create, update: if editeur() && request.resource.data.name is string
+        && request.resource.data.name.size() <= 80
+        && request.resource.data.players is list && request.resource.data.players.size() <= 64;
+      allow delete: if editeur();
+    }
+  }
+}

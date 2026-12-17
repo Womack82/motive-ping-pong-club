@@ -1,0 +1,35 @@
+# Un push sur main qui change firestore.rules les met en ligne dans Firebase.
+# Le site, lui, reste servi par GitHub Pages.
+# Facultatif : sans le secret FIREBASE_SERVICE_ACCOUNT, le déploiement est sauté
+# (les règles peuvent aussi être collées à la main dans la console Firebase → Firestore → Règles).
+name: Règles Firestore
+on:
+  push:
+    branches: [main]
+    paths: [firestore.rules, firebase.json, firebase-config.js]
+  workflow_dispatch:
+concurrency: { group: regles, cancel-in-progress: false }
+jobs:
+  regles:
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Projet Firebase et secret présents ?
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          PROJET=$(grep -oP 'projectId:\s*"\K[^"]+' firebase-config.js || true)
+          if [ -z "$PROJET" ]; then echo "::warning::firebase-config.js vaut null : rien à déployer."; echo "SAUTER=1" >> "$GITHUB_ENV"; fi
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ]; then echo "::warning::Secret FIREBASE_SERVICE_ACCOUNT absent : règles à coller à la main dans la console."; echo "SAUTER=1" >> "$GITHUB_ENV"; fi
+          echo "PROJET=$PROJET" >> "$GITHUB_ENV"
+      - name: Déployer les règles
+        if: env.SAUTER != '1'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          echo "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/sa.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json"
+          npx --yes firebase-tools@13 deploy --only firestore:rules --project "$PROJET" --non-interactive
