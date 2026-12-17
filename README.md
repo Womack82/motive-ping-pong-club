@@ -1,5 +1,7 @@
 # tennis-table-tournament
 
+https://womack82.github.io/tennis-table-tournament/
+
 Une app web pour organiser un tournoi de ping-pong, pensée pour le téléphone. Tout tient dans un seul fichier, `index.html` : pas d'installation, pas de serveur.
 
 ## Fonctions
@@ -14,6 +16,6 @@ Une app web pour organiser un tournoi de ping-pong, pensée pour le téléphone.
 
 ## Utilisation
 
-Ouvre `index.html` dans un navigateur, ou publie le dépôt avec GitHub Pages (Settings → Pages → branche `main`, dossier racine).
+Ouvre l'adresse ci-dessus, ou `index.html` dans un navigateur. Le site est publié avec GitHub Pages depuis la branche `main`, dossier racine.
 
 Les données sont enregistrées dans le navigateur (`localStorage`) de l'appareil où on les entre. Elles ne sont pas partagées entre plusieurs téléphones.
