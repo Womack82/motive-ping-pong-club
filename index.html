@@ -178,6 +178,13 @@ tr.top td:first-child{color:var(--ball)}
 .rm .won{font-weight:600}
 .rm.todo{border-color:var(--table)}
 .rest{color:var(--mute);font-size:14px;margin:0 0 6px}
+.agrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));margin-bottom:20px}
+.aw{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.aw .em{font-size:34px;line-height:1.1;flex:none}
+.aw .at{margin:0;font-size:13px;font-weight:600;color:var(--ball);text-transform:uppercase;letter-spacing:.04em}
+.aw h3{font-size:24px;margin:2px 0 4px;overflow-wrap:anywhere}
+.aw .ax{margin:0;font-size:15px}
+.facts{margin-bottom:32px}.facts h2{font-size:24px}.facts ul{margin:0;padding-left:20px}.facts li{margin:4px 0}
 #peopts[hidden]{display:none}
 .sect{font-size:32px;margin:8px 0 14px}
 .pgrid{display:grid;gap:24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));margin-bottom:32px}
@@ -329,6 +336,86 @@ function champion(){
   if(isPE()){const f=S.ko.find(m=>m.r===S.koR-1);return f&&f.w!=null?f.w:null}
   return S.matches.length&&S.matches.every(m=>m.w!=null)?standings(S.matches,S.players.map(p=>p.id))[0].id:null;
 }
+// ——— Récompenses de fin de tournoi ———
+const plur=(n,w)=>n+' '+w+(n>1?'s':'');
+const place=n=>n+(n===1?'re':'e')+' place';
+function placements(){
+  const ids=S.players.map(p=>p.id);
+  const st=standings(allMs(),ids),sIdx=Object.fromEntries(st.map((s,i)=>[s.id,i]));
+  const key={};
+  if(S.format==='rr')st.forEach((s,i)=>key[s.id]=[i]);
+  else{
+    const ko=S.format==='elim'?S.matches:S.ko,R=S.format==='elim'?S.rounds:S.koR,depth={};
+    ko.forEach(m=>{if(!m.bye)[m.a,m.b].forEach(id=>{if(id!=null)depth[id]=Math.max(depth[id]??0,m.r+1)})});
+    const c=champion();if(c!=null)depth[c]=R+1;
+    const gpos={};
+    if(isPE())S.groups.forEach((gr,g)=>standings(gms(g),gr).forEach((s,i)=>gpos[s.id]=i));
+    ids.forEach(id=>key[id]=[-(depth[id]??0),gpos[id]??0,sIdx[id]]);
+  }
+  const order=[...ids].sort((a,b)=>{const x=key[a],y=key[b];for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]-y[i];return 0});
+  return Object.fromEntries(order.map((id,i)=>[id,i+1]));
+}
+function awards(){
+  const c=champion();if(c==null)return null;
+  const pos=placements(),ids=S.players.map(p=>p.id),bo=S.bestOf;
+  const pm=allMs().filter(m=>m.w!=null&&!m.bye&&m.a!=null&&m.b!=null)
+    .map((m,k)=>({m,k,ph:m.id[0]==='k'?1:0})).sort((x,y)=>x.ph-y.ph||x.m.r-y.m.r||x.k-y.k).map(x=>x.m);
+  const P={};ids.forEach(id=>P[id]={id,j:0,v:0,sp:0,sc:0,dw:0,dl:0,clean:0,run:0,best:0,wins:[],losses:[]});
+  let deciding=0,sets=0;
+  pm.forEach(m=>{
+    const W=m.w,L=m.w===m.a?m.b:m.a,ws=Math.max(m.sa,m.sb),ls=Math.min(m.sa,m.sb),pw=P[W],pl=P[L];
+    if(!pw||!pl)return;
+    const full=bo>1&&ws+ls===bo;sets+=ws+ls;if(full)deciding++;
+    pw.j++;pl.j++;pw.v++;pw.sp+=ws;pw.sc+=ls;pl.sp+=ls;pl.sc+=ws;
+    if(full){pw.dw++;pl.dl++}
+    if(bo>1&&ls===0)pw.clean++;
+    pw.run++;pw.best=Math.max(pw.best,pw.run);pl.run=0;
+    pw.wins.push({o:L,ws,ls,gap:pos[W]-pos[L]});pl.losses.push({o:W,ws,ls});
+  });
+  const all=Object.values(P);
+  const finalM=S.format==='rr'?null:(S.format==='elim'?S.matches.find(m=>m.r===S.rounds-1):S.ko.find(m=>m.r===S.koR-1));
+  const runner=finalM?(finalM.w===finalM.a?finalM.b:finalM.a):ids.find(id=>pos[id]===2);
+  const N=id=>esc(pn(id));
+  const defs=[
+    {e:'🏆',t:'Le trophée',c:()=>[{id:c,s:1,x:p=>`Tu remportes le tournoi : ${plur(p.v,'victoire')} en ${plur(p.j,'match')}, ${plur(p.sp,'set')} gagné${p.sp>1?'s':''} pour ${p.sc} perdu${p.sc>1?'s':''}.`}]},
+    {e:'🥈',t:'Si près du but',c:()=>runner==null?[]:[{id:runner,s:1,x:p=>{
+      if(!finalM)return`Tu termines à la 2e place, avec ${plur(p.v,'victoire')} en ${plur(p.j,'match')}.`;
+      const ws=Math.max(finalM.sa,finalM.sb),ls=Math.min(finalM.sa,finalM.sb);
+      return`Tu vas jusqu’en finale et tu t’inclines ${ws}-${ls} contre ${N(c)}.`}}]},
+    {e:'⚡',t:'La sensation',c:()=>all.flatMap(p=>{const u=p.wins.filter(w=>w.gap>=2).sort((a,b)=>b.gap-a.gap)[0];
+      return u?[{id:p.id,s:u.gap,x:()=>`Tu bats ${N(u.o)}, qui finit à la ${place(pos[u.o])}, alors que tu termines à la ${place(pos[p.id])}. Personne ne l’avait vu venir.`}]:[]})},
+    {e:'🚂',t:'Le rouleau compresseur',c:()=>bo<2?[]:all.filter(p=>p.sp-p.sc>0).map(p=>({id:p.id,s:p.sp-p.sc,x:()=>`${p.sp} sets gagnés pour ${p.sc} perdu${p.sc>1?'s':''}, soit +${p.sp-p.sc}. Ça ne traîne pas avec toi.`}))},
+    {e:'🧱',t:'Le mur',c:()=>bo<2?[]:all.filter(p=>p.j>=2&&p.sc<p.j).map(p=>({id:p.id,s:-p.sc/p.j,x:()=>p.sc?`Seulement ${plur(p.sc,'set')} concédé${p.sc>1?'s':''} en ${p.j} matchs.`:`Aucun set concédé en ${p.j} matchs.`}))},
+    {e:'🎯',t:'Nerfs d’acier',c:()=>all.filter(p=>p.dw>0).map(p=>({id:p.id,s:p.dw,x:()=>`${plur(p.dw,'match')} gagné${p.dw>1?'s':''} au set décisif. La pression ne te fait pas peur.`}))},
+    {e:'🔥',t:'En feu',c:()=>all.filter(p=>p.best>=3).map(p=>({id:p.id,s:p.best,x:()=>`${p.best} victoires d’affilée. Il fallait t’arrêter plus tôt.`}))},
+    {e:'🧹',t:'Le balai',c:()=>all.filter(p=>p.clean>=2).map(p=>({id:p.id,s:p.clean,x:()=>`${p.clean} victoires sans lâcher un seul set.`}))},
+    {e:'🏃',t:'Le marathon',c:()=>{if(bo<2)return[];const mx=Math.max(...all.map(p=>p.sp+p.sc));return all.filter(p=>p.j>0).map(p=>({id:p.id,s:p.sp+p.sc,x:()=>`${p.sp+p.sc} sets joués en ${plur(p.j,'match')}.${p.sp+p.sc===mx?' Personne n’a passé plus de temps à la table.':''}`}))}},
+    {e:'🍀',t:'Pas de chance',c:()=>all.filter(p=>p.dl>0).map(p=>({id:p.id,s:p.dl,x:()=>`${plur(p.dl,'match')} perdu${p.dl>1?'s':''} au set décisif. À un set près, l’histoire était différente.`}))},
+    {e:'💪',t:'Jamais abattu',c:()=>all.filter(p=>p.v===0&&p.sp>0).map(p=>({id:p.id,s:p.sp,x:()=>`Pas de victoire cette fois, mais ${plur(p.sp,'set')} arraché${p.sp>1?'s':''} à tes adversaires.`}))},
+  ];
+  const got={},out=[];
+  defs.forEach(d=>{
+    const cand=d.c().filter(x=>!got[x.id]).sort((a,b)=>b.s-a.s||pos[a.id]-pos[b.id])[0];
+    if(cand){got[cand.id]=1;out.push({e:d.e,t:d.t,id:cand.id,x:cand.x(P[cand.id])})}
+  });
+  ids.filter(id=>!got[id]).sort((a,b)=>pos[a]-pos[b]).forEach(id=>{
+    const p=P[id];
+    const w=p.wins.sort((a,b)=>pos[a.o]-pos[b.o])[0];
+    if(w)out.push({e:'🌟',t:'Le coup d’éclat',id,x:`Ta plus belle victoire : ${w.ws}-${w.ls} contre ${N(w.o)}, qui finit à la ${place(pos[w.o])}.`});
+    else if(p.losses.length){const o=p.losses.map(l=>N(l.o));out.push({e:'🏓',t:'Le baptême du feu',id,x:`Tu as affronté ${o.length>1?o.slice(0,-1).join(', ')+' et '+o.at(-1):o[0]}. Rendez-vous au prochain tournoi pour la revanche.`})}
+    else out.push({e:'🏓',t:'Présent au rendez-vous',id,x:'Tu étais de la partie : le prochain tournoi sera le bon.'});
+  });
+  const best=all.reduce((a,p)=>p.best>a.best?p:a,{best:0});
+  const facts=[`${plur(pm.length,'match')} et ${sets} sets joués.`];
+  if(bo>1)facts.push(deciding?`${plur(deciding,'match')} ${deciding>1?'se sont joués':'s’est joué'} au set décisif.`:'Aucun match n’est allé jusqu’au set décisif.');
+  if(best.best>=2)facts.push(`Plus longue série : ${N(best.id)}, ${best.best} victoires d’affilée.`);
+  return{list:out,facts};
+}
+function awardsHtml(){
+  const a=awards();if(!a)return'';
+  return`<h2 class="sect">Récompenses</h2><div class="agrid">${a.list.map(w=>`<div class="aw"><span class="em" aria-hidden="true">${w.e}</span><div><p class="at">${w.t}</p><h3>${esc(pn(w.id))}</h3><p class="ax">${w.x}</p></div></div>`).join('')}</div>
+  <div class="panel facts"><h2>Faits du tournoi</h2><ul>${a.facts.map(f=>`<li>${f}</li>`).join('')}</ul></div>`;
+}
 function koName(r,R){
   const left=R-r;
   return left===1?'Finale':left===2?'Demi-finales':left===3?'Quarts de finale':left===4?'Huitièmes de finale':'Tour '+(r+1);
@@ -443,7 +530,7 @@ function renderPlay(){
     $('pinfo').textContent=d+' / '+t+' matchs joués · touche un match pour entrer le score';
   }
   const c=champion();
-  $('champ').innerHTML=c!=null?`<div class="champ"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M14 6h24v10a12 12 0 0 1-24 0z" fill="#fff"/><path d="M14 10H6a8 8 0 0 0 8 10M38 10h8a8 8 0 0 1-8 10" stroke="#fff" stroke-width="3" fill="none"/><rect x="23" y="28" width="6" height="10" fill="#fff"/><rect x="15" y="38" width="22" height="6" rx="2" fill="#fff"/></svg><div><p>Vainqueur du tournoi</p><h2>${esc(pn(c))}</h2></div></div>`:'';
+  $('champ').innerHTML=c!=null?`<div class="champ"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M14 6h24v10a12 12 0 0 1-24 0z" fill="#fff"/><path d="M14 10H6a8 8 0 0 0 8 10M38 10h8a8 8 0 0 1-8 10" stroke="#fff" stroke-width="3" fill="none"/><rect x="23" y="28" width="6" height="10" fill="#fff"/><rect x="15" y="38" width="22" height="6" rx="2" fill="#fff"/></svg><div><p>Vainqueur du tournoi</p><h2>${esc(pn(c))}</h2></div></div>`+awardsHtml():'';
   if(S.format==='elim'){
     $('board').innerHTML=bracketHtml(S.matches,S.rounds);
   }else if(S.format==='rr'){
@@ -517,6 +604,8 @@ function resultsText(){
     if(S.ko.length){t+='\nPhase finale';ko(S.ko,S.koR);t+='\n'}
     S.groups.forEach((ids,g)=>{t+='\nPoule '+GL[g]+'\n';table(gms(g),ids);gms(g).forEach(m=>t+=line(m))});
   }
+  const a=awards();
+  if(a){t+='\nRécompenses\n';a.list.forEach(w=>{const d=document.createElement('div');d.innerHTML=w.x;t+=`${w.e} ${w.t} — ${pn(w.id)} : ${d.textContent}\n`})}
   return t;
 }
 
