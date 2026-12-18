@@ -605,7 +605,15 @@ function save(){if(store&&store.mode==='local')try{localStorage.setItem(K2,JSON.
 // Modifie le tournoi ouvert : appliqué tout de suite à l'écran, puis enregistré.
 // En mode partagé, fn est rejouée sur la dernière version du serveur (transaction) : deux personnes
 // qui entrent des scores en même temps ne s'écrasent pas.
-function edit(fn,score){if(!S||!(EDIT||score&&S.started))return;const id=S.id;fn();render();persist(store.updT(id,fn))}
+function edit(fn,score){if(!S||!(EDIT||score&&S.started))return;const id=S.id;fn();render();saveT(id,fn)}
+// Modifs pas encore confirmées par le serveur : tant qu'il y en a, on garde la version locale du tournoi
+// (sinon une mise à jour reçue entre-temps remettrait l'ancienne valeur, ex. 3 poules qui redevient 2).
+const PEND={},CHAIN={};
+function saveT(id,fn){
+  // Une seule transaction à la fois par tournoi : sinon elles se gênent et l'une peut échouer.
+  PEND[id]=(PEND[id]||0)+1;const pr=(CHAIN[id]||Promise.resolve()).then(()=>store.updT(id,fn));CHAIN[id]=pr.catch(()=>{});
+  const done=()=>{if(!--PEND[id]){delete PEND[id];store.resync&&store.resync()}};pr.then(done,done);persist(pr);
+}
 function persist(pr){Promise.resolve(pr).catch(e=>{console.error(e);toast(e&&e.code==='permission-denied'?T('Modification refusée : réservé à l’admin.','Change refused: admin only.'):T('Échec de l’enregistrement. Vérifie la connexion.','Could not save. Check your connection.'));store.resync&&store.resync()})}
 function localStore(){return{mode:'local',updT:()=>save(),putT:()=>save(),delT:()=>save(),putP:()=>save(),delP:()=>save()}}
 const toDb=t=>{const{id,...d}=t;return JSON.parse(JSON.stringify({...d,groups:(t.groups||[]).map(g=>({ids:g}))}))};
@@ -1104,7 +1112,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.24',VDATE='2026-12-18';
+const VERSION='1.25',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1145,7 +1153,7 @@ function onData(d){
   DB.roster=d.joueurs;DB.list=[...d.tournois].sort((a,b)=>(b.created||0)-(a.created||0));
   GATE=null;
   if(!READY){READY=true;route();return}
-  if(S){const id=S.id;S=DB.list.find(t=>t.id===id)||null;if(!S){close();location.hash='';return}}
+  if(S){const id=S.id,i=DB.list.findIndex(t=>t.id===id);if(i>=0&&PEND[id])DB.list[i]=S;else S=DB.list[i]||null;if(!S){close();location.hash='';return}}
   render();
 }
 const CHEV='<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2L2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -1442,7 +1450,7 @@ function resultsText(){
 }
 
 $('tname').addEventListener('input',e=>{if(!S||!EDIT)return;const v=e.target.textContent.slice(0,80),id=S.id;S.name=v;document.title=v;
-  clearTimeout(nameT);nameT=setTimeout(()=>persist(store.updT(id,()=>{S.name=v})),600)});
+  clearTimeout(nameT);nameT=setTimeout(()=>saveT(id,()=>{S.name=v}),600)});
 $('tname').addEventListener('keydown',e=>{if(S&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
 $('tname').addEventListener('blur',()=>{if(S&&EDIT&&!S.name.trim()){clearTimeout(nameT);edit(()=>{S.name=T('Tournoi de ping-pong','Ping-pong tournament')})}});
 $('addform').addEventListener('submit',e=>{
@@ -1495,7 +1503,7 @@ document.addEventListener('click',e=>{
   if(d.sf){SFILT=d.sf;render();return}
   if((d.act==='join'||d.act==='leave')&&S&&!S.started){const m=me();if(!m)return;const rid=m.id,on=d.act==='join';
     const fn=()=>{if(S.started)return;if(on){if(!S.players.some(p=>p.rid===rid)){const r=DB.roster.find(x=>x.id===rid);S.players.push({id:'r'+rid,n:r?r.n:m.n,rid})}}else S.players=S.players.filter(p=>p.rid!==rid)};
-    fn();render();persist(store.updT(S.id,fn));toast(on?T('Tu es inscrit','You’re signed up'):T('Inscription annulée','Sign-up withdrawn'));return}
+    fn();render();saveT(S.id,fn);toast(on?T('Tu es inscrit','You’re signed up'):T('Inscription annulée','Sign-up withdrawn'));return}
   if(d.r){editPlayer(d.r);return}
   if(d.col&&modal){modal.n=$('rname').value;modal.c=d.col;drawPlayer();return}
   if(d.act==='rsave'){savePlayer();return}
