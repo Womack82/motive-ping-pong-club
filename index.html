@@ -117,6 +117,23 @@ main{padding-block:24px 48px}
 .sw.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .field{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg);color:var(--ink);margin-bottom:12px}
 .rprev{display:flex;justify-content:center;margin:0 0 8px}
+a.rc{color:inherit;text-decoration:none}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:-4px 0 14px}.phead button{margin:0}
+.stiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+@media(min-width:700px){.stiles{grid-template-columns:repeat(4,1fr)}}
+.stile{background:var(--card);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.stile b{font:800 30px/1.1 Outfit,sans-serif;color:var(--ink)}
+.stile small{font-weight:600;font-size:14px}
+.stile span{color:var(--mute);font-size:13px}
+.spanel{margin-bottom:16px}.spanel h2{font-size:22px;margin:0 0 12px}
+.fm{display:flex;flex-wrap:wrap;gap:6px}
+.fm span{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;font-weight:700;font-size:14px}
+.fm .w{background:var(--table);color:#fff}.fm .l{background:rgba(42,30,74,.08);color:var(--mute)}
+.h2h{list-style:none;margin:0;padding:0}
+.h2h li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid rgba(42,30,74,.08)}.h2h li:first-child{border-top:0}
+.h2h .hn{flex:0 1 40%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.h2h .hb{flex:1;height:8px;border-radius:99px;background:rgba(42,30,74,.1);overflow:hidden}.h2h .hb i{display:block;height:100%;background:var(--table)}
+.h2h .hs{font-variant-numeric:tabular-nums;font-weight:700;min-width:48px;text-align:right}
 .mlogo{display:inline-block;height:.72em;aspect-ratio:640/108;background:currentColor;-webkit-mask:url(assets/motive-logo.png) center/contain no-repeat;mask:url(assets/motive-logo.png) center/contain no-repeat;margin-right:.06em}
 .visb{margin-top:10px;min-height:34px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;background:rgba(255,255,255,.6)}
 .visb[hidden]{display:none}
@@ -161,6 +178,7 @@ body.lecteur .seg button{pointer-events:none}
   </form>
   <div id="rlist" class="rlist"></div>
 </section>
+<section id="pstat" hidden><div id="pbody"></div></section>
 <section id="home" hidden>
   <button type="button" class="primary newt ed" data-act="new" data-en="+ New tournament">+ Nouveau tournoi</button>
   <div id="hlist"></div>
@@ -377,7 +395,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fresh=()=>({name:'Tournoi de ping-pong',players:SAMPLE.map((n,i)=>({id:'p'+i,n})),sample:true,seq:SAMPLE.length,format:'elim',bestOf:3,shuffle:true,nGroups:2,nQual:2,started:false,matches:[],rounds:0,groups:[],ko:[],koR:0,koKey:null,voit:['*']});
 const K2='pingpong-tournois-v2';
-let DB={list:[],roster:[]}, S=null, modal=null, VIEW='home';
+let DB={list:[],roster:[]}, S=null, modal=null, VIEW='home', PID=null;
 // Stockage : « local » (ce navigateur seulement) tant que firebase-config.js vaut null, sinon Firebase (partagé).
 // EDIT = droits d'admin (créer, supprimer, joueurs). Les scores, eux, sont ouverts à tous.
 let store=null, EDIT=true, USER=null, GATE=null, READY=false;
@@ -703,7 +721,7 @@ function renderHome(){
 function renderRoster(){
   document.title=T('Joueurs','Players')+' · Motive Ping Pong Club';
   $('tname').textContent=T('Joueurs','Players');$('tname').contentEditable='false';$('tname').removeAttribute('role');
-  $('sub').textContent=DB.roster.length?T(`${pl(DB.roster.length,'joueur')} enregistré${DB.roster.length>1?'s':''}`,pl(DB.roster.length,'','player'))+(EDIT?T(' · touche un joueur pour changer sa couleur',' · tap a player to change their colour'):me()?T(' · touche ton nom pour changer ta couleur',' · tap your name to change your colour'):''):T('Ajoute les joueurs une fois, retrouve-les dans chaque tournoi.','Add players once, find them in every tournament.');
+  $('sub').textContent=DB.roster.length?T(`${pl(DB.roster.length,'joueur')} enregistré${DB.roster.length>1?'s':''}`,pl(DB.roster.length,'','player'))+T(' · touche un joueur pour voir ses stats',' · tap a player to see their stats'):T('Ajoute les joueurs une fois, retrouve-les dans chaque tournoi.','Add players once, find them in every tournament.');
   const stat={};DB.roster.forEach(r=>stat[r.id]={t:0,w:0,v:0});
   DB.list.forEach(t=>withT(t,()=>{
     t.players.forEach(p=>{if(p.rid&&stat[p.rid])stat[p.rid].t++});
@@ -714,7 +732,58 @@ function renderRoster(){
   const shared=store.mode==='firebase',m=me(),claim=shared&&USER&&!USER.anon&&!m;
   const intro=!shared?'':USER.anon?`<div class="panel pintro"><p>${T('Connecte-toi pour créer ton profil et choisir la couleur de ta raquette.','Sign in to create your profile and pick your racket colour.')}</p><button type="button" class="primary" data-act="signin">${T('Se connecter','Sign in')}</button></div>`
     :claim?`<div class="panel pintro"><p>${T('Ton nom est déjà dans la liste ? Touche « C’est moi » à côté. Sinon, crée ton profil.','Already on the list? Tap “That’s me” next to your name. Otherwise, create your profile.')}</p><button type="button" class="primary" data-act="newp">${T('Créer mon profil','Create my profile')}</button></div>`:'';
-  $('rlist').innerHTML=intro+(l.length?l.map(r=>{const st=stat[r.id],ed=canEditP(r);return`<div class="rcw"><button type="button" class="rc" data-r="${esc(r.id)}"${ed?'':' disabled'}>${racket(r.c,36)}<span class="tx"><b>${esc(r.n)}${m&&m.id===r.id?`<small class="me">${T('toi','you')}</small>`:''}</b><small>${st.t?pl(st.t,'tournoi','tournament')+' · '+pl(st.v,'victoire','win')+(st.w?' · 🏆 '+pl(st.w,'titre','title'):''):T('Pas encore de tournoi','No tournaments yet')}</small></span>${ed?'<span class="chev" aria-hidden="true" style="font-size:26px;color:var(--mute)">›</span>':''}</button>${claim&&!r.uid?`<button type="button" class="claim" data-claim="${esc(r.id)}">${T('C’est moi','That’s me')}</button>`:''}</div>`}).join(''):`<p class="empty">${T('Aucun joueur pour l’instant.','No players yet.')}</p>`);
+  $('rlist').innerHTML=intro+(l.length?l.map(r=>{const st=stat[r.id];return`<div class="rcw"><a class="rc" href="#j/${esc(r.id)}">${racket(r.c,36)}<span class="tx"><b>${esc(r.n)}${m&&m.id===r.id?`<small class="me">${T('toi','you')}</small>`:''}</b><small>${st.t?pl(st.t,'tournoi','tournament')+' · '+pl(st.v,'victoire','win')+(st.w?' · 🏆 '+pl(st.w,'titre','title'):''):T('Pas encore de tournoi','No tournaments yet')}</small></span><span class="chev" aria-hidden="true" style="font-size:26px;color:var(--mute)">›</span></a>${claim&&!r.uid?`<button type="button" class="claim" data-claim="${esc(r.id)}">${T('C’est moi','That’s me')}</button>`:''}</div>`}).join(''):`<p class="empty">${T('Aucun joueur pour l’instant.','No players yet.')}</p>`);
+}
+// Statistiques d'un joueur enregistré, sur tous les tournois visibles. Les forfaits ne comptent pas.
+function pStats(rid){
+  const o={t:0,w:0,pod:0,best:null,j:0,v:0,d:0,sp:0,sc:0,dj:0,dv:0,cur:0,bs:0,form:[],h2h:{},hist:[]};
+  [...DB.list].sort((a,b)=>(a.created||0)-(b.created||0)).forEach(t=>withT(t,()=>{
+    const p=t.players.find(x=>x.rid===rid);if(!p)return;o.t++;
+    let v=0,d=0;
+    allMs().map((m,k)=>({m,k,ph:m.id[0]==='k'?1:0})).filter(({m})=>m.w!=null&&!m.bye&&!m.ff&&m.a!=null&&m.b!=null&&(m.a===p.id||m.b===p.id))
+      .sort((x,y)=>x.ph-y.ph||x.m.r-y.m.r||x.k-y.k).forEach(({m})=>{
+        const won=m.w===p.id,A=m.a===p.id,opp=A?m.b:m.a,ps=(A?m.sa:m.sb)||0,os=(A?m.sb:m.sa)||0;
+        o.j++;if(won){o.v++;v++}else{o.d++;d++}o.sp+=ps;o.sc+=os;
+        if(t.bestOf>1&&ps+os===t.bestOf){o.dj++;if(won)o.dv++}
+        o.cur=won?o.cur+1:0;o.bs=Math.max(o.bs,o.cur);o.form.push(won);
+        const op=pObj(opp),r=rosterOf(op),key=r?r.id:'n:'+(op?op.n:'?').toLocaleLowerCase('fr');
+        const h=o.h2h[key]||(o.h2h[key]={n:pn(opp),c:pcol(opp),v:0,d:0});if(won)h.v++;else h.d++;
+      });
+    const c=t.started?champion():null,pl0=c!=null?placements()[p.id]:null;
+    if(c!=null){if(c===p.id)o.w++;if(pl0<=3)o.pod++;o.best=o.best==null?pl0:Math.min(o.best,pl0)}
+    o.hist.push({id:t.id,name:t.name,created:t.created,st:!t.started?'prep':c!=null?'fini':'cours',place:pl0,win:c===p.id,v,d,out:!!p.out});
+  }));
+  o.hist.reverse();return o;
+}
+function renderPStat(){
+  const r=DB.roster.find(x=>x.id===PID);
+  if(!r){document.title='Motive Ping Pong Club';$('tname').textContent=T('Joueur introuvable','Player not found');$('tname').contentEditable='false';$('sub').textContent='';$('pbody').innerHTML='';return}
+  const o=pStats(r.id),m=me();
+  document.title=r.n+' · Motive Ping Pong Club';
+  $('tname').innerHTML=esc(r.n);$('tname').contentEditable='false';$('tname').removeAttribute('role');
+  $('sub').textContent=(m&&m.id===r.id?T('Mon profil · ','My profile · '):'')+(o.t?pl(o.t,'tournoi','tournament'):T('Pas encore de tournoi','No tournaments yet'));
+  const pct=o.j?Math.round(100*o.v/o.j)+' %':'–',diff=o.sp-o.sc;
+  const tile=(v,l,x)=>`<div class="stile"><b>${v}</b><small>${l}</small>${x?`<span>${x}</span>`:''}</div>`;
+  const tiles=`<div class="stiles">
+    ${tile(o.w,T('Titres','Titles'),o.w?'🏆'.repeat(Math.min(o.w,5)):'')}
+    ${tile(o.pod,T('Podiums','Podiums'),o.best?T('Meilleur : ','Best: ')+place(o.best):'')}
+    ${tile(pct,T('Victoires','Win rate'),o.j?pl(o.v,'victoire','win')+' · '+pl(o.d,'défaite','loss','','losses'):'')}
+    ${tile(o.j,T('Matchs joués','Matches played'),'')}
+    ${tile((diff>0?'+':'')+diff,T('Différence de sets','Set difference'),o.sp+' – '+o.sc)}
+    ${tile(o.dj?o.dv+' / '+o.dj:'–',T('Sets décisifs gagnés','Deciding sets won'),'')}
+    ${tile(o.bs,T('Meilleure série','Best streak'),o.bs?pl(o.bs,'victoire','win')+T(' d’affilée',' in a row'):'')}
+    ${tile(o.t,T('Tournois','Tournaments'),'')}
+  </div>`;
+  const form=o.form.slice(-8);
+  const formH=form.length?`<div class="panel spanel"><h2>${T('Forme récente','Recent form')}</h2><div class="fm">${form.map(w=>`<span class="${w?'w':'l'}" title="${w?T('Victoire','Win'):T('Défaite','Loss')}">${w?T('V','W'):T('D','L')}</span>`).join('')}</div><p class="note" style="margin:8px 0 0">${T('Du plus ancien au plus récent.','Oldest to most recent.')}</p></div>`:'';
+  const hh=Object.values(o.h2h).sort((a,b)=>(b.v+b.d)-(a.v+a.d)||a.n.localeCompare(b.n,'fr'));
+  const h2hH=hh.length?`<div class="panel spanel"><h2>${T('Face-à-face','Head to head')}</h2><ul class="h2h">${hh.map(h=>`<li>${racket(h.c)}<span class="hn">${esc(h.n)}</span><span class="hb" aria-hidden="true"><i style="width:${Math.round(100*h.v/(h.v+h.d))}%"></i></span><span class="hs">${h.v} – ${h.d}</span></li>`).join('')}</ul><p class="note" style="margin:8px 0 0">${T('Victoires – défaites contre chaque adversaire.','Wins – losses against each opponent.')}</p></div>`:'';
+  const hst=o.hist.map(h=>{
+    const res=h.st==='prep'?T('À lancer','Not started'):h.st==='cours'?T('En cours','In progress'):h.win?'🏆 '+T('Vainqueur','Winner'):place(h.place);
+    return`<a class="tc" href="#t/${esc(h.id)}"><div class="tx"><h3>${esc(h.name)}</h3><p>${h.created?dateFr(h.created)+' · ':''}${res}${h.v+h.d?' · '+h.v+' '+T('V','W')+' – '+h.d+' '+T('D','L'):''}${h.out?' · '+T('abandon','withdrawn'):''}</p></div><span class="chev" aria-hidden="true">›</span></a>`}).join('');
+  const histH=o.hist.length?`<h2 class="hsec" style="margin-top:28px">${T('Tournois','Tournaments')}</h2><div class="hlist">${hst}</div>`:'';
+  const ed=canEditP(r)?`<button type="button" class="${m&&m.id===r.id?'primary':''}" data-act="pedit" style="margin-bottom:18px">${m&&m.id===r.id?T('Modifier mon profil','Edit my profile'):T('Modifier le joueur','Edit player')}</button>`:'';
+  $('pbody').innerHTML=`<div class="phead">${racket(r.c,64)}${ed}</div>`+(o.j||o.t?tiles+formH+h2hH+histH:`<p class="empty">${T('Pas encore de match joué.','No matches played yet.')}</p>`);
 }
 function editPlayer(id){const r=DB.roster.find(x=>x.id===id);if(!canEditP(r))return;modal={rid:id,n:r.n,c:r.c};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}
 function drawPlayer(){
@@ -762,15 +831,15 @@ function newTournament(name,voit){
   DB.list.unshift(t);persist(store.putT(t));location.hash='#t/'+t.id;
 }
 function route(){
-  const m=location.hash.match(/^#t\/(.+)$/);
-  VIEW=location.hash==='#joueurs'?'roster':'home';
+  const m=location.hash.match(/^#t\/(.+)$/),j=location.hash.match(/^#j\/(.+)$/);
+  VIEW=j?'pstat':location.hash==='#joueurs'?'roster':'home';PID=j?decodeURIComponent(j[1]):null;
   S=m?DB.list.find(t=>t.id===decodeURIComponent(m[1]))||null:null;
   if(!READY){render();return}
   if(m&&!S){location.hash='';return}
   close();render();window.scrollTo({top:0});
 }
 function renderGate(){
-  ['home','roster','setup','play','tabs','acct','importer','visb'].forEach(i=>$(i).hidden=true);$('back').hidden=true;
+  ['home','roster','pstat','setup','play','tabs','acct','importer','visb'].forEach(i=>$(i).hidden=true);$('back').hidden=true;
   brand();$('tname').contentEditable='false';$('sub').textContent='';
   const g=$('gate');g.hidden=false;
   g.innerHTML=GATE==='error'?`<h2>${T('Connexion impossible','Cannot connect')}</h2><p>${T('Le service de partage ne répond pas. Vérifie la connexion internet, puis recharge la page.','The sharing service is not responding. Check your internet connection, then reload the page.')}</p><button type="button" onclick="location.reload()">${T('Recharger','Reload')}</button>`
@@ -809,9 +878,10 @@ function render(){
   $('gate').hidden=true;renderAcct();
   const vb=$('visb');vb.hidden=!S||!shared();
   if(S&&shared()){const n=isPriv(S)?S.voit.length:0;vb.textContent=isPriv(S)?'🔒 '+T('Réservé','Restricted')+' · '+(n?pl(n,'personne','person','','people'):T('admins seulement','admins only')):'🌐 '+T('Public','Public');vb.disabled=!EDIT;vb.title=EDIT?T('Changer qui peut voir ce tournoi','Change who can see this tournament'):''}
-  $('home').hidden=!!S||VIEW!=='home';$('roster').hidden=!!S||VIEW!=='roster';$('tabs').hidden=!!S;$('back').hidden=!S;
+  $('home').hidden=!!S||VIEW!=='home';$('roster').hidden=!!S||VIEW!=='roster';$('pstat').hidden=!!S||VIEW!=='pstat';$('tabs').hidden=!!S||VIEW==='pstat';$('back').hidden=!S&&VIEW!=='pstat';
+  const bk=$('back');if(!S&&VIEW==='pstat'){bk.href='#joueurs';bk.textContent=T('‹ Tous les joueurs','‹ All players')}else{bk.href='#';bk.textContent=T('‹ Tous les tournois','‹ All tournaments')}
   document.querySelectorAll('[data-tab]').forEach(a=>a.dataset.tab===VIEW?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(!S){$('tname').contentEditable='false';$('tname').removeAttribute('role');$('setup').hidden=$('play').hidden=true;VIEW==='roster'?renderRoster():renderHome();save();return}
+  if(!S){$('tname').contentEditable='false';$('tname').removeAttribute('role');$('setup').hidden=$('play').hidden=true;VIEW==='pstat'?renderPStat():VIEW==='roster'?renderRoster():renderHome();save();return}
   document.title=S.name;
   $('tname').contentEditable=EDIT?'plaintext-only':'false';EDIT?$('tname').setAttribute('role','textbox'):$('tname').removeAttribute('role');
   if(document.activeElement!==$('tname'))$('tname').textContent=S.name;
@@ -1037,6 +1107,7 @@ document.addEventListener('click',e=>{
   if(d.act==='myp'){const m=me();if(m)editPlayer(m.id);return}
   if(d.act==='newp'){if(USER&&!USER.anon&&!me()){modal={rid:null,n:USER.nom||'',c:nextColor()};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}return}
   if(d.claim){const r=DB.roster.find(x=>x.id===d.claim);if(r&&!r.uid&&USER&&!USER.anon&&!me()){r.uid=USER.uid;persist(store.putP(r));toast(T('Profil associé : ','Profile linked: ')+r.n);editPlayer(r.id)}return}
+  if(d.act==='pedit'){if(PID)editPlayer(PID);return}
   if(d.r){editPlayer(d.r);return}
   if(d.col&&modal){modal.n=$('rname').value;modal.c=d.col;drawPlayer();return}
   if(d.act==='rsave'){savePlayer();return}
