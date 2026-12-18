@@ -534,6 +534,12 @@ body[data-v=t],body[data-v=pstat]{padding-bottom:96px}
 #draw .dend b{display:block;font-size:19px;margin-bottom:8px}#draw .dend .primary{width:100%}
 #draw .dcancel{display:block;margin:14px auto 0}
 @media(min-width:700px){#draw .hat{width:190px;height:190px}#draw .ring{width:202px;height:202px}#draw li{font-size:15px;padding:6px 10px}#draw .dgrp h3{font-size:18px}}
+.qt tr.q td{font-weight:800;color:var(--ink)}
+.qt tr.q .rn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2A1E4A;color:#fff;font:800 15px/1 Outfit,sans-serif}
+.qt tr.o td{color:rgba(42,30,74,.6)}.qt tr.o td:first-child{color:rgba(42,30,74,.45)}
+.qt tr.cut td{padding:4px 0;border:0}
+.qt tr.cut span{display:flex;align-items:center;gap:8px;font:700 12px/1.4 Outfit,sans-serif;color:#6C4CF5;white-space:nowrap}
+.qt tr.cut span::before,.qt tr.cut span::after{content:"";flex:1;border-top:2px dashed #6C4CF5}
 #dlg .ver{margin:22px 0 0;text-align:center;font-size:13px;color:var(--mute)}
 #ptabs:not([hidden])~#board>.sect{display:none}
 </style>
@@ -1056,7 +1062,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.16',VDATE='2026-12-18';
+const VERSION='1.17',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1179,9 +1185,12 @@ function bracketHtml(ms,R){
   }
   return h+'</div>';
 }
-function tableHtml(st,isQ){
-  return `<table><thead><tr><th>#</th><th>${T('Joueur','Player')}</th><th>${T('J','P')}</th><th>${T('V','W')}</th><th>${T('D','L')}</th><th>Sets</th></tr></thead><tbody>${st.map((s,i)=>`<tr class="${isQ(s,i)?'q':''}"><td>${i+1}</td><td>${nm(s.id)}</td><td>${s.j}</td><td>${s.v}</td><td>${s.d}</td><td>${s.sp}-${s.sc}</td></tr>`).join('')}</tbody></table>`;
+// cut : en poules, trait de qualification sous le dernier qualifié (maquette Q2).
+function tableHtml(st,isQ,cut){
+  const n=st.filter((s,i)=>isQ(s,i)).length;
+  return `<table class="${cut?'qt':''}"><thead><tr><th>#</th><th>${T('Joueur','Player')}</th><th>${T('J','P')}</th><th>${T('V','W')}</th><th>${T('D','L')}</th><th>Sets</th></tr></thead><tbody>${st.map((s,i)=>`${cut&&n&&i===n&&i<st.length?`<tr class="cut"><td colspan="6"><span>${T('Qualifiés ↑ · éliminés ↓','Qualified ↑ · out ↓')}</span></td></tr>`:''}<tr class="${isQ(s,i)?'q':cut?'o':''}"><td>${cut&&isQ(s,i)?`<span class="rn">${i+1}</span>`:i+1}</td><td>${nm(s.id)}</td><td>${s.j}</td><td>${s.v}</td><td>${s.d}</td><td>${s.sp}-${s.sc}</td></tr>`).join('')}</tbody></table>`;
 }
+
 function roundsHtml(ms,ids){
   let h='';const R=nRounds(ms);
   for(let r=0;r<R;r++){
@@ -1224,7 +1233,7 @@ function renderPlay(){
     const ko=S.ko.length
       ?`<h2 class="sect">${T('Phase finale','Knockout stage')}</h2>${bracketHtml(S.ko,S.koR)}<div style="height:24px"></div>`
       :`<div class="panel wait"><h2>${T('Phase finale','Knockout stage')}</h2><p>${T(`${S.nQual===1?'Le premier':'Les '+S.nQual+' premiers'} de chaque poule se qualifient, soit ${Q} joueurs. Le tableau apparaîtra quand tous les matchs de poule seront joués.`,`The top ${S.nQual===1?'player':S.nQual} of each group qualify, ${Q} players in all. The bracket appears once every group match has been played.`)}</p></div>`;
-    const gr=`<h2 class="sect">${T('Poules','Groups')}</h2><div class="pgrid">${S.groups.map((ids,g)=>`<div class="panel"><h2>${T('Poule','Group')} ${GL[g]}</h2>${tableHtml(standings(gms(g),ids),(s,i)=>i<S.nQual)}<p class="note" style="margin-bottom:16px">${S.ko.length?T('En violet : qualifiés.','In purple: qualified.'):T('En violet : qualifiés si la poule finissait maintenant.','In purple: would qualify if the group ended now.')}</p>${roundsHtml(gms(g),ids)}</div>`).join('')}</div>`;
+    const gr=`<h2 class="sect">${T('Poules','Groups')}</h2><div class="pgrid">${S.groups.map((ids,g)=>`<div class="panel"><h2>${T('Poule','Group')} ${GL[g]}</h2>${tableHtml(standings(gms(g),ids),(s,i)=>i<S.nQual,true)}<p class="note" style="margin-bottom:16px">${S.ko.length?T(`Les ${S.nQual} au-dessus du trait sont qualifiés.`,`The top ${S.nQual} above the line are qualified.`):T(`Les ${S.nQual} au-dessus du trait se qualifient si la poule finit maintenant.`,`The top ${S.nQual} above the line qualify if the group ends now.`)}</p>${roundsHtml(gms(g),ids)}</div>`).join('')}</div>`;
     $('board').innerHTML=PTAB==='ko'?ko:gr;
   }
 }
