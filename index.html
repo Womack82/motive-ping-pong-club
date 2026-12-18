@@ -506,7 +506,7 @@ body[data-v=t],body[data-v=pstat]{padding-bottom:96px}
 .ptsg input::-webkit-inner-spin-button,.ptsg input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.ptsg input{-moz-appearance:textfield;appearance:textfield}
 .ptsg output{text-align:center;font:800 26px/1 Outfit,sans-serif}
 .linkb{display:block;margin:4px auto 0;min-height:36px;border:0;background:none;box-shadow:none;color:#6C4CF5;font-size:14px;text-decoration:underline;padding:4px 8px}
-.rm{grid-template-rows:auto auto}.rm .pts{grid-column:1/-1;text-align:center;font-size:12px;color:var(--mute);margin-top:-4px}
+.rm:has(.pts){row-gap:0}.rm .pts{grid-column:1/-1;text-align:center;font-size:12px;color:var(--mute);margin-top:0}
 .m .pts{display:block;padding:3px 10px 6px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
 #draw{position:fixed;inset:0;z-index:60;overflow-y:auto;background:linear-gradient(165deg,#FFE3D3 0%,#FFC9E3 48%,#CEC8FF 100%);color:var(--ink)}
 #draw[hidden]{display:none}body.drawing{overflow:hidden}
@@ -1063,7 +1063,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.20',VDATE='2026-12-18';
+const VERSION='1.21',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1312,7 +1312,7 @@ let DRAW=null;
 function openDraw(order){
   const G=peLimits(order.length).g,tg=i=>{const row=Math.floor(i/G),pos=i%G;return row%2?G-1-pos:pos};
   const sizes=Array.from({length:G},(_,g)=>order.filter((_,i)=>tg(i)===g).length);
-  DRAW={order,G,tg,k:0,busy:false,auto:false,tid:S.id};
+  DRAW={order,G,tg,k:0,placed:0,busy:false,auto:false,tid:S.id};
   let d=$('draw');if(!d){d=document.createElement('div');d.id='draw';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d)}
   d.innerHTML=`<div class="dw">
   <h2>${T('Tirage au sort','Group draw')}</h2><p class="dsub">${esc(S.name)} · ${pl(order.length,'joueur','player')} · ${G} ${T('poules','groups')} (${sizes.join(', ')})</p>
@@ -1329,14 +1329,15 @@ function drawUpd(){
   const D=DRAW,n=D.order.length,left=n-D.k;$('dwleft').textContent=left;
   const r=$('dwring');r.style.strokeDasharray=DWC;r.style.strokeDashoffset=DWC*(left/n);
   // Un seul bouton : « Lancer le tirage », puis « Passer » pendant que les joueurs sont tirés.
-  const run=D.auto||D.k>0;document.querySelector('#draw [data-dw=all]').hidden=run;document.querySelector('#draw [data-dw=skip]').hidden=!run||D.k>=n;
-  $('dwend').hidden=D.k<n;document.querySelector('#draw .dacts').hidden=D.k>=n;
+  const run=D.auto||D.k>0;document.querySelector('#draw [data-dw=all]').hidden=run;document.querySelector('#draw [data-dw=skip]').hidden=!run||D.placed>=n;
+  // « Tirage terminé » seulement quand le dernier joueur est arrivé dans sa poule.
+  $('dwend').hidden=D.placed<n;document.querySelector('#draw .dacts').hidden=D.placed>=n;
 }
 // Attente interrompue dès qu'on touche « Passer ».
 const dwait=ms=>new Promise(r=>{const end=Date.now()+(matchMedia('(prefers-reduced-motion: reduce)').matches?0:ms),t=()=>(!DRAW||DRAW.skip||Date.now()>=end)?r():setTimeout(t,40);t()});
 function dwPlace(i,anim){
   const D=DRAW,id=D.order[i],g=D.tg(i),box=$('dwg'+g),slot=box.querySelector('li.slot');
-  slot.className=anim?'new':'';slot.innerHTML=racket(pcol(id),20)+esc(pn(id));
+  DRAW.placed++;slot.className=anim?'new':'';slot.innerHTML=racket(pcol(id),20)+esc(pn(id));
   box.querySelector('small').textContent=box.querySelectorAll('li:not(.slot)').length+' / '+box.querySelectorAll('li').length;
 }
 async function drawOne(){
