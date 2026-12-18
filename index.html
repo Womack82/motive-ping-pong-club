@@ -229,6 +229,10 @@ tr.top td:first-child{color:var(--ball)}
 .rm .won{font-weight:600}
 .rm.todo{border-color:var(--table)}
 .rest{color:var(--mute);font-size:14px;margin:0 0 6px}
+.ab{display:inline-block;margin-left:6px;padding:0 8px;border-radius:999px;background:rgba(226,71,76,.12);color:#B4232C;font:600 12px/1.6 Outfit,sans-serif;vertical-align:2px}
+.rm:disabled{cursor:default}
+.rm .sc.ff,.m .p b.ff{white-space:nowrap;font-size:14px;font-weight:600;color:var(--mute)}
+.wdl{display:grid;gap:8px;margin:0 0 6px}.wdl button{justify-content:flex-start;display:flex;align-items:center;text-align:left}
 .agrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));margin-bottom:20px}
 .aw{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .aw .em{font-size:34px;line-height:1.1;flex:none}
@@ -250,6 +254,7 @@ tr.q td:first-child{color:var(--ball)}
   <div class="bar">
     <span class="info" id="pinfo"></span>
     <button type="button" data-act="copy">Copier les résultats</button>
+    <button type="button" class="ed" data-act="wd" id="wdbtn">Retirer un joueur</button>
     <button type="button" class="ed" data-act="reset">Recommencer</button>
     <button type="button" class="ed" data-act="del">Supprimer</button>
   </div>
@@ -345,7 +350,7 @@ document.getElementById('hrk').innerHTML=racket('#6C4CF5',120);
 const rosterOf=p=>p&&p.rid?DB.roster.find(r=>r.id===p.rid)||null:null;
 const pObj=id=>S.players.find(p=>p.id===id);
 const pcol=id=>{const r=rosterOf(pObj(id));return r?r.c:'#8a8f98'};
-const nm=id=>id==null?'':racket(pcol(id))+esc(pn(id));
+const nm=id=>id==null?'':racket(pcol(id))+esc(pn(id))+(isOut(id)?'<small class="ab">abandon</small>':'');
 function nextColor(){const cnt=COLORS.map(([c])=>DB.roster.filter(r=>r.c===c).length),m=Math.min(...cnt);return COLORS[cnt.indexOf(m)][0]}
 const rosterFind=n=>{const k=n.trim().toLocaleLowerCase('fr');return DB.roster.find(r=>r.n.toLocaleLowerCase('fr')===k)};
 function rosterAdd(n){let r=rosterFind(n);if(!r){r={id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:n.trim().slice(0,40),c:nextColor()};DB.roster.push(r);persist(store.putP(r))}return r}
@@ -404,6 +409,13 @@ const gms=g=>S.matches.filter(m=>m.g===g);
 const nRounds=ms=>ms.reduce((x,m)=>Math.max(x,m.r+1),0);
 const groupsDone=()=>S.matches.length>0&&S.matches.every(m=>m.w!=null);
 
+// Joueur retiré en cours de tournoi : out = 'x' (élimination ou poule unique), 'g' (pendant les poules), 'k' (pendant la phase finale).
+const isOut=id=>id!=null&&!!pObj(id)?.out;
+// Forfait : un joueur retiré perd ses matchs non joués. S'il est réintégré, ces matchs redeviennent à jouer.
+function forfeit(m){
+  if(m.ff){m.ff=false;m.w=m.sa=m.sb=null}
+  if(m.w==null&&!m.bye&&m.a!=null&&m.b!=null&&(isOut(m.a)||isOut(m.b))){m.ff=true;m.w=isOut(m.a)&&!isOut(m.b)?m.b:m.a;m.sa=m.sb=null}
+}
 function mk(id,r,i,a,b,g){return{id,r,i,a,b,g:g??null,sa:null,sb:null,w:null,bye:false}}
 
 // Ordre de tableau classique : 1 contre 8, 4 contre 5, 2 contre 7, 3 contre 6…
@@ -432,20 +444,25 @@ function advance(ms,R){
   const at=(r,i)=>ms.find(m=>m.r===r&&m.i===i);
   ms.filter(m=>m.r===0).forEach(m=>{
     if((m.a==null)!==(m.b==null)){m.bye=true;m.w=m.a??m.b;m.sa=m.sb=null}
+    forfeit(m);
   });
   for(let r=1;r<R;r++)ms.filter(m=>m.r===r).forEach(m=>{
     const a=at(r-1,2*m.i).w??null,b=at(r-1,2*m.i+1).w??null;
-    if(a!==m.a||b!==m.b){m.a=a;m.b=b;m.sa=m.sb=m.w=null}
+    if(a!==m.a||b!==m.b){m.a=a;m.b=b;m.sa=m.sb=m.w=null;m.ff=false}
+    forfeit(m);
   });
 }
 function standings(ms,ids){
   const t={};ids.forEach(id=>t[id]={id,n:pn(id),j:0,v:0,d:0,sp:0,sc:0});
   ms.forEach(m=>{if(m.w==null||m.bye)return;
     const A=t[m.a],B=t[m.b];if(!A||!B)return;
-    A.j++;B.j++;A.sp+=m.sa;A.sc+=m.sb;B.sp+=m.sb;B.sc+=m.sa;
+    if(m.ff&&isOut(m.a)&&isOut(m.b))return;
+    A.j++;B.j++;if(!m.ff){A.sp+=m.sa;A.sc+=m.sb;B.sp+=m.sb;B.sc+=m.sa}
     if(m.w===m.a){A.v++;B.d++}else{B.v++;A.d++}
   });
-  return Object.values(t).sort((x,y)=>y.v-x.v||(y.sp-y.sc)-(x.sp-x.sc)||y.sp-x.sp||x.n.localeCompare(y.n,'fr'));
+  // Retirés en bas du classement (sauf pendant la phase finale : le tableau reste tel quel).
+  const last=id=>{const o=pObj(id)?.out;return o&&o!=='k'?1:0};
+  return Object.values(t).sort((x,y)=>last(x.id)-last(y.id)||y.v-x.v||(y.sp-y.sc)-(x.sp-x.sc)||y.sp-x.sp||x.n.localeCompare(y.n,'fr'));
 }
 
 // Poules : limites selon le nombre de joueurs
@@ -464,7 +481,7 @@ function splitGroups(ids,g){
 // en évitant que deux joueurs de la même poule se rencontrent au premier tour.
 function koSeeds(){
   const q=[];
-  for(let t=0;t<S.nQual;t++)S.groups.forEach((gr,g)=>{const s=standings(gms(g),gr)[t];if(s)q.push({id:s.id,g,t})});
+  for(let t=0;t<S.nQual;t++)S.groups.forEach((gr,g)=>{const s=standings(gms(g),gr).filter(x=>pObj(x.id)?.out!=='g')[t];if(s)q.push({id:s.id,g,t})});
   let size=2;while(size<q.length)size*=2;
   const pos=seedOrder(size);
   const opp=k=>{const i=pos.indexOf(k+1);return pos[i^1]-1};
@@ -482,6 +499,7 @@ function koSeeds(){
 }
 function recompute(){
   if(S.format==='elim'){advance(S.matches,S.rounds);return}
+  S.matches.forEach(forfeit);
   if(!isPE())return;
   if(!groupsDone()){S.ko=[];S.koR=0;S.koKey=null;return}
   const q=koSeeds(),key=q.join();
@@ -516,7 +534,7 @@ function placements(){
 function awards(){
   const c=champion();if(c==null)return null;
   const pos=placements(),ids=S.players.map(p=>p.id),bo=S.bestOf;
-  const pm=allMs().filter(m=>m.w!=null&&!m.bye&&m.a!=null&&m.b!=null)
+  const pm=allMs().filter(m=>m.w!=null&&!m.bye&&!m.ff&&m.a!=null&&m.b!=null)
     .map((m,k)=>({m,k,ph:m.id[0]==='k'?1:0})).sort((x,y)=>x.ph-y.ph||x.m.r-y.m.r||x.k-y.k).map(x=>x.m);
   const P={};ids.forEach(id=>P[id]={id,j:0,v:0,sp:0,sc:0,dw:0,dl:0,clean:0,run:0,best:0,wins:[],losses:[]});
   let deciding=0,sets=0;
@@ -537,7 +555,7 @@ function awards(){
   const defs=[
     {e:'🏆',t:'Le trophée',c:()=>[{id:c,s:1,x:p=>`Tu remportes le tournoi : ${plur(p.v,'victoire')} en ${plur(p.j,'match')}, ${plur(p.sp,'set')} gagné${p.sp>1?'s':''} pour ${p.sc} perdu${p.sc>1?'s':''}.`}]},
     {e:'🥈',t:'Si près du but',c:()=>runner==null?[]:[{id:runner,s:1,x:p=>{
-      if(!finalM)return`Tu termines à la 2e place, avec ${plur(p.v,'victoire')} en ${plur(p.j,'match')}.`;
+      if(!finalM||finalM.ff)return`Tu termines à la 2e place, avec ${plur(p.v,'victoire')} en ${plur(p.j,'match')}.`;
       const ws=Math.max(finalM.sa,finalM.sb),ls=Math.min(finalM.sa,finalM.sb);
       return`Tu vas jusqu’en finale et tu t’inclines ${ws}-${ls} contre ${N(c)}.`}}]},
     {e:'⚡',t:'La sensation',c:()=>all.flatMap(p=>{const u=p.wins.filter(w=>w.gap>=2).sort((a,b)=>b.gap-a.gap)[0];
@@ -717,11 +735,11 @@ function renderSetup(){
   }
 }
 function card(m){
-  const play=m.a!=null&&m.b!=null&&!m.bye;
+  const play=m.a!=null&&m.b!=null&&!m.bye&&!m.ff;
   const row=(id,s)=>{
     const cls=id==null?'tbd':(m.w!=null&&m.w===id?'w':'');
     const label=id==null?(m.bye?'exempt':'à déterminer'):nm(id);
-    return `<span class="p ${cls}"><span>${label}</span><b>${m.bye||s==null?'':s}</b></span>`;
+    return `<span class="p ${cls}"><span>${label}</span><b${m.ff?' class="ff"':''}>${m.bye?'':m.ff?(id!=null&&id!==m.w?'forfait':''):s??''}</b></span>`;
   };
   const todo=play&&m.w==null;
   return `<button type="button" class="m${todo?' todo':''}" data-m="${m.id}" ${play?'':'disabled'}>${todo?'<span class="hint">Entrer le score</span>':''}${row(m.a,m.sa)}${row(m.b,m.sb)}</button>`;
@@ -740,7 +758,7 @@ function roundsHtml(ms,ids){
     const rm=ms.filter(m=>m.r===r);
     const inm=new Set(rm.flatMap(m=>[m.a,m.b]));
     const rest=ids.filter(id=>!inm.has(id)).map(id=>esc(pn(id)));
-    h+=`<div class="round"><h3>Tour ${r+1}</h3>${rest.length?`<p class="rest">Au repos : ${rest.join(', ')}</p>`:''}${rm.map(m=>`<button type="button" class="rm${m.w==null?' todo':''}" data-m="${m.id}"><span class="${m.w===m.a?'won':''}">${nm(m.a)}</span><span class="sc">${m.w==null?'–':m.sa+'–'+m.sb}</span><span class="${m.w===m.b?'won':''}">${nm(m.b)}</span></button>`).join('')}</div>`;
+    h+=`<div class="round"><h3>Tour ${r+1}</h3>${rest.length?`<p class="rest">Au repos : ${rest.join(', ')}</p>`:''}${rm.map(m=>`<button type="button" class="rm${m.w==null?' todo':''}" data-m="${m.id}"${m.ff?' disabled':''}><span class="${m.w===m.a?'won':''}">${nm(m.a)}</span><span class="sc${m.ff?' ff':''}">${m.ff?'forfait':m.w==null?'–':m.sa+'–'+m.sb}</span><span class="${m.w===m.b?'won':''}">${nm(m.b)}</span></button>`).join('')}</div>`;
   }
   return h;
 }
@@ -754,6 +772,7 @@ function renderPlay(){
     $('pinfo').textContent=d+' / '+t+' matchs joués · touche un match pour entrer le score';
   }
   const c=champion();
+  $('wdbtn').hidden=c!=null;
   $('champ').innerHTML=c!=null?`<div class="champ"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M14 6h24v10a12 12 0 0 1-24 0z" fill="#fff"/><path d="M14 10H6a8 8 0 0 0 8 10M38 10h8a8 8 0 0 1-8 10" stroke="#fff" stroke-width="3" fill="none"/><rect x="23" y="28" width="6" height="10" fill="#fff"/><rect x="15" y="38" width="22" height="6" rx="2" fill="#fff"/></svg><div><p>Vainqueur du tournoi</p><h2>${racket(pcol(c),30)}${esc(pn(c))}</h2></div></div>`+awardsHtml():'';
   if(S.format==='elim'){
     $('board').innerHTML=bracketHtml(S.matches,S.rounds);
@@ -784,6 +803,30 @@ function drawScore(){
   ${['a','b'].map(k=>`<div class="pl"><span>${esc(pn(m[k]))}</span><button type="button" data-st="${k}-" aria-label="Moins">−</button><output>${modal[k]}</output><button type="button" data-st="${k}+" aria-label="Plus">+</button></div>`).join('')}
   <p id="derr" role="alert"></p>
   <div class="acts"><button type="button" data-act="close">Annuler</button>${m.w!=null?'<button type="button" data-act="clear">Effacer</button>':''}<button type="button" class="primary" data-act="ok">Enregistrer</button></div>`;
+}
+// Joueurs encore en course : pas retirés et, dans un tableau, pas encore éliminés.
+function alive(id){
+  if(isOut(id))return false;
+  const ko=S.format==='elim'?S.matches:isPE()&&S.ko.length?S.ko:null;
+  if(!ko)return true;
+  return ko.some(m=>m.a===id||m.b===id)&&!ko.some(m=>m.w!=null&&!m.bye&&(m.a===id||m.b===id)&&m.w!==id);
+}
+function openWithdraw(){
+  modal={wd:true};
+  const act=S.players.filter(p=>alive(p.id)),outs=S.players.filter(p=>p.out);
+  $('dlg').innerHTML=`<h2>Retirer un joueur</h2><p class="note" style="margin:0 0 12px">Blessure, départ, absence : choisis le joueur qui ne peut plus jouer.</p>
+  ${act.length?`<div class="wdl">${act.map(p=>`<button type="button" data-wd="${esc(p.id)}">${nm(p.id)}</button>`).join('')}</div>`:'<p>Plus aucun joueur en course.</p>'}
+  ${outs.length?`<p class="lbl" style="margin-top:14px">Joueurs retirés</p><div class="wdl">${outs.map(p=>`<button type="button" data-rein="${esc(p.id)}">${racket(pcol(p.id))}Réintégrer ${esc(pn(p.id))}</button>`).join('')}</div>`:''}
+  <div class="acts"><button type="button" data-act="close">Fermer</button></div>`;
+  $('ov').hidden=false;
+}
+function confirmWithdraw(id){
+  const ko=S.format==='elim'||isPE()&&S.ko.length;
+  const left=S.matches.filter(m=>m.w==null&&(m.a===id||m.b===id)).length;
+  const what=ko?'Son adversaire passe au tour suivant par forfait.'
+    :`${left?`Ses ${plur(left,'match')} restant${left>1?'s sont perdus':' est perdu'} par forfait.`:'Il n’a plus de match à jouer.'} Les matchs déjà joués sont gardés.${isPE()?' Il ne pourra pas se qualifier pour la phase finale.':''}`;
+  modal={wdId:id};
+  $('dlg').innerHTML=`<h2>Retirer ${esc(pn(id))} ?</h2><p style="margin:0">${what}</p><p class="note">Tu pourras le réintégrer si c’est une erreur.</p><div class="acts"><button type="button" data-act="close">Annuler</button><button type="button" class="primary" data-act="dowd">Retirer</button></div>`;
 }
 function confirmReset(){
   modal={reset:true};
@@ -821,12 +864,12 @@ function doStart(order){
 function resultsText(){
   let t=S.name+'\n';
   const c=champion();if(c!=null)t+='Vainqueur : '+pn(c)+'\n';
-  const line=m=>`${pn(m.a)} ${m.w==null?'vs':m.sa+'-'+m.sb} ${pn(m.b)}\n`;
+  const line=m=>`${pn(m.a)} ${m.w==null?'vs':m.ff?'forfait':m.sa+'-'+m.sb} ${pn(m.b)}\n`;
   const ko=(ms,R)=>{for(let r=0;r<R;r++){
     const rm=ms.filter(m=>m.r===r&&!m.bye&&m.a!=null&&m.b!=null);if(!rm.length)continue;
     t+='\n'+koName(r,R)+'\n';rm.forEach(m=>t+=line(m));
   }};
-  const table=(ms,ids)=>standings(ms,ids).forEach((s,i)=>t+=`${i+1}. ${s.n} — ${s.v} V, ${s.d} D, sets ${s.sp}-${s.sc}\n`);
+  const table=(ms,ids)=>standings(ms,ids).forEach((s,i)=>t+=`${i+1}. ${s.n}${isOut(s.id)?' (abandon)':''} — ${s.v} V, ${s.d} D, sets ${s.sp}-${s.sc}\n`);
   if(S.format==='elim')ko(S.matches,S.rounds);
   else if(S.format==='rr'){
     t+='\nClassement\n';table(S.matches,S.players.map(p=>p.id));
@@ -867,6 +910,10 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.m&&!b.disabled){openScore(d.m);return}
+  if(d.wd&&EDIT){confirmWithdraw(d.wd);return}
+  if(d.rein&&EDIT){const id=d.rein,p=pObj(id);
+    const redo=isPE()&&p&&p.out==='g'&&S.ko.length;
+    close();edit(()=>{const x=pObj(id);if(x){delete x.out;recompute()}});toast(pn(id)+' est réintégré'+(redo?' : phase finale refaite':''));return}
   if(d.st&&modal){
     const k=d.st[0],up=d.st[1]==='+';
     modal[k]=Math.max(0,Math.min(need(),modal[k]+(up?1:-1)));drawScore();return;
@@ -890,6 +937,8 @@ document.addEventListener('click',e=>{
     case'impno':localStorage.setItem('pp-envoye','1');render();break;
     case'start':start();break;
     case'reset':confirmReset();break;
+    case'wd':openWithdraw();break;
+    case'dowd':{const id=modal.wdId;close();edit(()=>{const p=pObj(id);if(p&&!p.out){p.out=isPE()?(S.ko.length?'k':'g'):'x';recompute()}});toast(pn(id)+' est retiré du tournoi');break}
     case'new':newTournament();break;
     case'rsave':{
       const n=$('rname').value.trim().slice(0,40),other=n&&rosterFind(n);
