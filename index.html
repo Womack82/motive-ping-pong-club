@@ -381,7 +381,7 @@ th,td{border-bottom-color:rgba(42,30,74,.1)}
 .ov{background:rgba(42,30,74,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .dlg{background:rgba(255,255,255,.92);border-radius:28px;box-shadow:0 20px 60px rgba(42,30,74,.25)}
 .google{background:#fff}
-#toast{background:#2A1E4A;color:#fff}
+#toast{background:#2A1E4A;color:#fff;bottom:112px;max-width:88vw;text-align:center}
 </style>
 <style>
 /* Maquette I : titre sur trois lignes, grande raquette, carte vedette, barre flottante en bas. */
@@ -515,7 +515,7 @@ const me=()=>USER&&!USER.anon?DB.roster.find(r=>r.uid===USER.uid)||null:null;
 const canEditP=r=>!!r&&(EDIT||!!(USER&&!USER.anon&&r.uid===USER.uid));
 const rosterOf=p=>p&&p.rid?DB.roster.find(r=>r.id===p.rid)||null:null;
 const pObj=id=>S.players.find(p=>p.id===id);
-const pcol=id=>{const r=rosterOf(pObj(id));return r?r.c:'#8a8f98'};
+const pcol=id=>{const p=pObj(id),r=rosterOf(p);return r?r.c:p&&p.c||'#8a8f98'};
 const nm=id=>id==null?'':racket(pcol(id))+esc(pn(id))+(isOut(id)?`<small class="ab">${T('abandon','withdrawn')}</small>`:'');
 function nextColor(){const cnt=COLORS.map(([c])=>DB.roster.filter(r=>r.c===c).length),m=Math.min(...cnt);return COLORS[cnt.indexOf(m)][0]}
 const rosterFind=n=>{const k=n.trim().toLocaleLowerCase('fr');return DB.roster.find(r=>r.n.toLocaleLowerCase('fr')===k)};
@@ -942,6 +942,23 @@ function saveTInfo(){
   if(nw){const n=($('tnin').value||'').trim().slice(0,80);if(!n){$('derr').textContent=T('Donne un nom au tournoi.','Give the tournament a name.');return}close();newTournament(n,voit);return}
   close();edit(()=>{S.voit=voit});toast(voit.includes('*')?T('Tournoi public','Tournament is public'):T('Tournoi privé','Tournament is private'));
 }
+// Admin seulement : faux tournoi privé (visible par toi seul), 14 joueurs, poules à moitié jouées.
+function makeDemo(){
+  if(!EDIT||!USER)return;
+  const N=['Léo','Inès','Hugo','Sofia','Jérémie','Camille','Nadia','Thomas','Léa','Antoine','Zoé','Marc','Yasmine','Paul'];
+  const now=Date.now();
+  const t={...fresh(),id:'t'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,
+    name:'🧪 '+T('Tournoi test','Test tournament'),voit:[USER.uid],players:N.map((n,i)=>({id:'p'+i,n,c:COLORS[i%COLORS.length][0]})),sample:false,seq:N.length,
+    format:'pe',bestOf:3,shuffle:true,nGroups:2,nQual:2};
+  withT(t,()=>{
+    const order=t.players.map(p=>p.id).sort(()=>Math.random()-.5);
+    doStart(order);
+    const half=Math.max(...t.matches.map(m=>m.r))/2;
+    t.matches.forEach(m=>{if(m.r<half&&!m.bye&&m.a!=null&&m.b!=null){const aw=Math.random()<.5,l=Math.random()<.4?1:0;m.sa=aw?2:l;m.sb=aw?l:2;m.w=aw?m.a:m.b}});
+    recompute();
+  });
+  DB.list.unshift(t);persist(store.putT(t));location.hash='#t/'+t.id;toast(T('Tournoi test créé, visible par toi seul','Test tournament created, only you can see it'));
+}
 function newTournament(name,voit){
   const last=DB.list[0],now=Date.now();
   const t={...fresh(),id:'t'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,name:name||T('Tournoi du ','Tournament – ')+dateFr(now),voit:voit||['*']};
@@ -977,7 +994,7 @@ function drawSettings(){
   <div class="seg" role="group" aria-label="${T('Langue','Language')}"><button type="button" data-lang="fr" lang="fr" aria-pressed="${LANG==='fr'}">Français</button><button type="button" data-lang="en" lang="en" aria-pressed="${LANG==='en'}">English</button></div>
   ${sh?`<p class="lbl">${T('Mon profil','My profile')}</p>${prof}
   <p class="lbl" style="margin-top:20px">${T('Administration','Administration')}</p>
-  ${EDIT?`<p class="note" style="margin:0 0 10px">✓ ${T('Mode admin activé sur cet appareil.','Admin mode is on for this device.')}</p><button type="button" class="wide" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`:`<button type="button" class="wide" data-act="admin">${T('Mode admin','Admin mode')}</button>`}
+  ${EDIT?`<p class="note" style="margin:0 0 10px">✓ ${T('Mode admin activé sur cet appareil.','Admin mode is on for this device.')}</p><button type="button" class="wide" data-act="demo" style="margin-bottom:8px">🧪 ${T('Créer un tournoi de test','Create a test tournament')}</button><button type="button" class="wide" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`:`<button type="button" class="wide" data-act="admin">${T('Mode admin','Admin mode')}</button>`}
   ${USER&&!USER.anon?`<button type="button" class="wide" data-act="logout" style="margin-top:20px">${T('Se déconnecter','Sign out')}</button>`:''}`:''}
   <div class="acts"><button type="button" data-act="close">${T('Fermer','Close')}</button></div>`;
 }
@@ -1277,6 +1294,7 @@ document.addEventListener('click',e=>{
   if(d.act==='admin'){openAdmin();return}
   if(d.act==='adminok'){const c=$('acode').value.trim();if(!c)return;b.disabled=true;
     store.claimAdmin(c).then(()=>{close();toast(T('Mode admin activé','Admin mode on'))},e=>{b.disabled=false;$('derr').textContent=e&&e.code==='permission-denied'?T('Code incorrect.','Wrong code.'):T('Échec. Vérifie la connexion.','Failed. Check your connection.')});return}
+  if(d.act==='demo'){close();makeDemo();return}
   if(d.act==='unadmin'){Promise.resolve(store.dropAdmin()).then(()=>{if(modal&&modal.set)drawSettings()},e=>persist(Promise.reject(e)));return}
   if(!EDIT&&!['copy','close','ok','clear'].includes(d.act))return;
   if(d.vis&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;modal.priv=d.vis==='priv';drawTInfo();return}
