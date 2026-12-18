@@ -757,7 +757,26 @@ function splitGroups(ids,g){
 }
 // Qualifiés dans l'ordre des têtes de série : tous les 1ers, puis tous les 2es…
 // en évitant que deux joueurs de la même poule se rencontrent au premier tour.
+// Qualifiés dans l'ordre des têtes de série (1ers de poule, puis 2es…). On échange des joueurs
+// de même rang pour que deux joueurs d'une même poule se croisent le plus tard possible
+// (jamais avant les demi-finales quand c'est faisable).
 function koSeeds(){
+  const q=[];
+  for(let t=0;t<S.nQual;t++)S.groups.forEach((gr,g)=>{const s=standings(gms(g),gr).filter(x=>pObj(x.id)?.out!=='g')[t];if(s)q.push({id:s.id,g,t})});
+  const raw=q.map(x=>x.id);
+  let size=2;while(size<q.length)size*=2;
+  const R=Math.log2(size),pos=seedOrder(size),slot=pos.map((_,k)=>pos.indexOf(k+1));
+  // Plus deux joueurs de la même poule peuvent se croiser tôt, plus ça coûte.
+  const w=(i,j)=>{const x=slot[i],y=slot[j];let r=0;while((x>>(r+1))!==(y>>(r+1)))r++;return 4**(R-1-r)};
+  const cost=()=>{let c=0;for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++)if(q[i].g===q[j].g)c+=w(i,j);return c};
+  const local=()=>{let b=cost(),imp=true;while(imp){imp=false;for(let i=0;i<q.length;i++)for(let j=i+1;j<q.length;j++){if(q[i].t!==q[j].t)continue;[q[i],q[j]]=[q[j],q[i]];const c=cost();if(c<b){b=c;imp=true}else[q[i],q[j]]=[q[j],q[i]]}}return b};
+  // Relances déterministes (même résultat sur tous les appareils), on garde la meilleure.
+  let best=local(),keep=q.slice(),seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let k=0;k<40;k++){for(let i=q.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));if(q[i].t===q[j].t)[q[i],q[j]]=[q[j],q[i]]}const c=local();if(c<best){best=c;keep=q.slice()}else q.splice(0,q.length,...keep)}
+  return{ids:keep.map(x=>x.id),raw:raw.join()};
+}
+// Ancien placement (avant la v1.23), gardé pour ne pas refaire le tableau des tournois déjà en phase finale.
+function koSeedsV1(){
   const q=[];
   for(let t=0;t<S.nQual;t++)S.groups.forEach((gr,g)=>{const s=standings(gms(g),gr).filter(x=>pObj(x.id)?.out!=='g')[t];if(s)q.push({id:s.id,g,t})});
   let size=2;while(size<q.length)size*=2;
@@ -775,13 +794,16 @@ function koSeeds(){
   }
   return q.map(x=>x.id);
 }
+
 function recompute(){
   if(S.format==='elim'){advance(S.matches,S.rounds);return}
   S.matches.forEach(forfeit);
   if(!isPE())return;
   if(!groupsDone()){S.ko=[];S.koR=0;S.koKey=null;return}
-  const q=koSeeds(),key=q.join();
-  if(key!==S.koKey){const b=buildElim(q,'k');S.ko=b.ms;S.koR=b.R;S.koKey=key}
+  const{ids,raw}=koSeeds(),key='v2:'+raw;
+  // Tableau tiré avec l'ancien placement et mêmes qualifiés : on le garde tel quel.
+  if(S.koKey&&!S.koKey.startsWith('v2:')&&S.ko.length&&S.koKey===koSeedsV1().join())S.koKey=key;
+  if(key!==S.koKey){const b=buildElim(ids,'k');S.ko=b.ms;S.koR=b.R;S.koKey=key}
   advance(S.ko,S.koR);
 }
 function champion(){
@@ -1063,7 +1085,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.22',VDATE='2026-12-18';
+const VERSION='1.23',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
