@@ -537,8 +537,9 @@ body[data-v=t],body[data-v=pstat]{padding-bottom:96px}
 .qt tr.q td{font-weight:800;color:var(--ink)}
 .qt tr.q .rn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2A1E4A;color:#fff;font:800 15px/1 Outfit,sans-serif}
 .qt tr.o td{color:rgba(42,30,74,.6)}.qt tr.o td:first-child{color:rgba(42,30,74,.45)}
-.qt tr.cut td{padding:4px 0;border:0}
-.qt tr.cut span{display:flex;align-items:center;gap:8px;font:700 12px/1.4 Outfit,sans-serif;color:#6C4CF5;white-space:nowrap}
+.qt tr.cut td{padding:0;height:0;border:0;line-height:0}
+.qt tr.q:has(+tr.cut) td{border-bottom:0}
+.qt tr.cut span{display:flex;align-items:center;gap:8px;margin:-9px 0;position:relative;font:700 12px/18px Outfit,sans-serif;color:#6C4CF5;white-space:nowrap}
 .qt tr.cut span::before,.qt tr.cut span::after{content:"";flex:1;border-top:2px dashed #6C4CF5}
 #dlg .ver{margin:22px 0 0;text-align:center;font-size:13px;color:var(--mute)}
 #ptabs:not([hidden])~#board>.sect{display:none}
@@ -1062,7 +1063,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.17',VDATE='2026-12-18';
+const VERSION='1.18',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
