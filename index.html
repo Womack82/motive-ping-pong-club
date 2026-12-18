@@ -1063,7 +1063,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.19',VDATE='2026-12-18';
+const VERSION='1.20',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1318,7 +1318,7 @@ function openDraw(order){
   <h2>${T('Tirage au sort','Group draw')}</h2><p class="dsub">${esc(S.name)} · ${pl(order.length,'joueur','player')} · ${G} ${T('poules','groups')} (${sizes.join(', ')})</p>
   <div class="dstage"><div class="hat"><svg class="ring" viewBox="0 0 214 214" aria-hidden="true"><defs><linearGradient id="dwg" x1="0" x2="1"><stop offset="0" stop-color="#6C4CF5"/><stop offset="1" stop-color="#FF6B8B"/></linearGradient></defs><circle cx="107" cy="107" r="101" fill="none" stroke="rgba(42,30,74,.08)" stroke-width="6"/><circle id="dwring" cx="107" cy="107" r="101" fill="none" stroke="url(#dwg)" stroke-width="6" stroke-linecap="round" transform="rotate(-90 107 107)" style="transition:stroke-dashoffset .5s"/></svg>
     <div class="left"><b id="dwleft">${order.length}</b><span>${T('dans le chapeau','in the hat')}</span></div><div class="drawn" id="dwshow" aria-live="polite"></div></div>
-    <div class="dacts"><button type="button" class="primary" data-dw="next">${T('Tirer un joueur','Draw a player')}</button><button type="button" data-dw="all">${T('Tout tirer','Draw all')}</button><button type="button" data-dw="skip">${T('Passer','Skip')}</button></div></div>
+    <div class="dacts"><button type="button" class="primary" data-dw="all">${T('Lancer le tirage','Start the draw')}</button><button type="button" data-dw="skip" hidden>${T('Passer','Skip')}</button></div></div>
   <div class="dgroups" style="--g:${Math.min(G,3)}">${sizes.map((n,g)=>`<div class="dgrp" id="dwg${g}"><h3>${T('Poule','Group')} ${GL[g]}<small>0 / ${n}</small></h3><ol>${'<li class="slot"></li>'.repeat(n)}</ol></div>`).join('')}</div>
   <div class="dend" id="dwend" hidden><b>${T('Tirage terminé','Draw complete')}</b><button type="button" class="primary" data-dw="go">${T('Lancer le tournoi','Start the tournament')}</button></div>
   <button type="button" class="dcancel" data-dw="cancel">${T('Annuler','Cancel')}</button></div>`;
@@ -1328,7 +1328,8 @@ const DWC=2*Math.PI*101;
 function drawUpd(){
   const D=DRAW,n=D.order.length,left=n-D.k;$('dwleft').textContent=left;
   const r=$('dwring');r.style.strokeDasharray=DWC;r.style.strokeDashoffset=DWC*(left/n);
-  document.querySelectorAll('#draw [data-dw=next],#draw [data-dw=all],#draw [data-dw=skip]').forEach(b=>b.disabled=D.k>=n||D.auto&&b.dataset.dw!=='skip');
+  // Un seul bouton : « Lancer le tirage », puis « Passer » pendant que les joueurs sont tirés.
+  const run=D.auto||D.k>0;document.querySelector('#draw [data-dw=all]').hidden=run;document.querySelector('#draw [data-dw=skip]').hidden=!run||D.k>=n;
   $('dwend').hidden=D.k<n;document.querySelector('#draw .dacts').hidden=D.k>=n;
 }
 // Attente interrompue dès qu'on touche « Passer ».
