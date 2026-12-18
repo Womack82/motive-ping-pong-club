@@ -6,13 +6,12 @@
 <title>Motive Ping Pong Club</title>
 <meta name="description" content="Une app pour organiser un tournoi de tennis de table : on inscrit les joueurs, on choisit élimination directe ou poule unique (round robin), puis on saisit les scores en sets. Le tableau avance tout seul et le classement se calcule automatiquement.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1626);--ink:light-dark(#0d1b2a,#e8eef6);--mute:light-dark(#5a6878,#93a3b8);--line:light-dark(#dbe3ec,#22344b);--card:light-dark(#f3f6fa,#13223a);--table:#1f4f8f;--table2:#173c6e;--ball:#ff7a1a;--win:light-dark(#0d1b2a,#fff)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#2A1E4A;--mute:#6E6390;--line:rgba(42,30,74,.12);--card:rgba(255,255,255,.6);--table:#2A1E4A;--table2:#6C4CF5;--ball:#6C4CF5;--pink:#FF6B8B;--grad:linear-gradient(90deg,#6C4CF5,#FF6B8B);--win:#2A1E4A;--glass:0 10px 30px rgba(90,50,140,.12)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
-h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:800;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:800;line-height:1.1;letter-spacing:-.01em;margin:0}
 button,input,select{font:inherit;font-size:16px}
 button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-weight:600}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
@@ -28,10 +27,10 @@ header{background:var(--table);color:#fff;position:relative;overflow:hidden;bord
 header::before{content:"";position:absolute;inset:0 auto 0 50%;width:4px;background:rgba(255,255,255,.3)}
 header::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(255,255,255,.18)}
 header .wrap{position:relative;z-index:1;padding-block:28px 24px;display:flex;align-items:center;gap:16px}
-#tname{margin:0;color:#fff;font:800 clamp(32px,7vw,52px)/1.05 "Barlow Condensed",sans-serif;padding:4px 0;border-bottom:2px dashed transparent;overflow-wrap:anywhere;cursor:text}
+#tname{margin:0;color:#fff;font:800 clamp(32px,7vw,52px)/1.05 Outfit,sans-serif;padding:4px 0;border-bottom:2px dashed transparent;overflow-wrap:anywhere;cursor:text}
 #tname:hover,#tname:focus{border-bottom-color:rgba(255,255,255,.5);outline:none}
 #tname[contenteditable=false]{cursor:default;border-bottom-color:transparent}
-.ball{flex:none;width:clamp(44px,10vw,72px);height:auto}
+#hrk{flex:none;transform:rotate(14deg);filter:drop-shadow(0 12px 18px rgba(90,50,140,.3))}#hrk .rk{margin:0;width:clamp(52px,13vw,84px);height:auto}
 #sub{color:rgba(255,255,255,.85);margin:4px 0 0}
 .back{display:inline-flex;align-items:center;min-height:36px;color:#fff;font-weight:600;text-decoration:none;opacity:.9;margin:-8px 0 4px}
 .back[hidden]{display:none}
@@ -44,7 +43,7 @@ header .wrap{position:relative;z-index:1;padding-block:28px 24px;display:flex;al
       <h1 id="tname" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Nom du tournoi">Tournoi de ping-pong</h1>
       <p id="sub">Inscris les joueurs, choisis la formule, c'est parti.</p>
     </div>
-    <svg class="ball" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34" fill="#ff7a1a"/><circle cx="29" cy="28" r="10" fill="#fff" opacity=".35"/><path d="M14 46c14 6 38 6 52-6" stroke="#fff" stroke-width="2" fill="none" opacity=".5"/></svg>
+    <span id="hrk" aria-hidden="true"></span>
   </div>
 </header>
 
@@ -96,8 +95,7 @@ main{padding-block:24px 48px}
 .tabs[hidden]{display:none}
 .tabs a{flex:1;text-align:center;padding:10px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:600}
 .tabs a[aria-current=page]{background:var(--table);color:#fff}
-.rk{flex:none;vertical-align:-5px;margin-right:6px}
-.champ .rk .rim{stroke:#fff;stroke-width:5}
+.rk{flex:none;vertical-align:-5px;margin-right:7px}
 #roster[hidden]{display:none}
 #roster{max-width:720px}
 #roster .addrow{margin-bottom:20px}
@@ -209,7 +207,7 @@ body.lecteur .m.todo{border-color:var(--line)}
 .m:disabled{cursor:default;opacity:.75}
 .m .p{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;font-weight:400}
 .m .p+.p{border-top:1px solid var(--line)}
-.m .p b{font-family:"Barlow Condensed",sans-serif;font-size:20px;line-height:1}
+.m .p b{font-family:Outfit,sans-serif;font-size:20px;line-height:1}
 .m .p.w{font-weight:600;color:var(--win);box-shadow:inset 4px 0 var(--ball)}
 .m .p.tbd{color:var(--mute);font-style:italic}
 .m.todo{border-color:var(--table)}
@@ -221,7 +219,7 @@ table{width:100%;border-collapse:collapse}
 th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line)}
 th{font-size:13px;color:var(--mute);font-weight:600}
 th:nth-child(2),td:nth-child(2){text-align:left}
-td:first-child{font-family:"Barlow Condensed",sans-serif;font-size:20px;color:var(--mute)}
+td:first-child{font-family:Outfit,sans-serif;font-size:20px;color:var(--mute)}
 tr.top td{font-weight:600}
 tr.top td:first-child{color:var(--ball)}
 .round{margin-bottom:18px}
@@ -229,7 +227,7 @@ tr.top td:first-child{color:var(--ball)}
 .rm{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;width:100%;margin-bottom:6px;font-weight:400}
 .rm span:first-child{text-align:right}.rm span:last-child{text-align:left}
 .rm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rm .sc{font-family:"Barlow Condensed",sans-serif;font-size:22px;font-weight:800;min-width:56px;text-align:center}
+.rm .sc{font-family:Outfit,sans-serif;font-size:22px;font-weight:800;min-width:56px;text-align:center}
 .rm .won{font-weight:600}
 .rm.todo{border-color:var(--table)}
 .rest{color:var(--mute);font-size:14px;margin:0 0 6px}
@@ -271,12 +269,60 @@ tr.q td:first-child{color:var(--ball)}
 .pl{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .pl span{flex:1;font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .pl button{width:48px;padding:0;font-size:22px}
-.pl output{font:800 34px/1 "Barlow Condensed",sans-serif;min-width:34px;text-align:center}
+.pl output{font:800 34px/1 Outfit,sans-serif;min-width:34px;text-align:center}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .acts button{flex:1}
 #derr{color:#d13b2f;font-weight:600;min-height:1.4em;margin:4px 0 0;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 #toast.on{opacity:1}
+</style>
+
+<style>
+/* Thème « Verre et dégradé » : fond pastel, cartes en verre dépoli, boutons en dégradé. */
+html{background:linear-gradient(165deg,#FFE3D3 0%,#FFC9E3 45%,#CEC8FF 100%) fixed #F3DCEB;min-height:100%}
+body{background:transparent;min-height:100vh}
+body::before,body::after{content:"";position:fixed;border-radius:50%;pointer-events:none;z-index:-1}
+body::before{width:320px;height:320px;background:#FFB0C8;filter:blur(70px);opacity:.6;left:-100px;top:140px}
+body::after{width:360px;height:360px;background:#A99BFF;filter:blur(80px);opacity:.5;right:-120px;bottom:60px}
+header{background:none;color:var(--ink);border:0}
+header::before,header::after{display:none}
+header .wrap{padding-block:30px 10px}
+#tname{color:var(--ink);font-weight:800;letter-spacing:-.02em}
+#tname:hover,#tname:focus{border-bottom-color:rgba(42,30,74,.35)}
+#sub{color:var(--mute)}
+.back{color:#6C4CF5}
+button{border-radius:999px;border-color:rgba(255,255,255,.85);background:rgba(255,255,255,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+button:hover{background:rgba(255,255,255,.85)}
+.primary,.primary:hover{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 10px 24px rgba(108,76,245,.3)}
+.panel,.tc,.rc,.m,.aw,.tabs,.importer{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:var(--glass)}
+.panel{border-radius:26px}
+.tc,.aw{border-radius:22px}.tc:hover{border-color:#fff;background:rgba(255,255,255,.75)}
+.rc{border-radius:22px}
+.m{border-radius:16px}
+.m .p.w{box-shadow:inset 4px 0 #6C4CF5}
+.m.todo{border:2px solid #6C4CF5}
+.m.todo .hint{background:var(--grad)}
+.tabs{border-radius:999px;padding:6px}
+.tabs a{border-radius:999px}
+.seg button[aria-pressed=true],.chip.all{background:var(--table);border-color:var(--table);color:#fff}
+.chip{background:rgba(255,255,255,.7)}
+.addrow input,.field{border-radius:999px;border-color:rgba(255,255,255,.9);background:rgba(255,255,255,.8)}
+#plist li{border-radius:999px;background:rgba(255,255,255,.75);border-color:rgba(255,255,255,.9)}
+#plist li button{backdrop-filter:none;background:transparent}
+.badge.cours{background:var(--grad)}
+.badge.prep{background:rgba(42,30,74,.1)}
+.badge.fini{background:#2A1E4A}
+.champ{background:var(--grad);border-radius:26px;box-shadow:0 14px 34px rgba(108,76,245,.3)}
+.aw .at{color:#6C4CF5}
+tr.top td:first-child,tr.q td:first-child{color:#6C4CF5}
+th,td{border-bottom-color:rgba(42,30,74,.1)}
+.rm{border-radius:999px}
+.rm.todo{border:2px solid #6C4CF5}
+.sw{border-color:#fff}
+.ov{background:rgba(42,30,74,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.dlg{background:rgba(255,255,255,.92);border-radius:28px;box-shadow:0 20px 60px rgba(42,30,74,.25)}
+.google{background:#fff}
+#toast{background:#2A1E4A;color:#fff}
 </style>
 <div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" id="dlg"></div></div>
 <div id="toast" role="status"></div>
@@ -295,7 +341,8 @@ let DB={list:[],roster:[]}, S=null, modal=null, VIEW='home';
 // Stockage : « local » (ce navigateur seulement) tant que firebase-config.js vaut null, sinon Firebase (partagé).
 let store=null, EDIT=true, USER=null, GATE=null, READY=false;
 const COLORS=[['#d7263d','Rouge'],['#1b1b1f','Noir'],['#1f6fd1','Bleu'],['#2a9d4b','Vert'],['#ff7a1a','Orange'],['#7b4bd1','Violet'],['#e64fa0','Rose'],['#e8b500','Jaune'],['#14a3a3','Turquoise'],['#8a8f98','Gris']];
-const racket=(c,s=20)=>`<svg class="rk" width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><g transform="rotate(-38 50 50)"><path d="M41 62c5 5 6 9 6 14h6c0-5 1-9 6-14z" fill="#e9c99a"/><rect x="44" y="72" width="12" height="26" rx="2.5" fill="#d6d6d3"/><path d="M44 72h12v6l-12 9z" fill="#4a4a4a"/><ellipse class="rim" cx="50" cy="35" rx="27" ry="30" fill="#1d1d1f"/><ellipse cx="50" cy="35.5" rx="25" ry="28" fill="${esc(c)}"/></g></svg>`;
+const racket=(c,s=22)=>`<svg class="rk" width="${Math.round(s*.72)}" height="${s}" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M42.8 96H58.8L60 128Q60.8 137 55.8 137H45.8Q40.8 137 41.6 128Z" fill="#E6CFA8"/><path d="M28.8 70C36.8 80 41.8 87 42.8 97H58.8C59.8 87 64.8 80 72.8 70Z" fill="#E6CFA8"/><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="#34343A"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="#34343A"/><path d="M50 82h8l-1.5 15h-5z" fill="#1E1E22"/><path d="M55.5 104h5l.9 25h-5.9z" fill="#E39B45"/><ellipse cx="47.5" cy="44" rx="36" ry="41" fill="#18181B"/><ellipse cx="50.7" cy="44" rx="36" ry="41" fill="#C9935A"/><ellipse cx="54" cy="44" rx="36" ry="41" fill="${esc(c)}" stroke="#000" stroke-opacity=".12" stroke-width="1"/></svg>`;
+document.getElementById('hrk').innerHTML=racket('#6C4CF5',120);
 const rosterOf=p=>p&&p.rid?DB.roster.find(r=>r.id===p.rid)||null:null;
 const pObj=id=>S.players.find(p=>p.id===id);
 const pcol=id=>{const r=rosterOf(pObj(id));return r?r.c:'#8a8f98'};
@@ -724,7 +771,7 @@ function renderPlay(){
     const ko=S.ko.length
       ?`<h2 class="sect">Phase finale</h2>${bracketHtml(S.ko,S.koR)}<div style="height:24px"></div>`
       :`<div class="panel wait"><h2>Phase finale</h2><p>${S.nQual===1?'Le premier':'Les '+S.nQual+' premiers'} de chaque poule se qualifient, soit ${Q} joueurs. Le tableau apparaîtra quand tous les matchs de poule seront joués.</p></div>`;
-    const gr=`<h2 class="sect">Poules</h2><div class="pgrid">${S.groups.map((ids,g)=>`<div class="panel"><h2>Poule ${GL[g]}</h2>${tableHtml(standings(gms(g),ids),(s,i)=>i<S.nQual)}<p class="note" style="margin-bottom:16px">En orange : ${S.ko.length?'qualifiés':'qualifiés si la poule finissait maintenant'}.</p>${roundsHtml(gms(g),ids)}</div>`).join('')}</div>`;
+    const gr=`<h2 class="sect">Poules</h2><div class="pgrid">${S.groups.map((ids,g)=>`<div class="panel"><h2>Poule ${GL[g]}</h2>${tableHtml(standings(gms(g),ids),(s,i)=>i<S.nQual)}<p class="note" style="margin-bottom:16px">En violet : ${S.ko.length?'qualifiés':'qualifiés si la poule finissait maintenant'}.</p>${roundsHtml(gms(g),ids)}</div>`).join('')}</div>`;
     $('board').innerHTML=S.ko.length?ko+gr:gr+ko;
   }
 }
