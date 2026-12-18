@@ -129,7 +129,7 @@ main{padding-block:24px 48px}
 .tabs[hidden]{display:none}
 .tabs a{flex:1;text-align:center;padding:10px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:600}
 .tabs a[aria-current=page]{background:var(--table);color:#fff}
-.rk{flex:none;vertical-align:-5px;margin-right:7px;transform:rotate(-16deg)}
+.rk{flex:none;vertical-align:-5px;margin-right:7px;transform:rotate(-16deg);filter:drop-shadow(0 1.5px 1.5px rgba(42,30,74,.28))}
 #hrk .rk{transform:none}
 #roster[hidden]{display:none}
 #roster{max-width:720px}
@@ -245,6 +245,7 @@ body.lecteur #setup .seg button{pointer-events:none}
       <div class="seg" id="ng"></div>
       <p class="lbl" data-en="Qualifiers per group">Qualifiés par poule</p>
       <div class="seg" id="nq"></div>
+      <label class="chk ed" id="repbox" hidden><input type="checkbox" id="rep"> <span id="replbl"></span></label>
       <p class="note" id="pesum" style="margin:-8px 0 18px"></p>
     </div>
     <p class="lbl" data-en="Matches best of">Matchs au meilleur de</p>
@@ -536,6 +537,7 @@ body[data-v=t],body[data-v=pstat]{padding-bottom:96px}
 @media(min-width:700px){#draw .hat{width:190px;height:190px}#draw .ring{width:202px;height:202px}#draw li{font-size:15px;padding:6px 10px}#draw .dgrp h3{font-size:18px}}
 .qt tr.q td{font-weight:800;color:var(--ink)}
 .qt tr.q .rn{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#2A1E4A;color:#fff;font:800 15px/1 Outfit,sans-serif}
+.qt tr.rp .rn{background:#6C4CF5}.rpt{margin-left:8px;font:700 11px/1 Outfit,sans-serif;font-style:normal;color:#6C4CF5;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
 .qt tr.o td{color:rgba(42,30,74,.6)}.qt tr.o td:first-child{color:rgba(42,30,74,.45)}
 .qt tr.cut td{padding:0;height:0;border:0;line-height:0}
 .qt tr.q:has(+tr.cut) td{border-bottom:0}
@@ -572,7 +574,7 @@ const GL='ABCDEFGH';
 function brand(){$('tname').innerHTML='<span class="mlogo" role="img" aria-label="Motive"></span><br>Ping Pong<br><span class="gclub">Club</span>'}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fresh=()=>({name:'Tournoi de ping-pong',players:SAMPLE.map((n,i)=>({id:'p'+i,n})),sample:true,seq:SAMPLE.length,format:'elim',bestOf:3,shuffle:true,nGroups:2,nQual:2,started:false,matches:[],rounds:0,groups:[],ko:[],koR:0,koKey:null,voit:['*']});
+const fresh=()=>({name:'Tournoi de ping-pong',players:SAMPLE.map((n,i)=>({id:'p'+i,n})),sample:true,seq:SAMPLE.length,format:'elim',bestOf:3,shuffle:true,nGroups:2,nQual:2,rep:true,started:false,matches:[],rounds:0,groups:[],ko:[],koR:0,koKey:null,voit:['*']});
 const K2='pingpong-tournois-v2';
 let PTAB=null,PTID=null,PTST='';
 let DB={list:[],roster:[]}, S=null, modal=null, VIEW='home', PID=null, SFILT='all';
@@ -580,7 +582,7 @@ let DB={list:[],roster:[]}, S=null, modal=null, VIEW='home', PID=null, SFILT='al
 // EDIT = droits d'admin (créer, supprimer, joueurs). Les scores, eux, sont ouverts à tous.
 let store=null, EDIT=true, USER=null, GATE=null, READY=false;
 const COLORS=[['#d7263d','Rouge','Red'],['#1b1b1f','Noir','Black'],['#1f6fd1','Bleu','Blue'],['#2a9d4b','Vert','Green'],['#ff7a1a','Orange','Orange'],['#7b4bd1','Violet','Purple'],['#e64fa0','Rose','Pink'],['#e8b500','Jaune','Yellow'],['#14a3a3','Turquoise','Teal'],['#8a8f98','Gris','Grey']];
-const racket=(c,s=22)=>`<svg class="rk" width="${Math.round(s*.72)}" height="${s}" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M42.8 96H58.8L60 128Q60.8 137 55.8 137H45.8Q40.8 137 41.6 128Z" fill="#E6CFA8"/><path d="M28.8 70C36.8 80 41.8 87 42.8 97H58.8C59.8 87 64.8 80 72.8 70Z" fill="#E6CFA8"/><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="#34343A"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="#34343A"/><path d="M50 82h8l-1.5 15h-5z" fill="#1E1E22"/><path d="M55.5 104h5l.9 25h-5.9z" fill="#E39B45"/><ellipse cx="47.5" cy="44" rx="36" ry="41" fill="#18181B"/><ellipse cx="50.7" cy="44" rx="36" ry="41" fill="#C9935A"/><ellipse cx="54" cy="44" rx="36" ry="41" fill="${esc(c)}" stroke="#000" stroke-opacity=".12" stroke-width="1"/></svg>`;
+const racket=(c,s=22)=>`<svg class="rk" width="${Math.round(s*.72)}" height="${s}" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M42.8 96H58.8L60 128Q60.8 137 55.8 137H45.8Q40.8 137 41.6 128Z" fill="#E6CFA8"/><path d="M28.8 70C36.8 80 41.8 87 42.8 97H58.8C59.8 87 64.8 80 72.8 70Z" fill="#E6CFA8"/><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="#34343A"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="#34343A"/><path d="M50 82h8l-1.5 15h-5z" fill="#1E1E22"/><path d="M55.5 104h5l.9 25h-5.9z" fill="#E39B45"/><ellipse cx="49.2" cy="44" rx="36" ry="41" fill="#18181B"/><ellipse cx="50.7" cy="44" rx="36" ry="41" fill="#C9935A"/><ellipse cx="54" cy="44" rx="36" ry="41" fill="${esc(c)}" stroke="#000" stroke-opacity=".12" stroke-width="1"/></svg>`;
 document.getElementById('hrk').innerHTML=racket('#6C4CF5',120);
 // Profil du compte connecté (Google ou courriel), et droit de modifier un joueur.
 // Visibilité d'un tournoi : voit = ['*'] (public) ou la liste des comptes (uid) qui peuvent le voir.
@@ -750,6 +752,22 @@ function peLimits(n){
   const maxQ=Math.max(1,Math.min(4,Math.floor(n/g)-1));
   return{maxG,g,maxQ,q:Math.max(1,Math.min(S.nQual,maxQ))};
 }
+// Repêchage : nombre de joueurs classés juste sous le trait qu'on ajoute pour remplir le tableau
+// (ex. 3 poules × 2 qualifiés = 6, + les 2 meilleurs 3es = 8). 0 si ça ne tombe pas juste.
+function repN(g,q){const Q=g*q;let z=2;while(z<Q)z*=2;const x=z-Q;return x>0&&x<g?x:0}
+const repCount=()=>S.rep?repN(S.groups.length,S.nQual):0;
+const qualTotal=()=>S.groups.length*S.nQual+repCount();
+const ordTxt=k=>T(k+'es',k+(k===2?'nds':k===3?'rds':'ths'));
+// Repêchés actuels, meilleur d'abord : % de victoires, puis écart de sets et de points par match.
+function repList(){
+  const x=repCount();if(!x)return[];
+  const c=[];
+  S.groups.forEach((gr,g)=>{const ms=gms(g),s=standings(ms,gr).filter(y=>pObj(y.id)?.out!=='g')[S.nQual];if(!s)return;
+    let pd=0;ms.forEach(m=>{if(m.w==null||!m.d)return;m.d.forEach(([a,b])=>{if(m.a===s.id)pd+=a-b;else if(m.b===s.id)pd+=b-a})});
+    const j=s.j||1;c.push({id:s.id,g,r:s.v/j,sd:(s.sp-s.sc)/j,pd:pd/j,n:s.n})});
+  c.sort((a,b)=>b.r-a.r||b.sd-a.sd||b.pd-a.pd||a.n.localeCompare(b.n,'fr'));
+  return c.slice(0,x);
+}
 function splitGroups(ids,g){
   const gr=Array.from({length:g},()=>[]);
   ids.forEach((id,k)=>{const row=Math.floor(k/g),pos=k%g;gr[row%2?g-1-pos:pos].push(id)});
@@ -763,6 +781,7 @@ function splitGroups(ids,g){
 function koSeeds(){
   const q=[];
   for(let t=0;t<S.nQual;t++)S.groups.forEach((gr,g)=>{const s=standings(gms(g),gr).filter(x=>pObj(x.id)?.out!=='g')[t];if(s)q.push({id:s.id,g,t})});
+  repList().forEach(x=>q.push({id:x.id,g:x.g,t:S.nQual}));
   const raw=q.map(x=>x.id);
   let size=2;while(size<q.length)size*=2;
   const R=Math.log2(size),pos=seedOrder(size),slot=pos.map((_,k)=>pos.indexOf(k+1));
@@ -903,7 +922,7 @@ const fmtName=()=>S.format==='elim'?T('Élimination directe','Single elimination
 
 const dateFr=ts=>new Date(ts).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'});
 const withT=(t,fn)=>{const o=S;S=t;try{return fn()}finally{S=o}};
-function progress(){const p=allMs().filter(m=>!m.bye);return[p.filter(m=>m.w!=null).length,p.length+(isPE()&&!S.ko.length?S.groups.length*S.nQual-1:0)]}
+function progress(){const p=allMs().filter(m=>!m.bye);return[p.filter(m=>m.w!=null).length,p.length+(isPE()&&!S.ko.length?qualTotal()-1:0)]}
 function renderHome(){
   document.title='Motive Ping Pong Club';
   brand();$('tname').contentEditable='false';$('tname').removeAttribute('role');
@@ -1048,7 +1067,7 @@ function makeDemo(){
   const now=Date.now();
   const t={...fresh(),id:'t'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,
     name:'🧪 '+T('Tournoi test','Test tournament'),voit:[USER.uid],players:N.map((n,i)=>({id:'p'+i,n,c:COLORS[i%COLORS.length][0]})),sample:false,seq:N.length,
-    format:'pe',bestOf:3,shuffle:true,nGroups:2,nQual:2};
+    format:'pe',bestOf:3,shuffle:true,nGroups:2,nQual:2,rep:true};
   withT(t,()=>{
     const order=t.players.map(p=>p.id).sort(()=>Math.random()-.5);
     doStart(order);
@@ -1063,7 +1082,7 @@ function newTournament(name,voit){
   const last=DB.list[0],now=Date.now();
   const t={...fresh(),id:'t'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,name:name||T('Tournoi du ','Tournament – ')+dateFr(now),voit:voit||['*']};
   if(!last&&DB.roster.length)Object.assign(t,{players:[],sample:false});
-  if(last){Object.assign(t,{players:last.players.map(p=>({...p})),seq:last.seq,sample:last.sample,format:last.format,bestOf:last.bestOf,shuffle:last.shuffle,nGroups:last.nGroups,nQual:last.nQual})}
+  if(last){Object.assign(t,{players:last.players.map(p=>({...p})),seq:last.seq,sample:last.sample,format:last.format,bestOf:last.bestOf,shuffle:last.shuffle,nGroups:last.nGroups,nQual:last.nQual,rep:last.rep})}
   DB.list.unshift(t);persist(store.putT(t));location.hash='#t/'+t.id;
 }
 function route(){
@@ -1085,7 +1104,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.23',VDATE='2026-12-18';
+const VERSION='1.24',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1172,12 +1191,14 @@ function renderSetup(){
   $('shuf').checked=S.shuffle;
   $('peopts').hidden=!isPE();
   if(isPE()){
-    if(n<6){$('ng').innerHTML='';$('nq').innerHTML='';$('pesum').textContent=T('Il faut au moins 6 joueurs pour faire des poules.','You need at least 6 players for groups.');return}
+    if(n<6){$('repbox').hidden=true;$('ng').innerHTML='';$('nq').innerHTML='';$('pesum').textContent=T('Il faut au moins 6 joueurs pour faire des poules.','You need at least 6 players for groups.');return}
     const L=peLimits(n);S.nGroups=L.g;S.nQual=L.q;
     const btns=(max,cur,key,from,lbl)=>{let h='';for(let v=from;v<=max;v++)h+=`<button type="button" data-${key}="${v}" aria-pressed="${v===cur}">${lbl(v)}</button>`;return h};
     $('ng').innerHTML=btns(L.maxG,L.g,'ng',2,v=>v);
     $('nq').innerHTML=btns(L.maxQ,L.q,'nq',1,v=>v);
-    const lo=Math.floor(n/L.g),hi=Math.ceil(n/L.g),Q=L.g*L.q;
+    const rx=repN(L.g,L.q);$('repbox').hidden=!rx;$('rep').checked=!!S.rep;
+    $('replbl').textContent=T(`Repêcher les ${rx} meilleurs ${ordTxt(L.q+1)} pour remplir le tableau`,`Add the ${rx} best ${ordTxt(L.q+1)} to fill the bracket`);
+    const lo=Math.floor(n/L.g),hi=Math.ceil(n/L.g),Q=L.g*L.q+(S.rep?rx:0);
     let gm=0;splitGroups(S.players.map(p=>p.id),L.g).forEach(gr=>gm+=gr.length*(gr.length-1)/2);
     const pow=(Q&(Q-1))===0;
     $('pesum').textContent=T(`${L.g} poules de ${lo}${lo!==hi?' ou '+hi:''} joueurs · ${Q} qualifiés pour la phase finale${pow?'':' (les mieux classés sont exemptés du 1er tour)'} · ${gm+Q-1} matchs au total`,`${L.g} groups of ${lo}${lo!==hi?' or '+hi:''} players · ${Q} qualify for the knockout stage${pow?'':' (top seeds get a first-round bye)'} · ${gm+Q-1} matches in total`);
@@ -1209,9 +1230,9 @@ function bracketHtml(ms,R){
   return h+'</div>';
 }
 // cut : en poules, trait de qualification sous le dernier qualifié (maquette Q2).
-function tableHtml(st,isQ,cut){
+function tableHtml(st,isQ,cut,isR){
   const n=st.filter((s,i)=>isQ(s,i)).length;
-  return `<table class="${cut?'qt':''}"><thead><tr><th>#</th><th>${T('Joueur','Player')}</th><th>${T('J','P')}</th><th>${T('V','W')}</th><th>${T('D','L')}</th><th>Sets</th></tr></thead><tbody>${st.map((s,i)=>`${cut&&n&&i===n&&i<st.length?`<tr class="cut"><td colspan="6"><span>${T('Qualifiés ↑ · éliminés ↓','Qualified ↑ · out ↓')}</span></td></tr>`:''}<tr class="${isQ(s,i)?'q':cut?'o':''}"><td>${cut&&isQ(s,i)?`<span class="rn">${i+1}</span>`:i+1}</td><td>${nm(s.id)}</td><td>${s.j}</td><td>${s.v}</td><td>${s.d}</td><td>${s.sp}-${s.sc}</td></tr>`).join('')}</tbody></table>`;
+  return `<table class="${cut?'qt':''}"><thead><tr><th>#</th><th>${T('Joueur','Player')}</th><th>${T('J','P')}</th><th>${T('V','W')}</th><th>${T('D','L')}</th><th>Sets</th></tr></thead><tbody>${st.map((s,i)=>`${cut&&n&&i===n&&i<st.length?`<tr class="cut"><td colspan="6"><span>${T('Qualifiés ↑ · éliminés ↓','Qualified ↑ · out ↓')}</span></td></tr>`:''}<tr class="${isQ(s,i)?'q':isR?.(s)?'q rp':cut?'o':''}"><td>${cut&&(isQ(s,i)||isR?.(s))?`<span class="rn">${i+1}</span>`:i+1}</td><td>${nm(s.id)}${isR?.(s)?`<em class="rpt">${T('repêché','wildcard')}</em>`:''}</td><td>${s.j}</td><td>${s.v}</td><td>${s.d}</td><td>${s.sp}-${s.sc}</td></tr>`).join('')}</tbody></table>`;
 }
 
 function roundsHtml(ms,ids){
@@ -1252,11 +1273,11 @@ function renderPlay(){
     const tbl=`<div class="panel"><h2>${T('Classement','Standings')}</h2>${tableHtml(standings(S.matches,ids),(s,i)=>i===0&&s.j)}<p class="note">${T('Départage : victoires, puis différence de sets, puis sets gagnés.','Tiebreak: wins, then set difference, then sets won.')}</p></div>`;
     $('board').innerHTML=`<div class="rrgrid">${tbl}<div class="panel"><h2>${T('Matchs','Matches')}</h2>${roundsHtml(S.matches,ids)}</div></div>`;
   }else{
-    const Q=S.groups.length*S.nQual;
+    const Q=qualTotal(),rx=repCount(),rl=new Set(repList().map(x=>x.id));
     const ko=S.ko.length
       ?`<h2 class="sect">${T('Phase finale','Knockout stage')}</h2>${bracketHtml(S.ko,S.koR)}<div style="height:24px"></div>`
-      :`<div class="panel wait"><h2>${T('Phase finale','Knockout stage')}</h2><p>${T(`${S.nQual===1?'Le premier':'Les '+S.nQual+' premiers'} de chaque poule se qualifient, soit ${Q} joueurs. Le tableau apparaîtra quand tous les matchs de poule seront joués.`,`The top ${S.nQual===1?'player':S.nQual} of each group qualify, ${Q} players in all. The bracket appears once every group match has been played.`)}</p></div>`;
-    const gr=`<h2 class="sect">${T('Poules','Groups')}</h2><div class="pgrid">${S.groups.map((ids,g)=>`<div class="panel"><h2>${T('Poule','Group')} ${GL[g]}</h2>${tableHtml(standings(gms(g),ids),(s,i)=>i<S.nQual,true)}<p class="note" style="margin-bottom:16px">${S.ko.length?T(`Les ${S.nQual} au-dessus du trait sont qualifiés.`,`The top ${S.nQual} above the line are qualified.`):T(`Les ${S.nQual} au-dessus du trait se qualifient si la poule finit maintenant.`,`The top ${S.nQual} above the line qualify if the group ends now.`)}</p>${roundsHtml(gms(g),ids)}</div>`).join('')}</div>`;
+      :`<div class="panel wait"><h2>${T('Phase finale','Knockout stage')}</h2><p>${T(`${S.nQual===1?'Le premier':'Les '+S.nQual+' premiers'} de chaque poule se qualifient, ${rx?`, plus les ${rx} meilleurs ${ordTxt(S.nQual+1)}`:''} : ${Q} joueurs. Le tableau apparaîtra quand tous les matchs de poule seront joués.`,`The top ${S.nQual===1?'player':S.nQual} of each group qualify${rx?`, plus the ${rx} best ${ordTxt(S.nQual+1)}`:''}: ${Q} players in all. The bracket appears once every group match has been played.`)}</p></div>`;
+    const gr=`<h2 class="sect">${T('Poules','Groups')}</h2>${rx?`<p class="note">${T(`Repêchage : les ${rx} meilleurs ${ordTxt(S.nQual+1)} de toutes les poules sont aussi qualifiés. Départage : % de victoires, puis écart de sets, puis écart de points par match.`,`Wildcards: the ${rx} best ${ordTxt(S.nQual+1)} across all groups also qualify. Tiebreak: win rate, then set difference, then point difference per match.`)}</p>`:''}<div class="pgrid">${S.groups.map((ids,g)=>`<div class="panel"><h2>${T('Poule','Group')} ${GL[g]}</h2>${tableHtml(standings(gms(g),ids),(s,i)=>i<S.nQual,true,s=>rl.has(s.id))}<p class="note" style="margin-bottom:16px">${S.ko.length?T(`Les ${S.nQual} au-dessus du trait sont qualifiés.`,`The top ${S.nQual} above the line are qualified.`):T(`Les ${S.nQual} au-dessus du trait se qualifient si la poule finit maintenant.`,`The top ${S.nQual} above the line qualify if the group ends now.`)}</p>${roundsHtml(gms(g),ids)}</div>`).join('')}</div>`;
     $('board').innerHTML=PTAB==='ko'?ko:gr;
   }
 }
@@ -1439,6 +1460,7 @@ $('rform').addEventListener('submit',e=>{
   if(!EDIT)return;names.forEach(n=>rosterAdd(n));$('rinput').value='';render();$('rinput').focus();
 });
 let nameT=null;
+$('rep').addEventListener('change',e=>{const v=e.target.checked;edit(()=>{S.rep=v})});
 $('shuf').addEventListener('change',e=>{const v=e.target.checked;edit(()=>{S.shuffle=v})});
 $('dlg').addEventListener('input',e=>{const t=e.target;if(!modal||!modal.pts||t.dataset.ptI==null)return;
   modal.d[+t.dataset.ptI][+t.dataset.ptJ]=t.value===''?'':Math.max(0,Math.min(99,parseInt(t.value,10)||0));
