@@ -1,6 +1,6 @@
 # Motive Ping Pong Club
 
-https://womack82.github.io/tennis-table-tournament/
+https://womack82.github.io/motive-ping-pong-club/
 
 Une app web pour organiser un tournoi de ping-pong, pensée pour le téléphone. Tout tient dans un seul fichier, `index.html` : pas d'installation, pas de serveur.
 
