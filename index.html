@@ -48,12 +48,14 @@ header .wrap{position:relative;z-index:1;padding-block:28px 24px;display:flex;al
   <div class="wrap">
     <div style="flex:1">
       <a id="back" class="back" href="#" hidden data-en="‹ All tournaments">‹ Tous les tournois</a>
+      <p id="hello" class="hello" hidden></p>
       <h1 id="tname" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Nom du tournoi" data-en-al="Tournament name">Tournoi de ping-pong</h1>
       <p id="sub">Inscris les joueurs, choisis la formule, c'est parti.</p>
       <button type="button" id="visb" class="visb" data-act="vis" hidden></button>
     </div>
     <span id="hrk" aria-hidden="true"></span>
-    <div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button></div>
+    <span id="hball" aria-hidden="true"></span>
+    <button type="button" id="gear" class="gear" data-act="settings" aria-label="Réglages" data-en-al="Settings"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </div>
 </header>
 
@@ -165,7 +167,7 @@ a.rc{color:inherit;text-decoration:none}
 .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:14px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .lnk{min-height:36px;border:0;background:none;color:#6C4CF5;text-decoration:underline;padding:0 6px;backdrop-filter:none}
 </style>
-<nav id="tabs" class="tabs" hidden><a href="#" data-tab="home" data-en="Tournaments">Tournois</a><a href="#joueurs" data-tab="roster" data-en="Players">Joueurs</a></nav>
+<nav id="tabs" class="tabs" hidden><a href="#" data-tab="home"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM10 15h4v3h3v3H7v-3h3z" fill="currentColor"/></svg><span data-en="Tournaments">Tournois</span></a><a href="#joueurs" data-tab="roster"><svg width="15" height="21" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="currentColor"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="currentColor"/><ellipse cx="54" cy="44" rx="36" ry="41" fill="currentColor"/></svg><span data-en="Players">Joueurs</span></a></nav>
 <style>
 #gate[hidden],#acct[hidden],#importer[hidden]{display:none}
 .gate{max-width:420px;margin:24px auto;text-align:center}
@@ -191,6 +193,7 @@ body.lecteur .seg button{pointer-events:none}
 </section>
 <section id="pstat" hidden><div id="pbody"></div></section>
 <section id="home" hidden>
+  <div id="hcur"></div>
   <button type="button" class="primary newt ed" data-act="new" data-en="+ New tournament">+ Nouveau tournoi</button>
   <div id="hlist"></div>
 </section>
@@ -377,6 +380,54 @@ th,td{border-bottom-color:rgba(42,30,74,.1)}
 .google{background:#fff}
 #toast{background:#2A1E4A;color:#fff}
 </style>
+<style>
+/* Maquette I : titre sur trois lignes, grande raquette, carte vedette, barre flottante en bas. */
+.hello{margin:0 0 4px;font-weight:500;font-size:15px;color:var(--ink);opacity:.7}.hello[hidden]{display:none}
+.gclub{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mlogo{height:.74em}
+header .wrap{position:relative}
+#hball{display:none}
+body[data-v=home] #tname{font-size:clamp(42px,6vw,64px);line-height:1}
+body[data-v=home] header .wrap{padding-block:24px 18px;min-height:250px;align-items:flex-start}
+body[data-v=home] #hrk{position:absolute;right:18px;top:26px;transform:rotate(18deg);filter:drop-shadow(0 18px 22px rgba(80,40,140,.35))}
+body[data-v=home] #hrk .rk{width:clamp(120px,30vw,150px)}
+body[data-v=home] #hball{display:block;position:absolute;right:calc(18px + clamp(120px,30vw,150px) + 4px);top:clamp(190px,46vw,214px);width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFC59A 0 18%,#FF9A4D 19%);filter:drop-shadow(0 8px 10px rgba(255,120,60,.4))}
+body[data-v=home] #tname{max-width:calc(100% - 150px)}
+.feat{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink);border-radius:26px;padding:16px;margin-bottom:14px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(90,50,140,.14)}
+.feat svg{flex:none}.feat .tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.feat small{font-weight:600;font-size:13px;color:#6C4CF5}.feat b{font-weight:800;font-size:22px;overflow-wrap:anywhere}.feat .tx>span{font-size:14px;opacity:.7}
+.newt{margin:0 0 24px}
+.hsec{font-size:19px;font-weight:800;margin:0 0 10px}
+.hlist{gap:8px}
+.trow{display:flex;align-items:center;gap:12px;border-radius:18px;padding:8px 14px;min-height:56px;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(90,50,140,.14)}
+.trow .rk{margin:0;transform:rotate(-16deg)}.trow b{flex:1;min-width:0;font-weight:600;font-size:16px;overflow-wrap:anywhere}.trow span{font-size:14px;opacity:.7;text-align:right}
+.trow:hover,.feat:hover{background:rgba(255,255,255,.75)}
+/* Roue des réglages */
+.gear{position:absolute;top:12px;right:16px;width:44px;height:44px;padding:0;display:grid;place-items:center;z-index:3}
+body:not([data-v=home]) #hrk{margin-top:44px}
+body[data-v=home] #hrk{top:58px}
+body[data-v=home] #hball{top:clamp(222px,54vw,246px)}
+body[data-v=home] header .wrap{min-height:282px}
+.wide{width:100%}
+.sprof{display:flex;align-items:center;gap:12px}.sprof .rk{margin:0;transform:rotate(-14deg)}.sprof span{display:flex;flex-direction:column;min-width:0}.sprof b{font-size:18px}.sprof small{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis}
+/* Barre Tournois / Joueurs flottante en bas */
+.tabs{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 40px));max-width:none;margin:0;z-index:5}
+.tabs a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0}
+body[data-v=home],body[data-v=roster]{padding-bottom:96px}
+/* Langue et compte en bas de page */
+.foot{max-width:720px;margin:18px 0 8px}
+.foot .lang{position:static;display:inline-flex}
+/* Joueurs : grille de raquettes */
+.rlist{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.rlist>.pintro,.rlist>.empty{grid-column:1/-1}
+.rcw{flex-direction:column;align-items:stretch;gap:6px}
+.rc{flex-direction:column;justify-content:flex-start;text-align:center;gap:4px;padding:12px 6px 10px;min-height:0}
+.rc .rk{transform:rotate(-14deg);filter:drop-shadow(0 6px 8px rgba(80,40,140,.25));margin-bottom:4px}
+.rc .tx{width:100%}.rc b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc small{font-size:12px;display:block;line-height:1.3}
+.rc b small.me{display:block;width:max-content;margin:3px auto 0}
+.claim{min-height:36px;font-size:13px;padding:0 8px}
+</style>
 <div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" id="dlg"></div></div>
 <div id="toast" role="status"></div>
 
@@ -402,7 +453,7 @@ applyLang();
 const SAMPLE=['Camille','Jérémie','Sofia','Marc-André','Léa','Antoine'];
 const GL='ABCDEFGH';
 // Titre de l'app : logo Motive (recoloré à la couleur du titre) + « Ping Pong Club ».
-function brand(){$('tname').innerHTML='<span class="mlogo" role="img" aria-label="Motive"></span> Ping Pong Club'}
+function brand(){$('tname').innerHTML='<span class="mlogo" role="img" aria-label="Motive"></span><br>Ping Pong<br><span class="gclub">Club</span>'}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fresh=()=>({name:'Tournoi de ping-pong',players:SAMPLE.map((n,i)=>({id:'p'+i,n})),sample:true,seq:SAMPLE.length,format:'elim',bestOf:3,shuffle:true,nGroups:2,nQual:2,started:false,matches:[],rounds:0,groups:[],ko:[],koR:0,koKey:null,voit:['*']});
@@ -717,18 +768,26 @@ function progress(){const p=allMs().filter(m=>!m.bye);return[p.filter(m=>m.w!=nu
 function renderHome(){
   document.title='Motive Ping Pong Club';
   brand();$('tname').contentEditable='false';$('tname').removeAttribute('role');
+  const lock=t=>shared()&&isPriv(t)?`<span title="${T('Privé','Private')}">🔒</span> `:'';
+  const m0=shared()?me():null;
   const info=DB.list.map(t=>withT(t,()=>{
-    const c=champion(),st=!t.started?'prep':c!=null?'fini':'cours';
-    let res='';
-    if(st==='fini')res=`<p class="res">🏆 ${esc(pn(c))}</p>`;
-    else if(st==='cours'){const[d,n]=progress();res=`<p class="res">${d} / ${n} ${T('matchs joués','matches played')}</p>`}
-    else res=`<p class="res">${T('En attente de participants','Waiting for players')}${shared()&&me()&&t.players.some(p=>p.rid===me().id)?' · ✓ '+T('inscrit','signed up'):''}</p>`;
-    return{t,st,html:`<a class="tc" href="#t/${esc(t.id)}"><div class="tx"><h3>${shared()&&isPriv(t)?`<span title="${T('Privé','Private')}">🔒</span> `:''}${esc(t.name)}</h3><p>${dateFr(t.created)} · ${fmtName()} · ${pl(t.players.length,'joueur','player')}</p>${res}</div><span class="chev" aria-hidden="true">›</span></a>`};
+    const c=t.started?champion():null,st=!t.started?'prep':c!=null?'fini':'cours';
+    if(st==='cours'){
+      // Carte vedette (maquette I) : anneau de progression, étape en cours, matchs restants.
+      const[d,n]=progress(),R0=30,C=2*Math.PI*R0,off=n?C*(1-d/n):C;
+      const stage=isPE()?(S.ko.length?T('Phase finale','Knockout stage'):T('Poules','Groups')):S.format==='rr'?T('Poule','Round robin'):(()=>{const r=Math.min(...S.matches.filter(m=>m.w==null&&!m.bye).map(m=>m.r));return isFinite(r)?koName(r,S.rounds):T('Élimination','Knockout')})();
+      const left=n-d,line=left===1?T('Dernier match à jouer','One match left to play'):pl(left,'match restant','match left','matchs restants','matches left');
+      return{t,st,html:`<a class="feat" href="#t/${esc(t.id)}"><svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(108,76,245,.15)" stroke-width="9"/><circle cx="37" cy="37" r="30" fill="none" stroke="#6C4CF5" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 37 37)"/><text x="37" y="42" text-anchor="middle" font-family="Outfit" font-weight="800" font-size="${String(d+'/'+n).length>5?14:17}" fill="#2A1E4A">${d}/${n}</text></svg><span class="tx"><small>${stage} · ${T('en cours','in progress')}</small><b>${lock(t)}${esc(t.name)}</b><span>${line}</span></span></a>`}}
+    if(st==='prep'){const mine=m0&&t.players.some(p=>p.rid===m0.id);
+      return{t,st,html:`<a class="trow" href="#t/${esc(t.id)}">${racket('#6C4CF5',34)}<b>${lock(t)}${esc(t.name)}</b><span>${mine?'✓ '+T('inscrit','signed up'):pl(t.players.length,'inscrit','player','inscrits','players')}</span></a>`}}
+    return{t,st,html:`<a class="trow" href="#t/${esc(t.id)}">${racket(pcol(c),34)}<b>${lock(t)}${esc(t.name)}</b><span>${T(esc(pn(c))+' gagne',esc(pn(c))+' wins')}</span></a>`};
   }));
-  const nc=info.filter(x=>x.st==='cours').length;
-  $('sub').textContent=DB.list.length?`${pl(DB.list.length,'tournoi','tournament')}${nc?' · '+nc+T(' en cours',' in progress'):''}`:T('Crée ton premier tournoi.','Create your first tournament.');
+  $('sub').textContent='';
+  const nm0=m0?m0.n:USER&&!USER.anon&&USER.nom?USER.nom.split(' ')[0]:'';
+  $('hello').textContent=nm0?T('Bonjour ','Hello ')+nm0:T('Bonjour l’équipe','Hello team');
   const sec=(st,title)=>{const l=info.filter(x=>x.st===st);return l.length?`<h2 class="hsec">${title}</h2><div class="hlist">${l.map(x=>x.html).join('')}</div>`:''};
-  $('hlist').innerHTML=DB.list.length?sec('cours',T('En cours','In progress'))+sec('prep',T('Inscriptions ouvertes','Open for sign-up'))+sec('fini',T('Terminés','Finished')):`<p class="empty">${T('Aucun tournoi pour l’instant.','No tournaments yet.')}</p>`;
+  $('hcur').innerHTML=info.filter(x=>x.st==='cours').map(x=>x.html).join('');
+  $('hlist').innerHTML=DB.list.length?sec('prep',T('Inscriptions ouvertes','Open for sign-up'))+sec('fini',T('Tournois passés','Past tournaments')):`<p class="empty">${T('Aucun tournoi pour l’instant.','No tournaments yet.')}</p>`;
 }
 function renderRoster(){
   document.title=T('Joueurs','Players')+' · Motive Ping Pong Club';
@@ -744,7 +803,7 @@ function renderRoster(){
   const shared=store.mode==='firebase',m=me(),claim=shared&&USER&&!USER.anon&&!m;
   const intro=!shared?'':USER.anon?`<div class="panel pintro"><p>${T('Connecte-toi pour créer ton profil et choisir la couleur de ta raquette.','Sign in to create your profile and pick your racket colour.')}</p><button type="button" class="primary" data-act="signin">${T('Se connecter','Sign in')}</button></div>`
     :claim?`<div class="panel pintro"><p>${T('Ton nom est déjà dans la liste ? Touche « C’est moi » à côté. Sinon, crée ton profil.','Already on the list? Tap “That’s me” next to your name. Otherwise, create your profile.')}</p><button type="button" class="primary" data-act="newp">${T('Créer mon profil','Create my profile')}</button></div>`:'';
-  $('rlist').innerHTML=intro+(l.length?l.map(r=>{const st=stat[r.id];return`<div class="rcw"><a class="rc" href="#j/${esc(r.id)}">${racket(r.c,36)}<span class="tx"><b>${esc(r.n)}${m&&m.id===r.id?`<small class="me">${T('toi','you')}</small>`:''}</b><small>${st.t?pl(st.t,'tournoi','tournament')+' · '+pl(st.v,'victoire','win')+(st.w?' · 🏆 '+pl(st.w,'titre','title'):''):T('Pas encore de tournoi','No tournaments yet')}</small></span><span class="chev" aria-hidden="true" style="font-size:26px;color:var(--mute)">›</span></a>${claim&&!r.uid?`<button type="button" class="claim" data-claim="${esc(r.id)}">${T('C’est moi','That’s me')}</button>`:''}</div>`}).join(''):`<p class="empty">${T('Aucun joueur pour l’instant.','No players yet.')}</p>`);
+  $('rlist').innerHTML=intro+(l.length?l.map(r=>{const st=stat[r.id];return`<div class="rcw"><a class="rc" href="#j/${esc(r.id)}">${racket(r.c,56)}<span class="tx"><b>${esc(r.n)}${m&&m.id===r.id?`<small class="me">${T('toi','you')}</small>`:''}</b><small>${st.t?pl(st.v,'victoire','win')+(st.w?' · 🏆 '+st.w:''):T('Pas encore joué','Not played yet')}</small></span></a>${claim&&!r.uid?`<button type="button" class="claim" data-claim="${esc(r.id)}">${T('C’est moi','That’s me')}</button>`:''}</div>`}).join(''):`<p class="empty">${T('Aucun joueur pour l’instant.','No players yet.')}</p>`);
 }
 // Statistiques d'un joueur enregistré, sur tous les tournois visibles. Les forfaits ne comptent pas.
 function pStats(rid){
@@ -864,9 +923,26 @@ function renderGate(){
   g.innerHTML=GATE==='error'?`<h2>${T('Connexion impossible','Cannot connect')}</h2><p>${T('Le service de partage ne répond pas. Vérifie la connexion internet, puis recharge la page.','The sharing service is not responding. Check your internet connection, then reload the page.')}</p><button type="button" onclick="location.reload()">${T('Recharger','Reload')}</button>`
     :`<p>${T('Chargement…','Loading…')}</p>`;
 }
+// Réglages (roue dentée) : langue, profil, compte, mode admin.
+function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
+function drawSettings(){
+  const sh=shared(),m=sh?me():null;
+  const prof=!sh?'':!USER||USER.anon
+    ?`<p class="note" style="margin:0 0 10px">${T('Connecte-toi pour créer ton profil, choisir la couleur de ta raquette et t’inscrire aux tournois.','Sign in to create your profile, pick your racket colour and sign up for tournaments.')}</p><button type="button" class="primary wide" data-act="signin">${T('Se connecter','Sign in')}</button>`
+    :m?`<div class="sprof">${racket(m.c,44)}<span><b>${esc(m.n)}</b><small>${esc(USER.email||'')}</small></span></div><div class="acts" style="margin-top:10px"><button type="button" data-act="myp">${T('Modifier mon profil','Edit my profile')}</button><button type="button" data-act="mystats">${T('Mes stats','My stats')}</button></div>`
+    :`<p class="note" style="margin:0 0 10px">${T('Connecté','Signed in')}${USER.email?' : '+esc(USER.email):''}. ${T('Crée ton profil pour apparaître dans la liste des joueurs.','Create your profile to appear in the players list.')}</p><button type="button" class="primary wide" data-act="newp">${T('Créer mon profil','Create my profile')}</button>`;
+  $('dlg').innerHTML=`<h2>${T('Réglages','Settings')}</h2>
+  <p class="lbl" style="margin-top:0">${T('Langue','Language')}</p>
+  <div class="seg" role="group" aria-label="${T('Langue','Language')}"><button type="button" data-lang="fr" lang="fr" aria-pressed="${LANG==='fr'}">Français</button><button type="button" data-lang="en" lang="en" aria-pressed="${LANG==='en'}">English</button></div>
+  ${sh?`<p class="lbl">${T('Mon profil','My profile')}</p>${prof}
+  <p class="lbl" style="margin-top:20px">${T('Administration','Administration')}</p>
+  ${EDIT?`<p class="note" style="margin:0 0 10px">✓ ${T('Mode admin activé sur cet appareil.','Admin mode is on for this device.')}</p><button type="button" class="wide" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`:`<button type="button" class="wide" data-act="admin">${T('Mode admin','Admin mode')}</button>`}
+  ${USER&&!USER.anon?`<button type="button" class="wide" data-act="logout" style="margin-top:20px">${T('Se déconnecter','Sign out')}</button>`:''}`:''}
+  <div class="acts"><button type="button" data-act="close">${T('Fermer','Close')}</button></div>`;
+}
 function renderAcct(){
-  const a=$('acct');a.hidden=!(store.mode==='firebase'&&USER&&!S);
-  if(!a.hidden){const m=me();
+  const a=$('acct');a.hidden=true;
+  if(false){const m=me();
     a.innerHTML=(USER.anon?`<button type="button" class="primary" data-act="signin">${T('Se connecter','Sign in')}</button> ${T('pour créer ton profil.','to create your profile.')}`
       :`${T('Connecté','Signed in')}${m?T(' : ',': ')+racket(m.c)+esc(m.n):USER.email?T(' : ',': ')+esc(USER.email):''} ${m?`<button type="button" data-act="myp">${T('Mon profil','My profile')}</button>`:`<button type="button" class="primary" data-act="newp">${T('Créer mon profil','Create my profile')}</button>`} <button type="button" data-act="logout">${T('Se déconnecter','Sign out')}</button>`)
       +`<span class="adm">${EDIT?`${T('Mode admin activé','Admin mode on')} <button type="button" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`:`<button type="button" data-act="admin">${T('Mode admin','Admin mode')}</button>`}</span>`}
@@ -894,7 +970,10 @@ function onData(d){
 function render(){
   document.body.classList.toggle('lecteur',!EDIT);
   if(GATE||!READY){renderGate();return}
-  $('gate').hidden=true;renderAcct();
+  $('gate').hidden=true;renderAcct();if(modal&&modal.set)drawSettings();
+  // Grande raquette de l'en-tête : couleur du profil connecté, violette par défaut.
+  {const hc=(shared()&&me()?.c)||'#6C4CF5';if($('hrk').dataset.c!==hc){$('hrk').dataset.c=hc;$('hrk').innerHTML=racket(hc,120)}}
+  document.body.dataset.v=S?'t':VIEW;$('hello').hidden=!!S||VIEW!=='home';
   const vb=$('visb');vb.hidden=!S||!shared();
   if(S&&shared()){const n=isPriv(S)?S.voit.length:0;vb.textContent=isPriv(S)?'🔒 '+T('Privé','Private')+' · '+(n?pl(n,'personne','person','','people'):T('admins seulement','admins only')):'🌐 '+T('Public','Public');vb.disabled=!EDIT;vb.title=EDIT?T('Changer qui peut voir ce tournoi','Change who can see this tournament'):''}
   $('home').hidden=!!S||VIEW!=='home';$('roster').hidden=!!S||VIEW!=='roster';$('pstat').hidden=!!S||VIEW!=='pstat';$('tabs').hidden=!!S||VIEW==='pstat';$('back').hidden=!S&&VIEW!=='pstat';
@@ -1116,7 +1195,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)close()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
-  if(d.lang){LANG=d.lang;try{localStorage.setItem('pp-lang',LANG)}catch(e){}applyLang();if(modal&&modal.id)drawScore();else if(modal)close();render();return}
+  if(d.lang){LANG=d.lang;try{localStorage.setItem('pp-lang',LANG)}catch(e){}applyLang();if(modal&&modal.id)drawScore();else if(modal&&modal.set)drawSettings();else if(modal)close();render();return}
   if(d.m&&!b.disabled){openScore(d.m);return}
   if(d.wd&&EDIT){confirmWithdraw(d.wd);return}
   if(d.rein&&EDIT){const id=d.rein,p=pObj(id);
@@ -1126,10 +1205,12 @@ document.addEventListener('click',e=>{
     const k=d.st[0],up=d.st[1]==='+';
     modal[k]=Math.max(0,Math.min(need(),modal[k]+(up?1:-1)));drawScore();return;
   }
+  if(d.act==='settings'){openSettings();return}
+  if(d.act==='mystats'){const m=me();close();if(m)location.hash='#j/'+m.id;return}
   if(d.act==='signin'){openSignin();return}
   if(d.act==='glogin'){$('derr').textContent='';persist(store.google());return}
   if(['elogin','esignup','ereset'].includes(d.act)){authEmail(d.act,b);return}
-  if(d.act==='logout'){location.hash='';persist(store.logout());return}
+  if(d.act==='logout'){close();location.hash='';persist(store.logout());return}
   if(d.act==='myp'){const m=me();if(m)editPlayer(m.id);return}
   if(d.act==='newp'){if(USER&&!USER.anon&&!me()){modal={rid:null,n:USER.nom||'',c:nextColor()};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}return}
   if(d.claim){const r=DB.roster.find(x=>x.id===d.claim);if(r&&!r.uid&&USER&&!USER.anon&&!me()){r.uid=USER.uid;persist(store.putP(r));toast(T('Profil associé : ','Profile linked: ')+r.n);editPlayer(r.id)}return}
@@ -1144,7 +1225,7 @@ document.addEventListener('click',e=>{
   if(d.act==='admin'){openAdmin();return}
   if(d.act==='adminok'){const c=$('acode').value.trim();if(!c)return;b.disabled=true;
     store.claimAdmin(c).then(()=>{close();toast(T('Mode admin activé','Admin mode on'))},e=>{b.disabled=false;$('derr').textContent=e&&e.code==='permission-denied'?T('Code incorrect.','Wrong code.'):T('Échec. Vérifie la connexion.','Failed. Check your connection.')});return}
-  if(d.act==='unadmin'){persist(store.dropAdmin());return}
+  if(d.act==='unadmin'){Promise.resolve(store.dropAdmin()).then(()=>{if(modal&&modal.set)drawSettings()},e=>persist(Promise.reject(e)));return}
   if(!EDIT&&!['copy','close','ok','clear'].includes(d.act))return;
   if(d.vis&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;modal.priv=d.vis==='priv';drawTInfo();return}
   if(d.vsel&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;const u=d.vsel;if(u==='*'){const all=profils().map(r=>r.uid);modal.sel=new Set(modal.sel.size===all.length?[]:all)}else modal.sel.has(u)?modal.sel.delete(u):modal.sel.add(u);drawTInfo();return}
