@@ -128,6 +128,7 @@ main{padding-block:24px 48px}
 .joinbox{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:0 0 14px;border-radius:14px;background:rgba(108,76,245,.08)}
 .joinbox[hidden]{display:none}.joinbox p{margin:0;font-weight:600}.joinbox button{display:inline-flex;align-items:center;gap:6px}
 a.rc{color:inherit;text-decoration:none}
+.sfilt{margin:0 0 16px}.sfilt button{min-height:40px}
 .phead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:-4px 0 14px}.phead button{margin:0}
 .stiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
 @media(min-width:700px){.stiles{grid-template-columns:repeat(4,1fr)}}
@@ -406,7 +407,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fresh=()=>({name:'Tournoi de ping-pong',players:SAMPLE.map((n,i)=>({id:'p'+i,n})),sample:true,seq:SAMPLE.length,format:'elim',bestOf:3,shuffle:true,nGroups:2,nQual:2,started:false,matches:[],rounds:0,groups:[],ko:[],koR:0,koKey:null,voit:['*']});
 const K2='pingpong-tournois-v2';
-let DB={list:[],roster:[]}, S=null, modal=null, VIEW='home', PID=null;
+let DB={list:[],roster:[]}, S=null, modal=null, VIEW='home', PID=null, SFILT='all';
 // Stockage : « local » (ce navigateur seulement) tant que firebase-config.js vaut null, sinon Firebase (partagé).
 // EDIT = droits d'admin (créer, supprimer, joueurs). Les scores, eux, sont ouverts à tous.
 let store=null, EDIT=true, USER=null, GATE=null, READY=false;
@@ -748,7 +749,8 @@ function renderRoster(){
 // Statistiques d'un joueur enregistré, sur tous les tournois visibles. Les forfaits ne comptent pas.
 function pStats(rid){
   const o={t:0,w:0,pod:0,best:null,j:0,v:0,d:0,sp:0,sc:0,dj:0,dv:0,cur:0,bs:0,form:[],h2h:{},hist:[]};
-  [...DB.list].sort((a,b)=>(a.created||0)-(b.created||0)).forEach(t=>withT(t,()=>{
+  // Filtre de la fiche : tous les tournois visibles, les publics seulement, ou les privés seulement.
+  [...DB.list].filter(t=>!shared()||SFILT==='all'||(SFILT==='priv')===isPriv(t)).sort((a,b)=>(a.created||0)-(b.created||0)).forEach(t=>withT(t,()=>{
     const p=t.players.find(x=>x.rid===rid);if(!p)return;o.t++;
     let v=0,d=0;
     allMs().map((m,k)=>({m,k,ph:m.id[0]==='k'?1:0})).filter(({m})=>m.w!=null&&!m.bye&&!m.ff&&m.a!=null&&m.b!=null&&(m.a===p.id||m.b===p.id))
@@ -769,6 +771,8 @@ function pStats(rid){
 function renderPStat(){
   const r=DB.roster.find(x=>x.id===PID);
   if(!r){document.title='Motive Ping Pong Club';$('tname').textContent=T('Joueur introuvable','Player not found');$('tname').contentEditable='false';$('sub').textContent='';$('pbody').innerHTML='';return}
+  // Le filtre Tous / Publics / Privés n'apparaît que si ce joueur a joué au moins un tournoi privé (visible ici).
+  const hasPriv=shared()&&DB.list.some(t=>isPriv(t)&&t.players.some(p=>p.rid===r.id));if(!hasPriv)SFILT='all';
   const o=pStats(r.id),m=me();
   document.title=r.n+' · Motive Ping Pong Club';
   $('tname').innerHTML=esc(r.n);$('tname').contentEditable='false';$('tname').removeAttribute('role');
@@ -794,7 +798,9 @@ function renderPStat(){
     return`<a class="tc" href="#t/${esc(h.id)}"><div class="tx"><h3>${esc(h.name)}</h3><p>${h.created?dateFr(h.created)+' · ':''}${res}${h.v+h.d?' · '+h.v+' '+T('V','W')+' – '+h.d+' '+T('D','L'):''}${h.out?' · '+T('abandon','withdrawn'):''}</p></div><span class="chev" aria-hidden="true">›</span></a>`}).join('');
   const histH=o.hist.length?`<h2 class="hsec" style="margin-top:28px">${T('Tournois','Tournaments')}</h2><div class="hlist">${hst}</div>`:'';
   const ed=canEditP(r)?`<button type="button" class="${m&&m.id===r.id?'primary':''}" data-act="pedit" style="margin-bottom:18px">${m&&m.id===r.id?T('Modifier mon profil','Edit my profile'):T('Modifier le joueur','Edit player')}</button>`:'';
-  $('pbody').innerHTML=`<div class="phead">${racket(r.c,64)}${ed}</div>`+(o.j||o.t?tiles+formH+h2hH+histH:`<p class="empty">${T('Pas encore de match joué.','No matches played yet.')}</p>`);
+  const filt=hasPriv?`<div class="seg sfilt" role="group" aria-label="${T('Tournois pris en compte','Tournaments included')}">${[['all',T('Tous','All')],['pub','🌐 '+T('Publics','Public')],['priv','🔒 '+T('Privés','Private')]].map(([k,l])=>`<button type="button" data-sf="${k}" aria-pressed="${SFILT===k}">${l}</button>`).join('')}</div>`:'';
+  const vide=SFILT==='pub'?T('Aucun match dans les tournois publics.','No matches in public tournaments.'):SFILT==='priv'?T('Aucun match dans les tournois privés que tu peux voir.','No matches in the private tournaments you can see.'):T('Pas encore de match joué.','No matches played yet.');
+  $('pbody').innerHTML=`<div class="phead">${racket(r.c,64)}${ed}</div>`+filt+(o.j||o.t?tiles+formH+h2hH+histH:`<p class="empty">${vide}</p>`);
 }
 function editPlayer(id){const r=DB.roster.find(x=>x.id===id);if(!canEditP(r))return;modal={rid:id,n:r.n,c:r.c};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}
 function drawPlayer(){
@@ -1128,6 +1134,7 @@ document.addEventListener('click',e=>{
   if(d.act==='newp'){if(USER&&!USER.anon&&!me()){modal={rid:null,n:USER.nom||'',c:nextColor()};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}return}
   if(d.claim){const r=DB.roster.find(x=>x.id===d.claim);if(r&&!r.uid&&USER&&!USER.anon&&!me()){r.uid=USER.uid;persist(store.putP(r));toast(T('Profil associé : ','Profile linked: ')+r.n);editPlayer(r.id)}return}
   if(d.act==='pedit'){if(PID)editPlayer(PID);return}
+  if(d.sf){SFILT=d.sf;render();return}
   if((d.act==='join'||d.act==='leave')&&S&&!S.started){const m=me();if(!m)return;const rid=m.id,on=d.act==='join';
     const fn=()=>{if(S.started)return;if(on){if(!S.players.some(p=>p.rid===rid)){const r=DB.roster.find(x=>x.id===rid);S.players.push({id:'r'+rid,n:r?r.n:m.n,rid})}}else S.players=S.players.filter(p=>p.rid!==rid)};
     fn();render();persist(store.updT(S.id,fn));toast(on?T('Tu es inscrit','You’re signed up'):T('Inscription annulée','Sign-up withdrawn'));return}
