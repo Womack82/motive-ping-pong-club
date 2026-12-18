@@ -39,11 +39,12 @@ header .wrap{position:relative;z-index:1;padding-block:28px 24px;display:flex;al
 <header>
   <div class="wrap">
     <div style="flex:1">
-      <a id="back" class="back" href="#" hidden>‹ Tous les tournois</a>
-      <h1 id="tname" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Nom du tournoi">Tournoi de ping-pong</h1>
+      <a id="back" class="back" href="#" hidden data-en="‹ All tournaments">‹ Tous les tournois</a>
+      <h1 id="tname" contenteditable="plaintext-only" spellcheck="false" role="textbox" aria-label="Nom du tournoi" data-en-al="Tournament name">Tournoi de ping-pong</h1>
       <p id="sub">Inscris les joueurs, choisis la formule, c'est parti.</p>
     </div>
     <span id="hrk" aria-hidden="true"></span>
+    <div class="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr" lang="fr">FR</button><button type="button" data-lang="en" lang="en">EN</button></div>
   </div>
 </header>
 
@@ -115,6 +116,9 @@ main{padding-block:24px 48px}
 .sw.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .field{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg);color:var(--ink);margin-bottom:12px}
 .rprev{display:flex;justify-content:center;margin:0 0 8px}
+.lang{position:absolute;top:10px;right:16px;display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);z-index:2}
+.lang button{min-height:32px;min-width:40px;padding:0 10px;border:0;background:transparent;font-size:13px;font-weight:600;backdrop-filter:none;-webkit-backdrop-filter:none}
+.lang button[aria-pressed=true]{background:#2A1E4A;color:#fff}
 .rcw{display:flex;align-items:center;gap:8px}.rcw .rc{flex:1}.rc:disabled{cursor:default;opacity:1}
 .claim{flex:none;min-height:44px}
 .me{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;background:var(--grad);color:#fff;font:600 12px/1.7 Outfit,sans-serif;vertical-align:3px}
@@ -125,7 +129,7 @@ main{padding-block:24px 48px}
 .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:14px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .lnk{min-height:36px;border:0;background:none;color:#6C4CF5;text-decoration:underline;padding:0 6px;backdrop-filter:none}
 </style>
-<nav id="tabs" class="tabs" hidden><a href="#" data-tab="home">Tournois</a><a href="#joueurs" data-tab="roster">Joueurs</a></nav>
+<nav id="tabs" class="tabs" hidden><a href="#" data-tab="home" data-en="Tournaments">Tournois</a><a href="#joueurs" data-tab="roster" data-en="Players">Joueurs</a></nav>
 <style>
 #gate[hidden],#acct[hidden],#importer[hidden]{display:none}
 .gate{max-width:420px;margin:24px auto;text-align:center}
@@ -144,52 +148,52 @@ body.lecteur .seg button{pointer-events:none}
 <div id="importer" class="importer ed" hidden></div>
 <section id="roster" hidden>
   <form id="rform" class="addrow ed" autocomplete="off">
-    <input id="rinput" placeholder="Nom du joueur" aria-label="Nouveau joueur">
-    <button class="primary" type="submit">Ajouter</button>
+    <input id="rinput" placeholder="Nom du joueur" aria-label="Nouveau joueur" data-en-ph="Player name" data-en-al="New player">
+    <button class="primary" type="submit" data-en="Add">Ajouter</button>
   </form>
   <div id="rlist" class="rlist"></div>
 </section>
 <section id="home" hidden>
-  <button type="button" class="primary newt ed" data-act="new">+ Nouveau tournoi</button>
+  <button type="button" class="primary newt ed" data-act="new" data-en="+ New tournament">+ Nouveau tournoi</button>
   <div id="hlist"></div>
 </section>
 <section id="setup" class="setup" hidden>
   <div class="panel">
-    <h2>Joueurs <span id="pcount" style="color:var(--mute);font-weight:600"></span></h2>
+    <h2><span data-en="Players">Joueurs</span> <span id="pcount" style="color:var(--mute);font-weight:600"></span></h2>
     <form id="addform" class="addrow ed" autocomplete="off">
-      <input id="pinput" placeholder="Nom du joueur (ou plusieurs, séparés par des virgules)" aria-label="Ajouter un joueur">
-      <button class="primary" type="submit">Ajouter</button>
+      <input id="pinput" placeholder="Nom du joueur (ou plusieurs, séparés par des virgules)" aria-label="Ajouter un joueur" data-en-ph="Player name (or several, separated by commas)" data-en-al="Add a player">
+      <button class="primary" type="submit" data-en="Add">Ajouter</button>
     </form>
     <ul id="plist"></ul>
     <div id="pick" class="ed"></div>
-    <p class="note ed" id="samplenote">Joueurs d'exemple : supprime-les ou <button type="button" data-act="clearp" style="min-height:32px;padding:0 10px">vide la liste</button></p>
+    <p class="note ed" id="samplenote"><span data-en="Sample players: remove them or">Joueurs d'exemple : supprime-les ou</span> <button type="button" data-act="clearp" style="min-height:32px;padding:0 10px" data-en="clear the list">vide la liste</button></p>
   </div>
   <div class="panel">
-    <h2>Formule</h2>
-    <p class="lbl">Type de tournoi</p>
+    <h2 data-en="Format">Formule</h2>
+    <p class="lbl" data-en="Tournament type">Type de tournoi</p>
     <div class="seg" id="fmt">
-      <button type="button" data-fmt="elim">Élimination directe</button>
-      <button type="button" data-fmt="rr">Poule (tous contre tous)</button>
-      <button type="button" data-fmt="pe">Poules puis élimination</button>
+      <button type="button" data-fmt="elim" data-en="Single elimination">Élimination directe</button>
+      <button type="button" data-fmt="rr" data-en="Round robin (everyone plays everyone)">Poule (tous contre tous)</button>
+      <button type="button" data-fmt="pe" data-en="Groups then knockout">Poules puis élimination</button>
     </div>
     <div id="peopts" hidden>
-      <p class="lbl">Nombre de poules</p>
+      <p class="lbl" data-en="Number of groups">Nombre de poules</p>
       <div class="seg" id="ng"></div>
-      <p class="lbl">Qualifiés par poule</p>
+      <p class="lbl" data-en="Qualifiers per group">Qualifiés par poule</p>
       <div class="seg" id="nq"></div>
       <p class="note" id="pesum" style="margin:-8px 0 18px"></p>
     </div>
-    <p class="lbl">Matchs au meilleur de</p>
+    <p class="lbl" data-en="Matches best of">Matchs au meilleur de</p>
     <div class="seg" id="bo">
       <button type="button" data-bo="1">1 set</button>
       <button type="button" data-bo="3">3 sets</button>
       <button type="button" data-bo="5">5 sets</button>
       <button type="button" data-bo="7">7 sets</button>
     </div>
-    <label class="chk ed"><input type="checkbox" id="shuf"> Tirage au sort de l'ordre</label>
-    <button id="start" class="primary ed" type="button" data-act="start">Lancer le tournoi</button>
+    <label class="chk ed"><input type="checkbox" id="shuf"> <span data-en="Random draw">Tirage au sort de l'ordre</span></label>
+    <button id="start" class="primary ed" type="button" data-act="start" data-en="Start the tournament">Lancer le tournoi</button>
     <p id="err" role="alert"></p>
-    <button type="button" class="ed" data-act="del" style="width:100%;margin-top:8px">Supprimer ce tournoi</button>
+    <button type="button" class="ed" data-act="del" style="width:100%;margin-top:8px" data-en="Delete this tournament">Supprimer ce tournoi</button>
   </div>
 </section>
 
@@ -261,10 +265,10 @@ tr.q td:first-child{color:var(--ball)}
 <section id="play" hidden>
   <div class="bar">
     <span class="info" id="pinfo"></span>
-    <button type="button" data-act="copy">Copier les résultats</button>
-    <button type="button" class="ed" data-act="wd" id="wdbtn">Retirer un joueur</button>
-    <button type="button" class="ed" data-act="reset">Recommencer</button>
-    <button type="button" class="ed" data-act="del">Supprimer</button>
+    <button type="button" data-act="copy" data-en="Copy results">Copier les résultats</button>
+    <button type="button" class="ed" data-act="wd" id="wdbtn" data-en="Withdraw a player">Retirer un joueur</button>
+    <button type="button" class="ed" data-act="reset" data-en="Start over">Recommencer</button>
+    <button type="button" class="ed" data-act="del" data-en="Delete">Supprimer</button>
   </div>
   <div id="champ"></div>
   <div id="board"></div>
@@ -342,6 +346,21 @@ th,td{border-bottom-color:rgba(42,30,74,.1)}
 <script>
 {
 const K='pingpong-tournoi-v1';
+// Langue : choisie sur chaque appareil (FR ou EN), sinon celle du navigateur.
+let LANG=(()=>{try{const l=localStorage.getItem('pp-lang');if(l==='fr'||l==='en')return l}catch(e){}return /^fr/i.test(navigator.language||'fr')?'fr':'en'})();
+const T=(fr,en)=>LANG==='en'?en:fr;
+const LOC=()=>T('fr-FR','en-US');
+// n + nom, accordé : pl(3,'victoire','win') → « 3 victoires » / « 3 wins »
+const pl=(n,fr,en,frP,enP)=>n+' '+(LANG==='en'?(n===1?en:enP||en+'s'):(n>1?frP||fr+'s':fr));
+const place=n=>LANG==='en'?n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th')+' place':n+(n===1?'re':'e')+' place';
+function applyLang(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-en]').forEach(e=>{if(e.dataset.fr==null)e.dataset.fr=e.textContent;e.textContent=LANG==='en'?e.dataset.en:e.dataset.fr});
+  document.querySelectorAll('[data-en-ph]').forEach(e=>{if(e.dataset.frPh==null)e.dataset.frPh=e.placeholder;e.placeholder=LANG==='en'?e.dataset.enPh:e.dataset.frPh});
+  document.querySelectorAll('[data-en-al]').forEach(e=>{if(e.dataset.frAl==null)e.dataset.frAl=e.getAttribute('aria-label');e.setAttribute('aria-label',LANG==='en'?e.dataset.enAl:e.dataset.frAl)});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===LANG));
+}
+applyLang();
 const SAMPLE=['Camille','Jérémie','Sofia','Marc-André','Léa','Antoine'];
 const GL='ABCDEFGH';
 const $=i=>document.getElementById(i);
@@ -352,7 +371,7 @@ let DB={list:[],roster:[]}, S=null, modal=null, VIEW='home';
 // Stockage : « local » (ce navigateur seulement) tant que firebase-config.js vaut null, sinon Firebase (partagé).
 // EDIT = droits d'admin (créer, supprimer, joueurs). Les scores, eux, sont ouverts à tous.
 let store=null, EDIT=true, USER=null, GATE=null, READY=false;
-const COLORS=[['#d7263d','Rouge'],['#1b1b1f','Noir'],['#1f6fd1','Bleu'],['#2a9d4b','Vert'],['#ff7a1a','Orange'],['#7b4bd1','Violet'],['#e64fa0','Rose'],['#e8b500','Jaune'],['#14a3a3','Turquoise'],['#8a8f98','Gris']];
+const COLORS=[['#d7263d','Rouge','Red'],['#1b1b1f','Noir','Black'],['#1f6fd1','Bleu','Blue'],['#2a9d4b','Vert','Green'],['#ff7a1a','Orange','Orange'],['#7b4bd1','Violet','Purple'],['#e64fa0','Rose','Pink'],['#e8b500','Jaune','Yellow'],['#14a3a3','Turquoise','Teal'],['#8a8f98','Gris','Grey']];
 const racket=(c,s=22)=>`<svg class="rk" width="${Math.round(s*.72)}" height="${s}" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M42.8 96H58.8L60 128Q60.8 137 55.8 137H45.8Q40.8 137 41.6 128Z" fill="#E6CFA8"/><path d="M28.8 70C36.8 80 41.8 87 42.8 97H58.8C59.8 87 64.8 80 72.8 70Z" fill="#E6CFA8"/><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="#34343A"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="#34343A"/><path d="M50 82h8l-1.5 15h-5z" fill="#1E1E22"/><path d="M55.5 104h5l.9 25h-5.9z" fill="#E39B45"/><ellipse cx="47.5" cy="44" rx="36" ry="41" fill="#18181B"/><ellipse cx="50.7" cy="44" rx="36" ry="41" fill="#C9935A"/><ellipse cx="54" cy="44" rx="36" ry="41" fill="${esc(c)}" stroke="#000" stroke-opacity=".12" stroke-width="1"/></svg>`;
 document.getElementById('hrk').innerHTML=racket('#6C4CF5',120);
 // Profil du compte connecté (Google ou courriel), et droit de modifier un joueur.
@@ -361,7 +380,7 @@ const canEditP=r=>!!r&&(EDIT||!!(USER&&!USER.anon&&r.uid===USER.uid));
 const rosterOf=p=>p&&p.rid?DB.roster.find(r=>r.id===p.rid)||null:null;
 const pObj=id=>S.players.find(p=>p.id===id);
 const pcol=id=>{const r=rosterOf(pObj(id));return r?r.c:'#8a8f98'};
-const nm=id=>id==null?'':racket(pcol(id))+esc(pn(id))+(isOut(id)?'<small class="ab">abandon</small>':'');
+const nm=id=>id==null?'':racket(pcol(id))+esc(pn(id))+(isOut(id)?`<small class="ab">${T('abandon','withdrawn')}</small>`:'');
 function nextColor(){const cnt=COLORS.map(([c])=>DB.roster.filter(r=>r.c===c).length),m=Math.min(...cnt);return COLORS[cnt.indexOf(m)][0]}
 const rosterFind=n=>{const k=n.trim().toLocaleLowerCase('fr');return DB.roster.find(r=>r.n.toLocaleLowerCase('fr')===k)};
 function rosterAdd(n){let r=rosterFind(n);if(!r){r={id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:n.trim().slice(0,40),c:nextColor()};DB.roster.push(r);persist(store.putP(r))}return r}
@@ -372,7 +391,7 @@ function save(){if(store&&store.mode==='local')try{localStorage.setItem(K2,JSON.
 // En mode partagé, fn est rejouée sur la dernière version du serveur (transaction) : deux personnes
 // qui entrent des scores en même temps ne s'écrasent pas.
 function edit(fn,score){if(!S||!(EDIT||score&&S.started))return;const id=S.id;fn();render();persist(store.updT(id,fn))}
-function persist(pr){Promise.resolve(pr).catch(e=>{console.error(e);toast(e&&e.code==='permission-denied'?'Modification refusée : réservé à l’admin.':'Échec de l’enregistrement. Vérifie la connexion.');store.resync&&store.resync()})}
+function persist(pr){Promise.resolve(pr).catch(e=>{console.error(e);toast(e&&e.code==='permission-denied'?T('Modification refusée : réservé à l’admin.','Change refused: admin only.'):T('Échec de l’enregistrement. Vérifie la connexion.','Could not save. Check your connection.'));store.resync&&store.resync()})}
 function localStore(){return{mode:'local',updT:()=>save(),putT:()=>save(),delT:()=>save(),putP:()=>save(),delP:()=>save()}}
 const toDb=t=>{const{id,...d}=t;return JSON.parse(JSON.stringify({...d,groups:(t.groups||[]).map(g=>({ids:g}))}))};
 const fromDb=(id,d)=>({...fresh(),...d,id,groups:(d.groups||[]).map(g=>Array.isArray(g)?g:g.ids||[])});
@@ -547,8 +566,6 @@ function champion(){
   return S.matches.length&&S.matches.every(m=>m.w!=null)?standings(S.matches,S.players.map(p=>p.id))[0].id:null;
 }
 // ——— Récompenses de fin de tournoi ———
-const plur=(n,w)=>n+' '+w+(n>1?'s':'');
-const place=n=>n+(n===1?'re':'e')+' place';
 function placements(){
   const ids=S.players.map(p=>p.id);
   const st=standings(allMs(),ids),sIdx=Object.fromEntries(st.map((s,i)=>[s.id,i]));
@@ -587,21 +604,21 @@ function awards(){
   const runner=finalM?(finalM.w===finalM.a?finalM.b:finalM.a):ids.find(id=>pos[id]===2);
   const N=id=>esc(pn(id));
   const defs=[
-    {e:'🏆',t:'Le trophée',c:()=>[{id:c,s:1,x:p=>`Tu remportes le tournoi : ${plur(p.v,'victoire')} en ${plur(p.j,'match')}, ${plur(p.sp,'set')} gagné${p.sp>1?'s':''} pour ${p.sc} perdu${p.sc>1?'s':''}.`}]},
-    {e:'🥈',t:'Si près du but',c:()=>runner==null?[]:[{id:runner,s:1,x:p=>{
-      if(!finalM||finalM.ff)return`Tu termines à la 2e place, avec ${plur(p.v,'victoire')} en ${plur(p.j,'match')}.`;
+    {e:'🏆',t:T('Le trophée','The trophy'),c:()=>[{id:c,s:1,x:p=>T(`Tu remportes le tournoi : ${pl(p.v,'victoire')} en ${pl(p.j,'match')}, ${pl(p.sp,'set')} gagné${p.sp>1?'s':''} pour ${p.sc} perdu${p.sc>1?'s':''}.`,`You win the tournament: ${pl(p.v,'','win')} in ${pl(p.j,'','match','','matches')}, ${pl(p.sp,'','set')} won and ${p.sc} lost.`)}]},
+    {e:'🥈',t:T('Si près du but','So close'),c:()=>runner==null?[]:[{id:runner,s:1,x:p=>{
+      if(!finalM||finalM.ff)return T(`Tu termines à la 2e place, avec ${pl(p.v,'victoire')} en ${pl(p.j,'match')}.`,`You finish 2nd, with ${pl(p.v,'','win')} in ${pl(p.j,'','match','','matches')}.`);
       const ws=Math.max(finalM.sa,finalM.sb),ls=Math.min(finalM.sa,finalM.sb);
-      return`Tu vas jusqu’en finale et tu t’inclines ${ws}-${ls} contre ${N(c)}.`}}]},
-    {e:'⚡',t:'La sensation',c:()=>all.flatMap(p=>{const u=p.wins.filter(w=>w.gap>=2).sort((a,b)=>b.gap-a.gap)[0];
-      return u?[{id:p.id,s:u.gap,x:()=>`Tu bats ${N(u.o)}, qui finit à la ${place(pos[u.o])}, alors que tu termines à la ${place(pos[p.id])}. Personne ne l’avait vu venir.`}]:[]})},
-    {e:'🚂',t:'Le rouleau compresseur',c:()=>bo<2?[]:all.filter(p=>p.sp-p.sc>0).map(p=>({id:p.id,s:p.sp-p.sc,x:()=>`${p.sp} sets gagnés pour ${p.sc} perdu${p.sc>1?'s':''}, soit +${p.sp-p.sc}. Ça ne traîne pas avec toi.`}))},
-    {e:'🧱',t:'Le mur',c:()=>bo<2?[]:all.filter(p=>p.j>=2&&p.sc<p.j).map(p=>({id:p.id,s:-p.sc/p.j,x:()=>p.sc?`Seulement ${plur(p.sc,'set')} concédé${p.sc>1?'s':''} en ${p.j} matchs.`:`Aucun set concédé en ${p.j} matchs.`}))},
-    {e:'🎯',t:'Nerfs d’acier',c:()=>all.filter(p=>p.dw>0).map(p=>({id:p.id,s:p.dw,x:()=>`${plur(p.dw,'match')} gagné${p.dw>1?'s':''} au set décisif. La pression ne te fait pas peur.`}))},
-    {e:'🔥',t:'En feu',c:()=>all.filter(p=>p.best>=3).map(p=>({id:p.id,s:p.best,x:()=>`${p.best} victoires d’affilée. Il fallait t’arrêter plus tôt.`}))},
-    {e:'🧹',t:'Le balai',c:()=>all.filter(p=>p.clean>=2).map(p=>({id:p.id,s:p.clean,x:()=>`${p.clean} victoires sans lâcher un seul set.`}))},
-    {e:'🏃',t:'Le marathon',c:()=>{if(bo<2)return[];const mx=Math.max(...all.map(p=>p.sp+p.sc));return all.filter(p=>p.j>0).map(p=>({id:p.id,s:p.sp+p.sc,x:()=>`${p.sp+p.sc} sets joués en ${plur(p.j,'match')}.${p.sp+p.sc===mx?' Personne n’a passé plus de temps à la table.':''}`}))}},
-    {e:'🍀',t:'Pas de chance',c:()=>all.filter(p=>p.dl>0).map(p=>({id:p.id,s:p.dl,x:()=>`${plur(p.dl,'match')} perdu${p.dl>1?'s':''} au set décisif. À un set près, l’histoire était différente.`}))},
-    {e:'💪',t:'Jamais abattu',c:()=>all.filter(p=>p.v===0&&p.sp>0).map(p=>({id:p.id,s:p.sp,x:()=>`Pas de victoire cette fois, mais ${plur(p.sp,'set')} arraché${p.sp>1?'s':''} à tes adversaires.`}))},
+      return T(`Tu vas jusqu’en finale et tu t’inclines ${ws}-${ls} contre ${N(c)}.`,`You reach the final and lose ${ws}-${ls} to ${N(c)}.`)}}]},
+    {e:'⚡',t:T('La sensation','The upset'),c:()=>all.flatMap(p=>{const u=p.wins.filter(w=>w.gap>=2).sort((a,b)=>b.gap-a.gap)[0];
+      return u?[{id:p.id,s:u.gap,x:()=>T(`Tu bats ${N(u.o)}, qui finit à la ${place(pos[u.o])}, alors que tu termines à la ${place(pos[p.id])}. Personne ne l’avait vu venir.`,`You beat ${N(u.o)}, who finishes in ${place(pos[u.o])}, while you finish in ${place(pos[p.id])}. Nobody saw it coming.`)}]:[]})},
+    {e:'🚂',t:T('Le rouleau compresseur','The steamroller'),c:()=>bo<2?[]:all.filter(p=>p.sp-p.sc>0).map(p=>({id:p.id,s:p.sp-p.sc,x:()=>T(`${p.sp} sets gagnés pour ${p.sc} perdu${p.sc>1?'s':''}, soit +${p.sp-p.sc}. Ça ne traîne pas avec toi.`,`${p.sp} sets won and ${p.sc} lost, that’s +${p.sp-p.sc}. No time wasted.`)}))},
+    {e:'🧱',t:T('Le mur','The wall'),c:()=>bo<2?[]:all.filter(p=>p.j>=2&&p.sc<p.j).map(p=>({id:p.id,s:-p.sc/p.j,x:()=>p.sc?T(`Seulement ${pl(p.sc,'set')} concédé${p.sc>1?'s':''} en ${p.j} matchs.`,`Only ${pl(p.sc,'','set')} conceded in ${p.j} matches.`):T(`Aucun set concédé en ${p.j} matchs.`,`Not a single set conceded in ${p.j} matches.`)}))},
+    {e:'🎯',t:T('Nerfs d’acier','Nerves of steel'),c:()=>all.filter(p=>p.dw>0).map(p=>({id:p.id,s:p.dw,x:()=>T(`${pl(p.dw,'match')} gagné${p.dw>1?'s':''} au set décisif. La pression ne te fait pas peur.`,`${pl(p.dw,'','match','','matches')} won in the deciding set. Pressure doesn’t scare you.`)}))},
+    {e:'🔥',t:T('En feu','On fire'),c:()=>all.filter(p=>p.best>=3).map(p=>({id:p.id,s:p.best,x:()=>T(`${p.best} victoires d’affilée. Il fallait t’arrêter plus tôt.`,`${p.best} wins in a row. Someone should have stopped you sooner.`)}))},
+    {e:'🧹',t:T('Le balai','Clean sweep'),c:()=>all.filter(p=>p.clean>=2).map(p=>({id:p.id,s:p.clean,x:()=>T(`${p.clean} victoires sans lâcher un seul set.`,`${p.clean} wins without dropping a single set.`)}))},
+    {e:'🏃',t:T('Le marathon','The marathon'),c:()=>{if(bo<2)return[];const mx=Math.max(...all.map(p=>p.sp+p.sc));return all.filter(p=>p.j>0).map(p=>({id:p.id,s:p.sp+p.sc,x:()=>T(`${p.sp+p.sc} sets joués en ${pl(p.j,'match')}.${p.sp+p.sc===mx?' Personne n’a passé plus de temps à la table.':''}`,`${p.sp+p.sc} sets played in ${pl(p.j,'','match','','matches')}.${p.sp+p.sc===mx?' Nobody spent more time at the table.':''}`)}))}},
+    {e:'🍀',t:T('Pas de chance','Unlucky'),c:()=>all.filter(p=>p.dl>0).map(p=>({id:p.id,s:p.dl,x:()=>T(`${pl(p.dl,'match')} perdu${p.dl>1?'s':''} au set décisif. À un set près, l’histoire était différente.`,`${pl(p.dl,'','match','','matches')} lost in the deciding set. One set away from a different story.`)}))},
+    {e:'💪',t:T('Jamais abattu','Never give up'),c:()=>all.filter(p=>p.v===0&&p.sp>0).map(p=>({id:p.id,s:p.sp,x:()=>T(`Pas de victoire cette fois, mais ${pl(p.sp,'set')} arraché${p.sp>1?'s':''} à tes adversaires.`,`No win this time, but ${pl(p.sp,'','set')} snatched from your opponents.`)}))},
   ];
   const got={},out=[];
   defs.forEach(d=>{
@@ -611,33 +628,33 @@ function awards(){
   ids.filter(id=>!got[id]).sort((a,b)=>pos[a]-pos[b]).forEach(id=>{
     const p=P[id];
     const w=p.wins.sort((a,b)=>pos[a.o]-pos[b.o])[0];
-    if(w)out.push({e:'🌟',t:'Le coup d’éclat',id,x:`Ta plus belle victoire : ${w.ws}-${w.ls} contre ${N(w.o)}, qui finit à la ${place(pos[w.o])}.`});
-    else if(p.losses.length){const o=p.losses.map(l=>N(l.o));out.push({e:'🏓',t:'Le baptême du feu',id,x:`Tu as affronté ${o.length>1?o.slice(0,-1).join(', ')+' et '+o.at(-1):o[0]}. Rendez-vous au prochain tournoi pour la revanche.`})}
-    else out.push({e:'🏓',t:'Présent au rendez-vous',id,x:'Tu étais de la partie : le prochain tournoi sera le bon.'});
+    if(w)out.push({e:'🌟',t:T('Le coup d’éclat','Best moment'),id,x:T(`Ta plus belle victoire : ${w.ws}-${w.ls} contre ${N(w.o)}, qui finit à la ${place(pos[w.o])}.`,`Your best win: ${w.ws}-${w.ls} against ${N(w.o)}, who finishes in ${place(pos[w.o])}.`)});
+    else if(p.losses.length){const o=p.losses.map(l=>N(l.o));const li=o.length>1?o.slice(0,-1).join(', ')+T(' et ',' and ')+o.at(-1):o[0];out.push({e:'🏓',t:T('Le baptême du feu','Baptism of fire'),id,x:T(`Tu as affronté ${li}. Rendez-vous au prochain tournoi pour la revanche.`,`You took on ${li}. See you at the next tournament for the rematch.`)})}
+    else out.push({e:'🏓',t:T('Présent au rendez-vous','Showed up'),id,x:T('Tu étais de la partie : le prochain tournoi sera le bon.','You were part of it: the next tournament will be yours.')});
   });
   const best=all.reduce((a,p)=>p.best>a.best?p:a,{best:0});
-  const facts=[`${plur(pm.length,'match')} et ${sets} sets joués.`];
-  if(bo>1)facts.push(deciding?`${plur(deciding,'match')} ${deciding>1?'se sont joués':'s’est joué'} au set décisif.`:'Aucun match n’est allé jusqu’au set décisif.');
-  if(best.best>=2)facts.push(`Plus longue série : ${N(best.id)}, ${best.best} victoires d’affilée.`);
+  const facts=[T(`${pl(pm.length,'match')} et ${sets} sets joués.`,`${pl(pm.length,'','match','','matches')} and ${sets} sets played.`)];
+  if(bo>1)facts.push(deciding?T(`${pl(deciding,'match')} ${deciding>1?'se sont joués':'s’est joué'} au set décisif.`,`${pl(deciding,'','match','','matches')} went to the deciding set.`):T('Aucun match n’est allé jusqu’au set décisif.','No match went to the deciding set.'));
+  if(best.best>=2)facts.push(T(`Plus longue série : ${N(best.id)}, ${best.best} victoires d’affilée.`,`Longest streak: ${N(best.id)}, ${best.best} wins in a row.`));
   return{list:out,facts};
 }
 function awardsHtml(){
   const a=awards();if(!a)return'';
-  return`<h2 class="sect">Récompenses</h2><div class="agrid">${a.list.map(w=>`<div class="aw"><span class="em" aria-hidden="true">${w.e}</span><div><p class="at">${w.t}</p><h3>${nm(w.id)}</h3><p class="ax">${w.x}</p></div></div>`).join('')}</div>
-  <div class="panel facts"><h2>Faits du tournoi</h2><ul>${a.facts.map(f=>`<li>${f}</li>`).join('')}</ul></div>`;
+  return`<h2 class="sect">${T('Récompenses','Awards')}</h2><div class="agrid">${a.list.map(w=>`<div class="aw"><span class="em" aria-hidden="true">${w.e}</span><div><p class="at">${w.t}</p><h3>${nm(w.id)}</h3><p class="ax">${w.x}</p></div></div>`).join('')}</div>
+  <div class="panel facts"><h2>${T('Faits du tournoi','Tournament facts')}</h2><ul>${a.facts.map(f=>`<li>${f}</li>`).join('')}</ul></div>`;
 }
 function koName(r,R){
   const left=R-r;
-  return left===1?'Finale':left===2?'Demi-finales':left===3?'Quarts de finale':left===4?'Huitièmes de finale':'Tour '+(r+1);
+  return left===1?T('Finale','Final'):left===2?T('Demi-finales','Semi-finals'):left===3?T('Quarts de finale','Quarter-finals'):left===4?T('Huitièmes de finale','Round of 16'):T('Tour ','Round ')+(r+1);
 }
 function matchTitle(m){
-  if(m.g!=null)return'Poule '+GL[m.g]+' · Tour '+(m.r+1);
+  if(m.g!=null)return T('Poule ','Group ')+GL[m.g]+T(' · Tour ',' · Round ')+(m.r+1);
   if(m.id[0]==='k')return koName(m.r,S.koR);
-  return S.format==='elim'?koName(m.r,S.rounds):'Score du match';
+  return S.format==='elim'?koName(m.r,S.rounds):T('Score du match','Match score');
 }
-const fmtName=()=>S.format==='elim'?'Élimination directe':S.format==='rr'?'Poule, tous contre tous':'Poules puis élimination';
+const fmtName=()=>S.format==='elim'?T('Élimination directe','Single elimination'):S.format==='rr'?T('Poule, tous contre tous','Round robin'):T('Poules puis élimination','Groups then knockout');
 
-const dateFr=ts=>new Date(ts).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const dateFr=ts=>new Date(ts).toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'});
 const withT=(t,fn)=>{const o=S;S=t;try{return fn()}finally{S=o}};
 function progress(){const p=allMs().filter(m=>!m.bye);return[p.filter(m=>m.w!=null).length,p.length+(isPE()&&!S.ko.length?S.groups.length*S.nQual-1:0)]}
 function renderHome(){
@@ -647,19 +664,19 @@ function renderHome(){
     const c=champion(),st=!t.started?'prep':c!=null?'fini':'cours';
     let res='';
     if(st==='fini')res=`<p class="res">🏆 ${esc(pn(c))}</p>`;
-    else if(st==='cours'){const[d,n]=progress();res=`<p class="res">${d} / ${n} matchs joués</p>`}
-    else res=`<p>À lancer</p>`;
-    return{t,st,html:`<a class="tc" href="#t/${esc(t.id)}"><div class="tx"><h3>${esc(t.name)}</h3><p>${dateFr(t.created)} · ${fmtName()} · ${t.players.length} joueurs</p>${res}</div><span class="chev" aria-hidden="true">›</span></a>`};
+    else if(st==='cours'){const[d,n]=progress();res=`<p class="res">${d} / ${n} ${T('matchs joués','matches played')}</p>`}
+    else res=`<p>${T('À lancer','Not started')}</p>`;
+    return{t,st,html:`<a class="tc" href="#t/${esc(t.id)}"><div class="tx"><h3>${esc(t.name)}</h3><p>${dateFr(t.created)} · ${fmtName()} · ${pl(t.players.length,'joueur','player')}</p>${res}</div><span class="chev" aria-hidden="true">›</span></a>`};
   }));
   const nc=info.filter(x=>x.st==='cours').length;
-  $('sub').textContent=DB.list.length?`${DB.list.length} tournoi${DB.list.length>1?'s':''}${nc?' · '+nc+' en cours':''}`:'Crée ton premier tournoi.';
+  $('sub').textContent=DB.list.length?`${pl(DB.list.length,'tournoi','tournament')}${nc?' · '+nc+T(' en cours',' in progress'):''}`:T('Crée ton premier tournoi.','Create your first tournament.');
   const sec=(st,title)=>{const l=info.filter(x=>x.st===st);return l.length?`<h2 class="hsec">${title}</h2><div class="hlist">${l.map(x=>x.html).join('')}</div>`:''};
-  $('hlist').innerHTML=DB.list.length?sec('cours','En cours')+sec('prep','En préparation')+sec('fini','Terminés'):'<p class="empty">Aucun tournoi pour l’instant.</p>';
+  $('hlist').innerHTML=DB.list.length?sec('cours',T('En cours','In progress'))+sec('prep',T('En préparation','Being prepared'))+sec('fini',T('Terminés','Finished')):`<p class="empty">${T('Aucun tournoi pour l’instant.','No tournaments yet.')}</p>`;
 }
 function renderRoster(){
-  document.title='Joueurs · Motive Ping Pong Club';
-  $('tname').textContent='Joueurs';$('tname').contentEditable='false';$('tname').removeAttribute('role');
-  $('sub').textContent=DB.roster.length?`${plur(DB.roster.length,'joueur')} enregistré${DB.roster.length>1?'s':''}${EDIT?' · touche un joueur pour changer sa couleur':me()?' · touche ton nom pour changer ta couleur':''}`:'Ajoute les joueurs une fois, retrouve-les dans chaque tournoi.';
+  document.title=T('Joueurs','Players')+' · Motive Ping Pong Club';
+  $('tname').textContent=T('Joueurs','Players');$('tname').contentEditable='false';$('tname').removeAttribute('role');
+  $('sub').textContent=DB.roster.length?T(`${pl(DB.roster.length,'joueur')} enregistré${DB.roster.length>1?'s':''}`,pl(DB.roster.length,'','player'))+(EDIT?T(' · touche un joueur pour changer sa couleur',' · tap a player to change their colour'):me()?T(' · touche ton nom pour changer ta couleur',' · tap your name to change your colour'):''):T('Ajoute les joueurs une fois, retrouve-les dans chaque tournoi.','Add players once, find them in every tournament.');
   const stat={};DB.roster.forEach(r=>stat[r.id]={t:0,w:0,v:0});
   DB.list.forEach(t=>withT(t,()=>{
     t.players.forEach(p=>{if(p.rid&&stat[p.rid])stat[p.rid].t++});
@@ -668,25 +685,25 @@ function renderRoster(){
   }));
   const l=[...DB.roster].sort((a,b)=>a.n.localeCompare(b.n,'fr'));
   const shared=store.mode==='firebase',m=me(),claim=shared&&USER&&!USER.anon&&!m;
-  const intro=!shared?'':USER.anon?`<div class="panel pintro"><p>Connecte-toi pour créer ton profil et choisir la couleur de ta raquette.</p><button type="button" class="primary" data-act="signin">Se connecter</button></div>`
-    :claim?`<div class="panel pintro"><p>Ton nom est déjà dans la liste ? Touche « C’est moi » à côté. Sinon, crée ton profil.</p><button type="button" class="primary" data-act="newp">Créer mon profil</button></div>`:'';
-  $('rlist').innerHTML=intro+(l.length?l.map(r=>{const st=stat[r.id],ed=canEditP(r);return`<div class="rcw"><button type="button" class="rc" data-r="${esc(r.id)}"${ed?'':' disabled'}>${racket(r.c,36)}<span class="tx"><b>${esc(r.n)}${m&&m.id===r.id?'<small class="me">toi</small>':''}</b><small>${st.t?plur(st.t,'tournoi')+' · '+plur(st.v,'victoire')+(st.w?' · 🏆 '+plur(st.w,'titre'):''):'Pas encore de tournoi'}</small></span>${ed?'<span class="chev" aria-hidden="true" style="font-size:26px;color:var(--mute)">›</span>':''}</button>${claim&&!r.uid?`<button type="button" class="claim" data-claim="${esc(r.id)}">C’est moi</button>`:''}</div>`}).join(''):'<p class="empty">Aucun joueur pour l’instant.</p>');
+  const intro=!shared?'':USER.anon?`<div class="panel pintro"><p>${T('Connecte-toi pour créer ton profil et choisir la couleur de ta raquette.','Sign in to create your profile and pick your racket colour.')}</p><button type="button" class="primary" data-act="signin">${T('Se connecter','Sign in')}</button></div>`
+    :claim?`<div class="panel pintro"><p>${T('Ton nom est déjà dans la liste ? Touche « C’est moi » à côté. Sinon, crée ton profil.','Already on the list? Tap “That’s me” next to your name. Otherwise, create your profile.')}</p><button type="button" class="primary" data-act="newp">${T('Créer mon profil','Create my profile')}</button></div>`:'';
+  $('rlist').innerHTML=intro+(l.length?l.map(r=>{const st=stat[r.id],ed=canEditP(r);return`<div class="rcw"><button type="button" class="rc" data-r="${esc(r.id)}"${ed?'':' disabled'}>${racket(r.c,36)}<span class="tx"><b>${esc(r.n)}${m&&m.id===r.id?`<small class="me">${T('toi','you')}</small>`:''}</b><small>${st.t?pl(st.t,'tournoi','tournament')+' · '+pl(st.v,'victoire','win')+(st.w?' · 🏆 '+pl(st.w,'titre','title'):''):T('Pas encore de tournoi','No tournaments yet')}</small></span>${ed?'<span class="chev" aria-hidden="true" style="font-size:26px;color:var(--mute)">›</span>':''}</button>${claim&&!r.uid?`<button type="button" class="claim" data-claim="${esc(r.id)}">${T('C’est moi','That’s me')}</button>`:''}</div>`}).join(''):`<p class="empty">${T('Aucun joueur pour l’instant.','No players yet.')}</p>`);
 }
 function editPlayer(id){const r=DB.roster.find(x=>x.id===id);if(!canEditP(r))return;modal={rid:id,n:r.n,c:r.c};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}
 function drawPlayer(){
   const known=COLORS.some(([c])=>c===modal.c);
-  $('dlg').innerHTML=`<h2>${modal.rid?(me()?.id===modal.rid?'Mon profil':'Modifier le joueur'):'Créer mon profil'}</h2>
+  $('dlg').innerHTML=`<h2>${modal.rid?(me()?.id===modal.rid?T('Mon profil','My profile'):T('Modifier le joueur','Edit player')):T('Créer mon profil','Create my profile')}</h2>
   <div class="rprev">${racket(modal.c,72)}</div>
-  <input id="rname" class="field" value="${esc(modal.n)}" maxlength="40" aria-label="Nom">
-  <p class="lbl">Couleur de la raquette</p>
-  <div class="swatches">${COLORS.map(([c,l])=>`<button type="button" class="sw" style="background:${c}" data-col="${c}" aria-label="${l}" aria-pressed="${c===modal.c}"></button>`).join('')}<label class="sw custom" aria-pressed="${!known}" title="Autre couleur"><input type="color" id="rcol" value="${esc(modal.c)}" aria-label="Autre couleur"></label></div>
+  <input id="rname" class="field" value="${esc(modal.n)}" maxlength="40" aria-label="${T('Nom','Name')}">
+  <p class="lbl">${T('Couleur de la raquette','Racket colour')}</p>
+  <div class="swatches">${COLORS.map(([c,l,le])=>`<button type="button" class="sw" style="background:${c}" data-col="${c}" aria-label="${T(l,le)}" aria-pressed="${c===modal.c}"></button>`).join('')}<label class="sw custom" aria-pressed="${!known}" title="${T('Autre couleur','Other colour')}"><input type="color" id="rcol" value="${esc(modal.c)}" aria-label="${T('Autre couleur','Other colour')}"></label></div>
   <p id="derr" role="alert"></p>
-  <div class="acts">${modal.rid&&EDIT?'<button type="button" data-act="rdel">Supprimer</button>':''}<button type="button" data-act="close">Annuler</button><button type="button" class="primary" data-act="rsave">Enregistrer</button></div>`;
+  <div class="acts">${modal.rid&&EDIT?`<button type="button" data-act="rdel">${T('Supprimer','Delete')}</button>`:''}<button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="button" class="primary" data-act="rsave">${T('Enregistrer','Save')}</button></div>`;
   $('rcol').addEventListener('input',e=>{modal.n=$('rname').value;modal.c=e.target.value;drawPlayer()});
 }
 function newTournament(){
   const last=DB.list[0],now=Date.now();
-  const t={...fresh(),id:'t'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,name:'Tournoi du '+dateFr(now)};
+  const t={...fresh(),id:'t'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,name:T('Tournoi du ','Tournament – ')+dateFr(now)};
   if(!last&&DB.roster.length)Object.assign(t,{players:[],sample:false});
   if(last){Object.assign(t,{players:last.players.map(p=>({...p})),seq:last.seq,sample:last.sample,format:last.format,bestOf:last.bestOf,shuffle:last.shuffle,nGroups:last.nGroups,nQual:last.nQual})}
   DB.list.unshift(t);persist(store.putT(t));location.hash='#t/'+t.id;
@@ -703,18 +720,18 @@ function renderGate(){
   ['home','roster','setup','play','tabs','acct','importer'].forEach(i=>$(i).hidden=true);$('back').hidden=true;
   $('tname').textContent='Motive Ping Pong Club';$('tname').contentEditable='false';$('sub').textContent='';
   const g=$('gate');g.hidden=false;
-  g.innerHTML=GATE==='error'?`<h2>Connexion impossible</h2><p>Le service de partage ne répond pas. Vérifie la connexion internet, puis recharge la page.</p><button type="button" onclick="location.reload()">Recharger</button>`
-    :'<p>Chargement…</p>';
+  g.innerHTML=GATE==='error'?`<h2>${T('Connexion impossible','Cannot connect')}</h2><p>${T('Le service de partage ne répond pas. Vérifie la connexion internet, puis recharge la page.','The sharing service is not responding. Check your internet connection, then reload the page.')}</p><button type="button" onclick="location.reload()">${T('Recharger','Reload')}</button>`
+    :`<p>${T('Chargement…','Loading…')}</p>`;
 }
 function renderAcct(){
   const a=$('acct');a.hidden=!(store.mode==='firebase'&&USER&&!S);
   if(!a.hidden){const m=me();
-    a.innerHTML=(USER.anon?`<button type="button" class="primary" data-act="signin">Se connecter</button> pour créer ton profil.`
-      :`Connecté${m?' : '+racket(m.c)+esc(m.n):USER.email?' : '+esc(USER.email):''} ${m?`<button type="button" data-act="myp">Mon profil</button>`:`<button type="button" class="primary" data-act="newp">Créer mon profil</button>`} <button type="button" data-act="logout">Se déconnecter</button>`)
-      +`<span class="adm">${EDIT?`Mode admin activé <button type="button" data-act="unadmin">Quitter le mode admin</button>`:`<button type="button" data-act="admin">Mode admin</button>`}</span>`}
+    a.innerHTML=(USER.anon?`<button type="button" class="primary" data-act="signin">${T('Se connecter','Sign in')}</button> ${T('pour créer ton profil.','to create your profile.')}`
+      :`${T('Connecté','Signed in')}${m?T(' : ',': ')+racket(m.c)+esc(m.n):USER.email?T(' : ',': ')+esc(USER.email):''} ${m?`<button type="button" data-act="myp">${T('Mon profil','My profile')}</button>`:`<button type="button" class="primary" data-act="newp">${T('Créer mon profil','Create my profile')}</button>`} <button type="button" data-act="logout">${T('Se déconnecter','Sign out')}</button>`)
+      +`<span class="adm">${EDIT?`${T('Mode admin activé','Admin mode on')} <button type="button" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`:`<button type="button" data-act="admin">${T('Mode admin','Admin mode')}</button>`}</span>`}
   const im=$('importer'),loc=localData();
   im.hidden=!(store.mode==='firebase'&&EDIT&&!S&&loc&&!localStorage.getItem('pp-envoye'));
-  if(!im.hidden)im.innerHTML=`<p>Ce téléphone contient ${plur(loc.list.length,'tournoi')} et ${plur(loc.roster.length,'joueur')} enregistrés avant le partage.</p><div class="acts"><button type="button" data-act="impno">Ignorer</button><button type="button" class="primary" data-act="impok">Les envoyer dans l’espace partagé</button></div>`;
+  if(!im.hidden)im.innerHTML=`<p>${T(`Ce téléphone contient ${pl(loc.list.length,'tournoi')} et ${pl(loc.roster.length,'joueur')} enregistrés avant le partage.`,`This phone has ${pl(loc.list.length,'','tournament')} and ${pl(loc.roster.length,'','player')} saved before sharing.`)}</p><div class="acts"><button type="button" data-act="impno">${T('Ignorer','Ignore')}</button><button type="button" class="primary" data-act="impok">${T('Les envoyer dans l’espace partagé','Send them to the shared space')}</button></div>`;
 }
 function localData(){try{const d=JSON.parse(localStorage.getItem(K2));if(d&&Array.isArray(d.list)&&(d.list.length||d.roster?.length))return{list:d.list,roster:d.roster||[]}}catch(e){}return null}
 async function importLocal(){
@@ -722,8 +739,8 @@ async function importLocal(){
   const map={},ps=[];
   loc.roster.forEach(r=>{const ex=rosterFind(r.n);if(ex)map[r.id]=ex.id;else{map[r.id]=r.id;ps.push(r)}});
   const ts=loc.list.filter(t=>!DB.list.some(x=>x.id===t.id)).map(t=>({...fresh(),...t,players:t.players.map(p=>p.rid?{...p,rid:map[p.rid]??p.rid}:p)}));
-  try{await store.bulk(ts,ps);localStorage.setItem('pp-envoye','1');toast('Tournois envoyés');render()}
-  catch(e){console.error(e);toast('Échec de l’envoi. Réessaie.')}
+  try{await store.bulk(ts,ps);localStorage.setItem('pp-envoye','1');toast(T('Tournois envoyés','Tournaments sent'));render()}
+  catch(e){console.error(e);toast(T('Échec de l’envoi. Réessaie.','Sending failed. Try again.'))}
 }
 function onData(d){
   EDIT=!!d.admin;
@@ -745,24 +762,24 @@ function render(){
   if(document.activeElement!==$('tname'))$('tname').textContent=S.name;
   $('setup').hidden=S.started;$('play').hidden=!S.started;
   $('sub').textContent=S.started
-    ?fmtName()+' · '+S.players.length+' joueurs'+(isPE()?' · '+S.groups.length+' poules':'')+' · au meilleur de '+S.bestOf+(S.bestOf>1?' sets':' set')
-    :'Inscris les joueurs, choisis la formule, c’est parti.';
+    ?fmtName()+' · '+pl(S.players.length,'joueur','player')+(isPE()?' · '+pl(S.groups.length,'poule','group'):'')+T(' · au meilleur de ',' · best of ')+pl(S.bestOf,'set','set')
+    :T('Inscris les joueurs, choisis la formule, c’est parti.','Add the players, pick a format, and go.');
   S.started?renderPlay():renderSetup();
   save();
 }
 function renderSetup(){
   const n=S.players.length;
   $('pcount').textContent='('+n+')';
-  $('plist').innerHTML=S.players.map(p=>`<li><span>${nm(p.id)}</span><button type="button" class="ed" data-del="${esc(p.id)}" aria-label="Retirer ${esc(pn(p.id))}">×</button></li>`).join('');
+  $('plist').innerHTML=S.players.map(p=>`<li><span>${nm(p.id)}</span><button type="button" class="ed" data-del="${esc(p.id)}" aria-label="${T('Retirer','Remove')} ${esc(pn(p.id))}">×</button></li>`).join('');
   const avail=DB.roster.filter(r=>!S.players.some(p=>p.rid===r.id)).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
-  $('pick').innerHTML=avail.length?`<p class="lbl" style="margin-top:18px">Joueurs enregistrés : touche pour ajouter</p><div class="chips">${avail.map(r=>`<button type="button" class="chip" data-pick="${esc(r.id)}">${racket(r.c)}${esc(r.n)}</button>`).join('')}${avail.length>1?'<button type="button" class="chip all" data-pick="*">Tout ajouter</button>':''}</div>`:'';
+  $('pick').innerHTML=avail.length?`<p class="lbl" style="margin-top:18px">${T('Joueurs enregistrés : touche pour ajouter','Saved players: tap to add')}</p><div class="chips">${avail.map(r=>`<button type="button" class="chip" data-pick="${esc(r.id)}">${racket(r.c)}${esc(r.n)}</button>`).join('')}${avail.length>1?`<button type="button" class="chip all" data-pick="*">${T('Tout ajouter','Add all')}</button>`:''}</div>`:'';
   $('samplenote').hidden=!S.sample;
   document.querySelectorAll('[data-fmt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fmt===S.format));
   document.querySelectorAll('[data-bo]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bo===S.bestOf));
   $('shuf').checked=S.shuffle;
   $('peopts').hidden=!isPE();
   if(isPE()){
-    if(n<6){$('ng').innerHTML='';$('nq').innerHTML='';$('pesum').textContent='Il faut au moins 6 joueurs pour faire des poules.';return}
+    if(n<6){$('ng').innerHTML='';$('nq').innerHTML='';$('pesum').textContent=T('Il faut au moins 6 joueurs pour faire des poules.','You need at least 6 players for groups.');return}
     const L=peLimits(n);S.nGroups=L.g;S.nQual=L.q;
     const btns=(max,cur,key,from,lbl)=>{let h='';for(let v=from;v<=max;v++)h+=`<button type="button" data-${key}="${v}" aria-pressed="${v===cur}">${lbl(v)}</button>`;return h};
     $('ng').innerHTML=btns(L.maxG,L.g,'ng',2,v=>v);
@@ -770,18 +787,18 @@ function renderSetup(){
     const lo=Math.floor(n/L.g),hi=Math.ceil(n/L.g),Q=L.g*L.q;
     let gm=0;splitGroups(S.players.map(p=>p.id),L.g).forEach(gr=>gm+=gr.length*(gr.length-1)/2);
     const pow=(Q&(Q-1))===0;
-    $('pesum').textContent=`${L.g} poules de ${lo}${lo!==hi?' ou '+hi:''} joueurs · ${Q} qualifiés pour la phase finale${pow?'':' (les mieux classés sont exemptés du 1er tour)'} · ${gm+Q-1} matchs au total`;
+    $('pesum').textContent=T(`${L.g} poules de ${lo}${lo!==hi?' ou '+hi:''} joueurs · ${Q} qualifiés pour la phase finale${pow?'':' (les mieux classés sont exemptés du 1er tour)'} · ${gm+Q-1} matchs au total`,`${L.g} groups of ${lo}${lo!==hi?' or '+hi:''} players · ${Q} qualify for the knockout stage${pow?'':' (top seeds get a first-round bye)'} · ${gm+Q-1} matches in total`);
   }
 }
 function card(m){
   const play=m.a!=null&&m.b!=null&&!m.bye&&!m.ff;
   const row=(id,s)=>{
     const cls=id==null?'tbd':(m.w!=null&&m.w===id?'w':'');
-    const label=id==null?(m.bye?'exempt':'à déterminer'):nm(id);
-    return `<span class="p ${cls}"><span>${label}</span><b${m.ff?' class="ff"':''}>${m.bye?'':m.ff?(id!=null&&id!==m.w?'forfait':''):s??''}</b></span>`;
+    const label=id==null?(m.bye?T('exempt','bye'):T('à déterminer','to be decided')):nm(id);
+    return `<span class="p ${cls}"><span>${label}</span><b${m.ff?' class="ff"':''}>${m.bye?'':m.ff?(id!=null&&id!==m.w?T('forfait','forfeit'):''):s??''}</b></span>`;
   };
   const todo=play&&m.w==null;
-  return `<button type="button" class="m${todo?' todo':''}" data-m="${m.id}" ${play?'':'disabled'}>${todo?'<span class="hint">Entrer le score</span>':''}${row(m.a,m.sa)}${row(m.b,m.sb)}</button>`;
+  return `<button type="button" class="m${todo?' todo':''}" data-m="${m.id}" ${play?'':'disabled'}>${todo?`<span class="hint">${T('Entrer le score','Enter score')}</span>`:''}${row(m.a,m.sa)}${row(m.b,m.sb)}</button>`;
 }
 function bracketHtml(ms,R){
   let h='<div class="bracket">';
@@ -789,7 +806,7 @@ function bracketHtml(ms,R){
   return h+'</div>';
 }
 function tableHtml(st,isQ){
-  return `<table><thead><tr><th>#</th><th>Joueur</th><th>J</th><th>V</th><th>D</th><th>Sets</th></tr></thead><tbody>${st.map((s,i)=>`<tr class="${isQ(s,i)?'q':''}"><td>${i+1}</td><td>${nm(s.id)}</td><td>${s.j}</td><td>${s.v}</td><td>${s.d}</td><td>${s.sp}-${s.sc}</td></tr>`).join('')}</tbody></table>`;
+  return `<table><thead><tr><th>#</th><th>${T('Joueur','Player')}</th><th>${T('J','P')}</th><th>${T('V','W')}</th><th>${T('D','L')}</th><th>Sets</th></tr></thead><tbody>${st.map((s,i)=>`<tr class="${isQ(s,i)?'q':''}"><td>${i+1}</td><td>${nm(s.id)}</td><td>${s.j}</td><td>${s.v}</td><td>${s.d}</td><td>${s.sp}-${s.sc}</td></tr>`).join('')}</tbody></table>`;
 }
 function roundsHtml(ms,ids){
   let h='';const R=nRounds(ms);
@@ -797,7 +814,7 @@ function roundsHtml(ms,ids){
     const rm=ms.filter(m=>m.r===r);
     const inm=new Set(rm.flatMap(m=>[m.a,m.b]));
     const rest=ids.filter(id=>!inm.has(id)).map(id=>esc(pn(id)));
-    h+=`<div class="round"><h3>Tour ${r+1}</h3>${rest.length?`<p class="rest">Au repos : ${rest.join(', ')}</p>`:''}${rm.map(m=>`<button type="button" class="rm${m.w==null?' todo':''}" data-m="${m.id}"${m.ff?' disabled':''}><span class="${m.w===m.a?'won':''}">${nm(m.a)}</span><span class="sc${m.ff?' ff':''}">${m.ff?'forfait':m.w==null?'–':m.sa+'–'+m.sb}</span><span class="${m.w===m.b?'won':''}">${nm(m.b)}</span></button>`).join('')}</div>`;
+    h+=`<div class="round"><h3>${T('Tour','Round')} ${r+1}</h3>${rest.length?`<p class="rest">${T('Au repos : ','Resting: ')}${rest.join(', ')}</p>`:''}${rm.map(m=>`<button type="button" class="rm${m.w==null?' todo':''}" data-m="${m.id}"${m.ff?' disabled':''}><span class="${m.w===m.a?'won':''}">${nm(m.a)}</span><span class="sc${m.ff?' ff':''}">${m.ff?T('forfait','forfeit'):m.w==null?'–':m.sa+'–'+m.sb}</span><span class="${m.w===m.b?'won':''}">${nm(m.b)}</span></button>`).join('')}</div>`;
   }
   return h;
 }
@@ -805,26 +822,26 @@ function renderPlay(){
   const cnt=ms=>{const p=ms.filter(m=>!m.bye);return[p.filter(m=>m.w!=null).length,p.length]};
   if(isPE()){
     const[gd,gt]=cnt(S.matches),kt=S.groups.length*S.nQual-1,[kd]=cnt(S.ko);
-    $('pinfo').textContent=`Poules : ${gd} / ${gt} matchs · phase finale : ${kd} / ${kt} · touche un match pour entrer le score`;
+    $('pinfo').textContent=T(`Poules : ${gd} / ${gt} matchs · phase finale : ${kd} / ${kt} · touche un match pour entrer le score`,`Groups: ${gd} / ${gt} matches · knockout: ${kd} / ${kt} · tap a match to enter the score`);
   }else{
     const[d,t]=cnt(S.matches);
-    $('pinfo').textContent=d+' / '+t+' matchs joués · touche un match pour entrer le score';
+    $('pinfo').textContent=d+' / '+t+T(' matchs joués · touche un match pour entrer le score',' matches played · tap a match to enter the score');
   }
   const c=champion();
   $('wdbtn').hidden=c!=null;
-  $('champ').innerHTML=c!=null?`<div class="champ"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M14 6h24v10a12 12 0 0 1-24 0z" fill="#fff"/><path d="M14 10H6a8 8 0 0 0 8 10M38 10h8a8 8 0 0 1-8 10" stroke="#fff" stroke-width="3" fill="none"/><rect x="23" y="28" width="6" height="10" fill="#fff"/><rect x="15" y="38" width="22" height="6" rx="2" fill="#fff"/></svg><div><p>Vainqueur du tournoi</p><h2>${racket(pcol(c),30)}${esc(pn(c))}</h2></div></div>`+awardsHtml():'';
+  $('champ').innerHTML=c!=null?`<div class="champ"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M14 6h24v10a12 12 0 0 1-24 0z" fill="#fff"/><path d="M14 10H6a8 8 0 0 0 8 10M38 10h8a8 8 0 0 1-8 10" stroke="#fff" stroke-width="3" fill="none"/><rect x="23" y="28" width="6" height="10" fill="#fff"/><rect x="15" y="38" width="22" height="6" rx="2" fill="#fff"/></svg><div><p>${T('Vainqueur du tournoi','Tournament winner')}</p><h2>${racket(pcol(c),30)}${esc(pn(c))}</h2></div></div>`+awardsHtml():'';
   if(S.format==='elim'){
     $('board').innerHTML=bracketHtml(S.matches,S.rounds);
   }else if(S.format==='rr'){
     const ids=S.players.map(p=>p.id);
-    const tbl=`<div class="panel"><h2>Classement</h2>${tableHtml(standings(S.matches,ids),(s,i)=>i===0&&s.j)}<p class="note">Départage : victoires, puis différence de sets, puis sets gagnés.</p></div>`;
-    $('board').innerHTML=`<div class="rrgrid">${tbl}<div class="panel"><h2>Matchs</h2>${roundsHtml(S.matches,ids)}</div></div>`;
+    const tbl=`<div class="panel"><h2>${T('Classement','Standings')}</h2>${tableHtml(standings(S.matches,ids),(s,i)=>i===0&&s.j)}<p class="note">${T('Départage : victoires, puis différence de sets, puis sets gagnés.','Tiebreak: wins, then set difference, then sets won.')}</p></div>`;
+    $('board').innerHTML=`<div class="rrgrid">${tbl}<div class="panel"><h2>${T('Matchs','Matches')}</h2>${roundsHtml(S.matches,ids)}</div></div>`;
   }else{
     const Q=S.groups.length*S.nQual;
     const ko=S.ko.length
-      ?`<h2 class="sect">Phase finale</h2>${bracketHtml(S.ko,S.koR)}<div style="height:24px"></div>`
-      :`<div class="panel wait"><h2>Phase finale</h2><p>${S.nQual===1?'Le premier':'Les '+S.nQual+' premiers'} de chaque poule se qualifient, soit ${Q} joueurs. Le tableau apparaîtra quand tous les matchs de poule seront joués.</p></div>`;
-    const gr=`<h2 class="sect">Poules</h2><div class="pgrid">${S.groups.map((ids,g)=>`<div class="panel"><h2>Poule ${GL[g]}</h2>${tableHtml(standings(gms(g),ids),(s,i)=>i<S.nQual)}<p class="note" style="margin-bottom:16px">En violet : ${S.ko.length?'qualifiés':'qualifiés si la poule finissait maintenant'}.</p>${roundsHtml(gms(g),ids)}</div>`).join('')}</div>`;
+      ?`<h2 class="sect">${T('Phase finale','Knockout stage')}</h2>${bracketHtml(S.ko,S.koR)}<div style="height:24px"></div>`
+      :`<div class="panel wait"><h2>${T('Phase finale','Knockout stage')}</h2><p>${T(`${S.nQual===1?'Le premier':'Les '+S.nQual+' premiers'} de chaque poule se qualifient, soit ${Q} joueurs. Le tableau apparaîtra quand tous les matchs de poule seront joués.`,`The top ${S.nQual===1?'player':S.nQual} of each group qualify, ${Q} players in all. The bracket appears once every group match has been played.`)}</p></div>`;
+    const gr=`<h2 class="sect">${T('Poules','Groups')}</h2><div class="pgrid">${S.groups.map((ids,g)=>`<div class="panel"><h2>${T('Poule','Group')} ${GL[g]}</h2>${tableHtml(standings(gms(g),ids),(s,i)=>i<S.nQual)}<p class="note" style="margin-bottom:16px">${S.ko.length?T('En violet : qualifiés.','In purple: qualified.'):T('En violet : qualifiés si la poule finissait maintenant.','In purple: would qualify if the group ended now.')}</p>${roundsHtml(gms(g),ids)}</div>`).join('')}</div>`;
     $('board').innerHTML=S.ko.length?ko+gr:gr+ko;
   }
 }
@@ -836,12 +853,12 @@ function openScore(id){
 function drawScore(){
   const m=findM(modal.id);
   const warn=m.g!=null&&S.ko.some(x=>x.w!=null&&!x.bye)
-    ?'<p class="warn">La phase finale a commencé. Si ce score change les qualifiés ou leur ordre, son tableau sera refait et ses scores effacés.</p>':'';
+    ?`<p class="warn">${T('La phase finale a commencé. Si ce score change les qualifiés ou leur ordre, son tableau sera refait et ses scores effacés.','The knockout stage has started. If this score changes who qualifies or their order, the bracket will be redrawn and its scores cleared.')}</p>`:'';
   $('dlg').innerHTML=`<h2>${matchTitle(m)}</h2>${warn}
-  <p class="note" style="margin:0 0 14px">Sets gagnés · premier à ${need()}</p>
-  ${['a','b'].map(k=>`<div class="pl"><span>${esc(pn(m[k]))}</span><button type="button" data-st="${k}-" aria-label="Moins">−</button><output>${modal[k]}</output><button type="button" data-st="${k}+" aria-label="Plus">+</button></div>`).join('')}
+  <p class="note" style="margin:0 0 14px">${T('Sets gagnés · premier à','Sets won · first to')} ${need()}</p>
+  ${['a','b'].map(k=>`<div class="pl"><span>${esc(pn(m[k]))}</span><button type="button" data-st="${k}-" aria-label="${T('Moins','Minus')}">−</button><output>${modal[k]}</output><button type="button" data-st="${k}+" aria-label="${T('Plus','Plus')}">+</button></div>`).join('')}
   <p id="derr" role="alert"></p>
-  <div class="acts"><button type="button" data-act="close">Annuler</button>${m.w!=null?'<button type="button" data-act="clear">Effacer</button>':''}<button type="button" class="primary" data-act="ok">Enregistrer</button></div>`;
+  <div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button>${m.w!=null?`<button type="button" data-act="clear">${T('Effacer','Clear')}</button>`:''}<button type="button" class="primary" data-act="ok">${T('Enregistrer','Save')}</button></div>`;
 }
 // Joueurs encore en course : pas retirés et, dans un tableau, pas encore éliminés.
 function alive(id){
@@ -853,23 +870,23 @@ function alive(id){
 function openWithdraw(){
   modal={wd:true};
   const act=S.players.filter(p=>alive(p.id)),outs=S.players.filter(p=>p.out);
-  $('dlg').innerHTML=`<h2>Retirer un joueur</h2><p class="note" style="margin:0 0 12px">Blessure, départ, absence : choisis le joueur qui ne peut plus jouer.</p>
-  ${act.length?`<div class="wdl">${act.map(p=>`<button type="button" data-wd="${esc(p.id)}">${nm(p.id)}</button>`).join('')}</div>`:'<p>Plus aucun joueur en course.</p>'}
-  ${outs.length?`<p class="lbl" style="margin-top:14px">Joueurs retirés</p><div class="wdl">${outs.map(p=>`<button type="button" data-rein="${esc(p.id)}">${racket(pcol(p.id))}Réintégrer ${esc(pn(p.id))}</button>`).join('')}</div>`:''}
-  <div class="acts"><button type="button" data-act="close">Fermer</button></div>`;
+  $('dlg').innerHTML=`<h2>${T('Retirer un joueur','Withdraw a player')}</h2><p class="note" style="margin:0 0 12px">${T('Blessure, départ, absence : choisis le joueur qui ne peut plus jouer.','Injury, leaving early, absence: pick the player who can no longer play.')}</p>
+  ${act.length?`<div class="wdl">${act.map(p=>`<button type="button" data-wd="${esc(p.id)}">${nm(p.id)}</button>`).join('')}</div>`:`<p>${T('Plus aucun joueur en course.','No players left in the running.')}</p>`}
+  ${outs.length?`<p class="lbl" style="margin-top:14px">${T('Joueurs retirés','Withdrawn players')}</p><div class="wdl">${outs.map(p=>`<button type="button" data-rein="${esc(p.id)}">${racket(pcol(p.id))}${T('Réintégrer','Reinstate')} ${esc(pn(p.id))}</button>`).join('')}</div>`:''}
+  <div class="acts"><button type="button" data-act="close">${T('Fermer','Close')}</button></div>`;
   $('ov').hidden=false;
 }
 function confirmWithdraw(id){
   const ko=S.format==='elim'||isPE()&&S.ko.length;
   const left=S.matches.filter(m=>m.w==null&&(m.a===id||m.b===id)).length;
-  const what=ko?'Son adversaire passe au tour suivant par forfait.'
-    :`${left?`Ses ${plur(left,'match')} restant${left>1?'s sont perdus':' est perdu'} par forfait.`:'Il n’a plus de match à jouer.'} Les matchs déjà joués sont gardés.${isPE()?' Il ne pourra pas se qualifier pour la phase finale.':''}`;
+  const what=ko?T('Son adversaire passe au tour suivant par forfait.','Their opponent goes through by forfeit.')
+    :T(`${left?`Ses ${pl(left,'match')} restant${left>1?'s sont perdus':' est perdu'} par forfait.`:'Il n’a plus de match à jouer.'} Les matchs déjà joués sont gardés.${isPE()?' Il ne pourra pas se qualifier pour la phase finale.':''}`,`${left?`Their ${pl(left,'','remaining match','','remaining matches')} ${left>1?'are':'is'} lost by forfeit.`:'They have no matches left to play.'} Matches already played are kept.${isPE()?' They can no longer qualify for the knockout stage.':''}`);
   modal={wdId:id};
-  $('dlg').innerHTML=`<h2>Retirer ${esc(pn(id))} ?</h2><p style="margin:0">${what}</p><p class="note">Tu pourras le réintégrer si c’est une erreur.</p><div class="acts"><button type="button" data-act="close">Annuler</button><button type="button" class="primary" data-act="dowd">Retirer</button></div>`;
+  $('dlg').innerHTML=`<h2>${T(`Retirer ${esc(pn(id))} ?`,`Withdraw ${esc(pn(id))}?`)}</h2><p style="margin:0">${what}</p><p class="note">${T('Tu pourras le réintégrer si c’est une erreur.','You can reinstate them if it’s a mistake.')}</p><div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="button" class="primary" data-act="dowd">${T('Retirer','Withdraw')}</button></div>`;
 }
 function confirmReset(){
   modal={reset:true};
-  $('dlg').innerHTML=`<h2>Recommencer ?</h2><p style="margin:0">Le tableau et tous les scores seront effacés. Les joueurs et la formule sont gardés pour que tu puisses les modifier.</p><div class="acts"><button type="button" data-act="close">Annuler</button><button type="button" class="primary" data-act="doreset">Recommencer</button></div>`;
+  $('dlg').innerHTML=`<h2>${T('Recommencer ?','Start over?')}</h2><p style="margin:0">${T('Le tableau et tous les scores seront effacés. Les joueurs et la formule sont gardés pour que tu puisses les modifier.','The bracket and all scores will be cleared. Players and format are kept so you can change them.')}</p><div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="button" class="primary" data-act="doreset">${T('Recommencer','Start over')}</button></div>`;
   $('ov').hidden=false;
 }
 function close(){modal=null;$('ov').hidden=true}
@@ -877,8 +894,8 @@ function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clear
 
 function start(){
   const n=S.players.length;
-  if(n<2){$('err').textContent='Il faut au moins 2 joueurs.';return}
-  if(isPE()&&n<6){$('err').textContent='Il faut au moins 6 joueurs pour faire des poules.';return}
+  if(n<2){$('err').textContent=T('Il faut au moins 2 joueurs.','You need at least 2 players.');return}
+  if(isPE()&&n<6){$('err').textContent=T('Il faut au moins 6 joueurs pour faire des poules.','You need at least 6 players for groups.');return}
   $('err').textContent='';
   let order=S.players.map(p=>p.id);
   if(S.shuffle)for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
@@ -902,30 +919,30 @@ function doStart(order){
 }
 function resultsText(){
   let t=S.name+'\n';
-  const c=champion();if(c!=null)t+='Vainqueur : '+pn(c)+'\n';
-  const line=m=>`${pn(m.a)} ${m.w==null?'vs':m.ff?'forfait':m.sa+'-'+m.sb} ${pn(m.b)}\n`;
+  const c=champion();if(c!=null)t+=T('Vainqueur : ','Winner: ')+pn(c)+'\n';
+  const line=m=>`${pn(m.a)} ${m.w==null?'vs':m.ff?T('forfait','forfeit'):m.sa+'-'+m.sb} ${pn(m.b)}\n`;
   const ko=(ms,R)=>{for(let r=0;r<R;r++){
     const rm=ms.filter(m=>m.r===r&&!m.bye&&m.a!=null&&m.b!=null);if(!rm.length)continue;
     t+='\n'+koName(r,R)+'\n';rm.forEach(m=>t+=line(m));
   }};
-  const table=(ms,ids)=>standings(ms,ids).forEach((s,i)=>t+=`${i+1}. ${s.n}${isOut(s.id)?' (abandon)':''} — ${s.v} V, ${s.d} D, sets ${s.sp}-${s.sc}\n`);
+  const table=(ms,ids)=>standings(ms,ids).forEach((s,i)=>t+=`${i+1}. ${s.n}${isOut(s.id)?T(' (abandon)',' (withdrawn)'):''} — ${s.v} ${T('V','W')}, ${s.d} ${T('D','L')}, sets ${s.sp}-${s.sc}\n`);
   if(S.format==='elim')ko(S.matches,S.rounds);
   else if(S.format==='rr'){
-    t+='\nClassement\n';table(S.matches,S.players.map(p=>p.id));
-    for(let r=0;r<S.rounds;r++){const rm=S.matches.filter(m=>m.r===r);if(rm.length){t+='\nTour '+(r+1)+'\n';rm.forEach(m=>t+=line(m))}}
+    t+='\n'+T('Classement','Standings')+'\n';table(S.matches,S.players.map(p=>p.id));
+    for(let r=0;r<S.rounds;r++){const rm=S.matches.filter(m=>m.r===r);if(rm.length){t+='\n'+T('Tour ','Round ')+(r+1)+'\n';rm.forEach(m=>t+=line(m))}}
   }else{
-    if(S.ko.length){t+='\nPhase finale';ko(S.ko,S.koR);t+='\n'}
-    S.groups.forEach((ids,g)=>{t+='\nPoule '+GL[g]+'\n';table(gms(g),ids);gms(g).forEach(m=>t+=line(m))});
+    if(S.ko.length){t+='\n'+T('Phase finale','Knockout stage');ko(S.ko,S.koR);t+='\n'}
+    S.groups.forEach((ids,g)=>{t+='\n'+T('Poule ','Group ')+GL[g]+'\n';table(gms(g),ids);gms(g).forEach(m=>t+=line(m))});
   }
   const a=awards();
-  if(a){t+='\nRécompenses\n';a.list.forEach(w=>{const d=document.createElement('div');d.innerHTML=w.x;t+=`${w.e} ${w.t} — ${pn(w.id)} : ${d.textContent}\n`})}
+  if(a){t+='\n'+T('Récompenses','Awards')+'\n';a.list.forEach(w=>{const d=document.createElement('div');d.innerHTML=w.x;t+=`${w.e} ${w.t} — ${pn(w.id)} : ${d.textContent}\n`})}
   return t;
 }
 
 $('tname').addEventListener('input',e=>{if(!S||!EDIT)return;const v=e.target.textContent.slice(0,80),id=S.id;S.name=v;document.title=v;
   clearTimeout(nameT);nameT=setTimeout(()=>persist(store.updT(id,()=>{S.name=v})),600)});
 $('tname').addEventListener('keydown',e=>{if(S&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
-$('tname').addEventListener('blur',()=>{if(S&&EDIT&&!S.name.trim()){clearTimeout(nameT);edit(()=>{S.name='Tournoi de ping-pong'})}});
+$('tname').addEventListener('blur',()=>{if(S&&EDIT&&!S.name.trim()){clearTimeout(nameT);edit(()=>{S.name=T('Tournoi de ping-pong','Ping-pong tournament')})}});
 $('addform').addEventListener('submit',e=>{
   e.preventDefault();
   const names=$('pinput').value.split(',').map(s=>s.trim()).filter(Boolean);
@@ -948,11 +965,12 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)close()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(d.lang){LANG=d.lang;try{localStorage.setItem('pp-lang',LANG)}catch(e){}applyLang();if(modal&&modal.id)drawScore();else if(modal)close();render();return}
   if(d.m&&!b.disabled){openScore(d.m);return}
   if(d.wd&&EDIT){confirmWithdraw(d.wd);return}
   if(d.rein&&EDIT){const id=d.rein,p=pObj(id);
     const redo=isPE()&&p&&p.out==='g'&&S.ko.length;
-    close();edit(()=>{const x=pObj(id);if(x){delete x.out;recompute()}});toast(pn(id)+' est réintégré'+(redo?' : phase finale refaite':''));return}
+    close();edit(()=>{const x=pObj(id);if(x){delete x.out;recompute()}});toast(T(pn(id)+' est réintégré'+(redo?' : phase finale refaite':''),pn(id)+' is reinstated'+(redo?': knockout stage redrawn':'')));return}
   if(d.st&&modal){
     const k=d.st[0],up=d.st[1]==='+';
     modal[k]=Math.max(0,Math.min(need(),modal[k]+(up?1:-1)));drawScore();return;
@@ -963,13 +981,13 @@ document.addEventListener('click',e=>{
   if(d.act==='logout'){location.hash='';persist(store.logout());return}
   if(d.act==='myp'){const m=me();if(m)editPlayer(m.id);return}
   if(d.act==='newp'){if(USER&&!USER.anon&&!me()){modal={rid:null,n:USER.nom||'',c:nextColor()};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}return}
-  if(d.claim){const r=DB.roster.find(x=>x.id===d.claim);if(r&&!r.uid&&USER&&!USER.anon&&!me()){r.uid=USER.uid;persist(store.putP(r));toast('Profil associé : '+r.n);editPlayer(r.id)}return}
+  if(d.claim){const r=DB.roster.find(x=>x.id===d.claim);if(r&&!r.uid&&USER&&!USER.anon&&!me()){r.uid=USER.uid;persist(store.putP(r));toast(T('Profil associé : ','Profile linked: ')+r.n);editPlayer(r.id)}return}
   if(d.r){editPlayer(d.r);return}
   if(d.col&&modal){modal.n=$('rname').value;modal.c=d.col;drawPlayer();return}
   if(d.act==='rsave'){savePlayer();return}
   if(d.act==='admin'){openAdmin();return}
   if(d.act==='adminok'){const c=$('acode').value.trim();if(!c)return;b.disabled=true;
-    store.claimAdmin(c).then(()=>{close();toast('Mode admin activé')},e=>{b.disabled=false;$('derr').textContent=e&&e.code==='permission-denied'?'Code incorrect.':'Échec. Vérifie la connexion.'});return}
+    store.claimAdmin(c).then(()=>{close();toast(T('Mode admin activé','Admin mode on'))},e=>{b.disabled=false;$('derr').textContent=e&&e.code==='permission-denied'?T('Code incorrect.','Wrong code.'):T('Échec. Vérifie la connexion.','Failed. Check your connection.')});return}
   if(d.act==='unadmin'){persist(store.dropAdmin());return}
   if(!EDIT&&!['copy','close','ok','clear'].includes(d.act))return;
   if(d.pick){const rs=d.pick==='*'?[...DB.roster]:DB.roster.filter(r=>r.id===d.pick);edit(()=>{rs.forEach(addToT);S.sample=false});return}
@@ -985,18 +1003,18 @@ document.addEventListener('click',e=>{
     case'start':start();break;
     case'reset':confirmReset();break;
     case'wd':openWithdraw();break;
-    case'dowd':{const id=modal.wdId;close();edit(()=>{const p=pObj(id);if(p&&!p.out){p.out=isPE()?(S.ko.length?'k':'g'):'x';recompute()}});toast(pn(id)+' est retiré du tournoi');break}
+    case'dowd':{const id=modal.wdId;close();edit(()=>{const p=pObj(id);if(p&&!p.out){p.out=isPE()?(S.ko.length?'k':'g'):'x';recompute()}});toast(T(pn(id)+' est retiré du tournoi',pn(id)+' has withdrawn'));break}
     case'new':newTournament();break;
     case'rdel':{
       const r=DB.roster.find(x=>x.id===modal.rid);
       modal={rdel:r.id};
-      $('dlg').innerHTML=`<h2>Supprimer ${esc(r.n)} ?</h2><p style="margin:0">Le joueur disparaît de la liste. Son nom reste dans les tournois déjà créés.</p><div class="acts"><button type="button" data-act="close">Annuler</button><button type="button" class="primary" data-act="rdodel">Supprimer</button></div>`;
+      $('dlg').innerHTML=`<h2>${T(`Supprimer ${esc(r.n)} ?`,`Delete ${esc(r.n)}?`)}</h2><p style="margin:0">${T('Le joueur disparaît de la liste. Son nom reste dans les tournois déjà créés.','The player is removed from the list. Their name stays in existing tournaments.')}</p><div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="button" class="primary" data-act="rdodel">${T('Supprimer','Delete')}</button></div>`;
       break;
     }
     case'rdodel':{const id=modal.rdel;DB.roster=DB.roster.filter(x=>x.id!==id);persist(store.delP(id));close();render();break}
     case'del':
       modal={del:true};
-      $('dlg').innerHTML=`<h2>Supprimer ce tournoi ?</h2><p style="margin:0">« ${esc(S.name)} » et tous ses scores seront effacés${store.mode==='local'?' de cet appareil':' pour tout le monde'}.</p><div class="acts"><button type="button" data-act="close">Annuler</button><button type="button" class="primary" data-act="dodel">Supprimer</button></div>`;
+      $('dlg').innerHTML=`<h2>${T('Supprimer ce tournoi ?','Delete this tournament?')}</h2><p style="margin:0">${T(`« ${esc(S.name)} » et tous ses scores seront effacés${store.mode==='local'?' de cet appareil':' pour tout le monde'}.`,`“${esc(S.name)}” and all its scores will be deleted${store.mode==='local'?' from this device':' for everyone'}.`)}</p><div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="button" class="primary" data-act="dodel">${T('Supprimer','Delete')}</button></div>`;
       $('ov').hidden=false;break;
     case'dodel':{const t=S;DB.list=DB.list.filter(x=>x!==t);close();persist(store.delT(t.id));save();location.hash='';break}
     case'doreset':close();edit(()=>{S.started=false;S.matches=[];S.rounds=0;S.groups=[];S.ko=[];S.koR=0;S.koKey=null});break;
@@ -1004,22 +1022,22 @@ document.addEventListener('click',e=>{
     case'clear':{const id=modal.id;close();edit(()=>{const m=findM(id);if(m){m.sa=m.sb=m.w=null;recompute()}},true);break}
     case'ok':{
       const m=findM(modal.id),a=modal.a,bb=modal.b,n=need();
-      if(!((a===n&&bb<n)||(bb===n&&a<n))){$('derr').textContent='Un joueur doit avoir exactement '+n+(n>1?' sets':' set')+', l’autre moins.';return}
+      if(!((a===n&&bb<n)||(bb===n&&a<n))){$('derr').textContent=T('Un joueur doit avoir exactement '+pl(n,'set','set')+', l’autre moins.','One player must have exactly '+pl(n,'set','set')+', the other fewer.');return}
       const id=m.id,pa=m.a,pb=m.b;close();
       // Ne rien écrire si, entre-temps, ce match a changé de joueurs (score corrigé ailleurs).
       edit(()=>{const x=findM(id);if(!x||x.a!==pa||x.b!==pb)return;x.sa=a;x.sb=bb;x.w=a>bb?x.a:x.b;recompute()},true);break;
     }
     case'copy':
-      navigator.clipboard.writeText(resultsText()).then(()=>toast('Résultats copiés'),()=>toast('Copie refusée par le navigateur'));
+      navigator.clipboard.writeText(resultsText()).then(()=>toast(T('Résultats copiés','Results copied')),()=>toast(T('Copie refusée par le navigateur','Copy blocked by the browser')));
       break;
   }
 });
 
 function savePlayer(){
   const n=$('rname').value.trim().slice(0,40),other=n&&rosterFind(n);
-  if(!n){$('derr').textContent='Le nom ne peut pas être vide.';return}
-  if(other&&other.id!==modal.rid){$('derr').textContent=modal.rid?'Un autre joueur porte déjà ce nom.':(other.uid?'Un autre joueur porte déjà ce nom.':'Ce nom est déjà dans la liste : touche « C’est moi » sur ta ligne.');return}
-  if(!modal.rid){const r={id:USER.uid,n,c:modal.c,uid:USER.uid};DB.roster.push(r);persist(store.putP(r));close();toast('Profil créé');render();return}
+  if(!n){$('derr').textContent=T('Le nom ne peut pas être vide.','The name can’t be empty.');return}
+  if(other&&other.id!==modal.rid){$('derr').textContent=modal.rid||other.uid?T('Un autre joueur porte déjà ce nom.','Another player already has this name.'):T('Ce nom est déjà dans la liste : touche « C’est moi » sur ta ligne.','This name is already on the list: tap “That’s me” on your row.');return}
+  if(!modal.rid){const r={id:USER.uid,n,c:modal.c,uid:USER.uid};DB.roster.push(r);persist(store.putP(r));close();toast(T('Profil créé','Profile created'));render();return}
   const r=DB.roster.find(x=>x.id===modal.rid);if(!canEditP(r))return;r.n=n;r.c=modal.c;
   if(store.mode==='local')DB.list.forEach(t=>t.players.forEach(p=>{if(p.rid===r.id)p.n=n}));
   persist(store.putP(r));close();render();
@@ -1027,28 +1045,28 @@ function savePlayer(){
 const GLOGO='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
 function openSignin(){
   modal={signin:true};
-  $('dlg').innerHTML=`<h2>Se connecter</h2><p class="note" style="margin:0 0 14px">Pour créer ton profil et choisir la couleur de ta raquette.</p>
-  <button type="button" class="google wide" data-act="glogin">${GLOGO}Continuer avec Google</button>
-  <p class="or"><span>ou avec ton courriel</span></p>
-  <form id="eform" autocomplete="on"><input id="email" class="field" type="email" autocomplete="email" placeholder="Courriel" aria-label="Courriel">
-  <input id="pw" class="field" type="password" autocomplete="current-password" placeholder="Mot de passe (6 caractères minimum)" aria-label="Mot de passe">
+  $('dlg').innerHTML=`<h2>${T('Se connecter','Sign in')}</h2><p class="note" style="margin:0 0 14px">${T('Pour créer ton profil et choisir la couleur de ta raquette.','To create your profile and pick your racket colour.')}</p>
+  <button type="button" class="google wide" data-act="glogin">${GLOGO}${T('Continuer avec Google','Continue with Google')}</button>
+  <p class="or"><span>${T('ou avec ton courriel','or with your email')}</span></p>
+  <form id="eform" autocomplete="on"><input id="email" class="field" type="email" autocomplete="email" placeholder="${T('Courriel','Email')}" aria-label="${T('Courriel','Email')}">
+  <input id="pw" class="field" type="password" autocomplete="current-password" placeholder="${T('Mot de passe (6 caractères minimum)','Password (at least 6 characters)')}" aria-label="${T('Mot de passe','Password')}">
   <p id="derr" role="alert"></p>
-  <div class="acts" style="margin-top:4px"><button type="submit" data-act="elogin">Se connecter</button><button type="button" class="primary" data-act="esignup">S’inscrire</button></div>
-  <p style="text-align:center;margin:10px 0 0"><button type="button" class="lnk" data-act="ereset">Mot de passe oublié ?</button></p></form>
-  <div class="acts"><button type="button" data-act="close">Annuler</button></div>`;
+  <div class="acts" style="margin-top:4px"><button type="submit" data-act="elogin">${T('Se connecter','Sign in')}</button><button type="button" class="primary" data-act="esignup">${T('S’inscrire','Sign up')}</button></div>
+  <p style="text-align:center;margin:10px 0 0"><button type="button" class="lnk" data-act="ereset">${T('Mot de passe oublié ?','Forgot password?')}</button></p></form>
+  <div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button></div>`;
   $('ov').hidden=false;$('eform').addEventListener('submit',e=>e.preventDefault());
 }
-const AUTHERR={'auth/email-already-in-use':'Ce courriel a déjà un compte : touche « Se connecter ».','auth/invalid-credential':'Courriel ou mot de passe incorrect.','auth/wrong-password':'Courriel ou mot de passe incorrect.','auth/user-not-found':'Courriel ou mot de passe incorrect.','auth/invalid-email':'Ce courriel n’est pas valide.','auth/weak-password':'Le mot de passe doit faire au moins 6 caractères.','auth/missing-password':'Entre ton mot de passe.','auth/too-many-requests':'Trop d’essais. Réessaie dans quelques minutes.','auth/network-request-failed':'Pas de connexion internet.','auth/operation-not-allowed':'Ce mode de connexion n’est pas activé dans Firebase.'};
+const AUTHERR=()=>({'auth/email-already-in-use':T('Ce courriel a déjà un compte : touche « Se connecter ».','This email already has an account: tap “Sign in”.'),'auth/invalid-credential':T('Courriel ou mot de passe incorrect.','Wrong email or password.'),'auth/wrong-password':T('Courriel ou mot de passe incorrect.','Wrong email or password.'),'auth/user-not-found':T('Courriel ou mot de passe incorrect.','Wrong email or password.'),'auth/invalid-email':T('Ce courriel n’est pas valide.','This email is not valid.'),'auth/weak-password':T('Le mot de passe doit faire au moins 6 caractères.','The password must be at least 6 characters.'),'auth/missing-password':T('Entre ton mot de passe.','Enter your password.'),'auth/too-many-requests':T('Trop d’essais. Réessaie dans quelques minutes.','Too many attempts. Try again in a few minutes.'),'auth/network-request-failed':T('Pas de connexion internet.','No internet connection.'),'auth/operation-not-allowed':T('Ce mode de connexion n’est pas activé dans Firebase.','This sign-in method is not enabled in Firebase.')});
 function authEmail(act,b){
   const email=$('email').value.trim(),pw=$('pw').value,err=$('derr');
-  if(!email){err.textContent='Entre ton courriel.';$('email').focus();return}
-  if(act==='ereset'){store.reset(email).then(()=>{err.textContent='';toast('Courriel envoyé : suis le lien pour changer ton mot de passe')},e=>err.textContent=AUTHERR[e.code]||'Échec. Réessaie.');return}
+  if(!email){err.textContent=T('Entre ton courriel.','Enter your email.');$('email').focus();return}
+  if(act==='ereset'){store.reset(email).then(()=>{err.textContent='';toast(T('Courriel envoyé : suis le lien pour changer ton mot de passe','Email sent: follow the link to change your password'))},e=>err.textContent=AUTHERR()[e.code]||T('Échec. Réessaie.','Failed. Try again.'));return}
   b.disabled=true;err.textContent='';
-  (act==='esignup'?store.signup(email,pw):store.login(email,pw)).then(()=>{close();toast(act==='esignup'?'Compte créé':'Connecté')},e=>{b.disabled=false;err.textContent=AUTHERR[e.code]||'Échec de la connexion. Réessaie.'});
+  (act==='esignup'?store.signup(email,pw):store.login(email,pw)).then(()=>{close();toast(act==='esignup'?T('Compte créé','Account created'):T('Connecté','Signed in'))},e=>{b.disabled=false;err.textContent=AUTHERR()[e.code]||T('Échec de la connexion. Réessaie.','Sign-in failed. Try again.')});
 }
 function openAdmin(){
   modal={admin:true};
-  $('dlg').innerHTML=`<h2>Mode admin</h2><p style="margin:0 0 12px">Le mode admin permet de créer et supprimer des tournois et de gérer les joueurs. Entre le code du club.</p><form id="aform" autocomplete="off"><input id="acode" class="field" type="password" aria-label="Code admin" placeholder="Code admin"><p id="derr" role="alert"></p><div class="acts"><button type="button" data-act="close">Annuler</button><button type="submit" class="primary" data-act="adminok">Valider</button></div></form>`;
+  $('dlg').innerHTML=`<h2>${T('Mode admin','Admin mode')}</h2><p style="margin:0 0 12px">${T('Le mode admin permet de créer et supprimer des tournois et de gérer les joueurs. Entre le code du club.','Admin mode lets you create and delete tournaments and manage players. Enter the club code.')}</p><form id="aform" autocomplete="off"><input id="acode" class="field" type="password" aria-label="${T('Code admin','Admin code')}" placeholder="${T('Code admin','Admin code')}"><p id="derr" role="alert"></p><div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="submit" class="primary" data-act="adminok">${T('Valider','Confirm')}</button></div></form>`;
   $('ov').hidden=false;$('acode').focus();
   $('aform').addEventListener('submit',e=>e.preventDefault());
 }
