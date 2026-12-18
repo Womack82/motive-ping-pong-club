@@ -250,11 +250,7 @@ body.lecteur #setup .seg button{pointer-events:none}
 .col{flex:0 0 230px;display:flex;flex-direction:column;scroll-snap-align:start}
 .col h3{font-size:20px;color:var(--mute);margin-bottom:10px}
 .col .ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:12px}
-@media(max-width:560px){
-  .bracket{flex-direction:column;gap:22px;overflow:visible;padding-bottom:0}
-  .col{flex:none}
-  .col .ms{justify-content:flex-start}
-}
+
 .m{display:block;width:100%;text-align:left;padding:0;border-radius:12px;overflow:hidden;background:var(--card);border:1px solid var(--line)}
 .m:disabled{cursor:default;opacity:.75}
 .m .p{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;font-weight:400}
@@ -465,6 +461,29 @@ body[data-v=t] main{padding-top:8px}
 .sect{font-size:24px}
 .phead{justify-content:flex-start}
 body[data-v=t],body[data-v=pstat]{padding-bottom:96px}
+.bracket{gap:32px;align-items:stretch;margin:0 -20px;padding:4px 20px 14px;scroll-padding-inline:20px}
+.bracket .col{flex:0 0 clamp(150px,42vw,220px)}
+.bracket .col h3{margin:0 0 8px;white-space:nowrap}
+.bracket .ms{display:flex;flex-direction:column;justify-content:stretch;gap:0}
+.bracket .pair{flex:1;display:flex;flex-direction:column;position:relative}
+.bracket .pair:has(.slot+.slot)::after{content:"";position:absolute;right:-16px;top:25%;bottom:25%;width:16px;border:2px solid rgba(42,30,74,.3);border-left:0;border-radius:0 6px 6px 0}
+.bracket .slot{flex:1;display:flex;align-items:center;padding:8px 0;position:relative}
+.bracket .nx .slot::before{content:"";position:absolute;left:-16px;top:50%;width:16px;border-top:2px solid rgba(42,30,74,.3)}
+.bracket .slot .m{width:100%}
+.bracket .m .p{padding:7px 10px;font-size:15px}
+.bracket .m .p>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bracket .m .p .rk{width:16px;height:22px;margin-right:0}
+.bracket .m .p b{font-size:16px;font-weight:800}
+.m.bye{opacity:1}.m.bye .p small{color:var(--mute);font-size:12px;font-style:italic}
+.ptsg{display:grid;grid-template-columns:auto 1fr 1fr;gap:8px 10px;align-items:center;margin:0 0 8px}
+.ptsg b{font-size:15px;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ptsg span{font-size:14px;color:var(--mute);font-weight:600}
+.ptsg input{width:100%;min-width:0;min-height:46px;border:1px solid rgba(42,30,74,.15);border-radius:14px;background:#fff;text-align:center;font:700 20px Outfit,sans-serif;color:var(--ink)}
+.ptsg input::-webkit-inner-spin-button,.ptsg input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.ptsg input{-moz-appearance:textfield;appearance:textfield}
+.ptsg output{text-align:center;font:800 26px/1 Outfit,sans-serif}
+.linkb{display:block;margin:4px auto 0;min-height:36px;border:0;background:none;box-shadow:none;color:#6C4CF5;font-size:14px;text-decoration:underline;padding:4px 8px}
+.rm{grid-template-rows:auto auto}.rm .pts{grid-column:1/-1;text-align:center;font-size:12px;color:var(--mute);margin-top:-4px}
+.m .pts{display:block;padding:3px 10px 6px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
 #dlg .ver{margin:22px 0 0;text-align:center;font-size:13px;color:var(--mute)}
 #ptabs:not([hidden])~#board>.sect{display:none}
 </style>
@@ -955,7 +974,8 @@ function makeDemo(){
     const order=t.players.map(p=>p.id).sort(()=>Math.random()-.5);
     doStart(order);
     const half=Math.max(...t.matches.map(m=>m.r))/2;
-    t.matches.forEach(m=>{if(m.r<half&&!m.bye&&m.a!=null&&m.b!=null){const aw=Math.random()<.5,l=Math.random()<.4?1:0;m.sa=aw?2:l;m.sb=aw?l:2;m.w=aw?m.a:m.b}});
+    t.matches.forEach(m=>{if(m.r<half&&!m.bye&&m.a!=null&&m.b!=null){const aw=Math.random()<.5,l=Math.random()<.4?1:0;m.sa=aw?2:l;m.sb=aw?l:2;m.w=aw?m.a:m.b;
+      const set=w=>{const lo=Math.floor(Math.random()*10);const x=lo>=10?lo+2:11;return w?[x,lo]:[lo,x]};m.d=[];for(let i=0;i<l;i++)m.d.push(set(!aw));m.d.push(set(aw),set(aw));if(l)m.d.splice(Math.floor(Math.random()*2),0,m.d.shift())}});
     recompute();
   });
   DB.list.unshift(t);persist(store.putT(t));location.hash='#t/'+t.id;toast(T('Tournoi test créé, visible par toi seul','Test tournament created, only you can see it'));
@@ -985,7 +1005,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.11',VDATE='2026-12-18';
+const VERSION='1.12',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1083,6 +1103,7 @@ function renderSetup(){
     $('pesum').textContent=T(`${L.g} poules de ${lo}${lo!==hi?' ou '+hi:''} joueurs · ${Q} qualifiés pour la phase finale${pow?'':' (les mieux classés sont exemptés du 1er tour)'} · ${gm+Q-1} matchs au total`,`${L.g} groups of ${lo}${lo!==hi?' or '+hi:''} players · ${Q} qualify for the knockout stage${pow?'':' (top seeds get a first-round bye)'} · ${gm+Q-1} matches in total`);
   }
 }
+const ptsTxt=m=>m.d&&m.w!=null?m.d.map(r=>r[0]+'-'+r[1]).join(' · '):'';
 function card(m){
   const play=m.a!=null&&m.b!=null&&!m.bye&&!m.ff;
   const row=(id,s)=>{
@@ -1091,11 +1112,20 @@ function card(m){
     return `<span class="p ${cls}"><span>${label}</span><b${m.ff?' class="ff"':''}>${m.bye?'':m.ff?(id!=null&&id!==m.w?T('forfait','forfeit'):''):s??''}</b></span>`;
   };
   const todo=play&&m.w==null;
-  return `<button type="button" class="m${todo?' todo':''}${m.w!=null&&!m.bye?' done':''}" data-m="${m.id}" ${play?'':'disabled'}>${todo?`<span class="hint">${T('Entrer le score','Enter score')}</span>`:''}${row(m.a,m.sa)}${row(m.b,m.sb)}</button>`;
+  if(m.bye&&m.w!=null)return `<button type="button" class="m bye" disabled><span class="p"><span>${nm(m.w)}</span><small>${T('exempt','bye')}</small></span></button>`;
+  return `<button type="button" class="m${todo?' todo':''}${m.w!=null&&!m.bye?' done':''}" data-m="${m.id}" ${play?'':'disabled'}>${todo?`<span class="hint">${T('Entrer le score','Enter score')}</span>`:''}${row(m.a,m.sa)}${row(m.b,m.sb)}${ptsTxt(m)?`<small class="pts">${ptsTxt(m)}</small>`:''}</button>`;
 }
+// Tableau horizontal relié par des traits (maquette I) : le match i du tour r+1 reçoit les gagnants des matchs 2i et 2i+1.
 function bracketHtml(ms,R){
   let h='<div class="bracket">';
-  for(let r=0;r<R;r++){const rm=ms.filter(m=>m.r===r),live=rm.some(m=>m.a!=null&&m.b!=null&&!m.bye&&m.w==null)&&!ms.some(m=>m.r<r&&m.w==null&&!m.bye);h+=`<div class="col"><h3${live?' class="live"':''}>${koName(r,R)}${live?T(' · en jeu',' · in play'):''}</h3><div class="ms">${ms.filter(m=>m.r===r).map(card).join('')}</div></div>`}
+  for(let r=0;r<R;r++){
+    const rm=ms.filter(m=>m.r===r).sort((x,y)=>x.i-y.i),live=rm.some(m=>m.a!=null&&m.b!=null&&!m.bye&&m.w==null)&&!ms.some(m=>m.r<r&&m.w==null&&!m.bye);
+    const slot=m=>`<div class="slot">${card(m)}</div>`;
+    let body='';
+    if(r<R-1)for(let k=0;k<rm.length;k+=2)body+=`<div class="pair">${slot(rm[k])}${rm[k+1]?slot(rm[k+1]):''}</div>`;
+    else body=rm.map(slot).join('');
+    h+=`<div class="col${r?' nx':''}"><h3${live?' class="live"':''}>${koName(r,R)}${live?T(' · en jeu',' · in play'):''}</h3><div class="ms">${body}</div></div>`;
+  }
   return h+'</div>';
 }
 function tableHtml(st,isQ){
@@ -1107,7 +1137,7 @@ function roundsHtml(ms,ids){
     const rm=ms.filter(m=>m.r===r);
     const inm=new Set(rm.flatMap(m=>[m.a,m.b]));
     const rest=ids.filter(id=>!inm.has(id)).map(id=>esc(pn(id)));
-    h+=`<div class="round"><h3>${T('Tour','Round')} ${r+1}</h3>${rest.length?`<p class="rest">${T('Au repos : ','Resting: ')}${rest.join(', ')}</p>`:''}${rm.map(m=>`<button type="button" class="rm${m.w==null?' todo':''}" data-m="${m.id}"${m.ff?' disabled':''}><span class="${m.w===m.a?'won':''}">${nm(m.a)}</span><span class="sc${m.ff?' ff':''}">${m.ff?T('forfait','forfeit'):m.w==null?'–':m.sa+'–'+m.sb}</span><span class="${m.w===m.b?'won':''}">${nm(m.b)}</span></button>`).join('')}</div>`;
+    h+=`<div class="round"><h3>${T('Tour','Round')} ${r+1}</h3>${rest.length?`<p class="rest">${T('Au repos : ','Resting: ')}${rest.join(', ')}</p>`:''}${rm.map(m=>`<button type="button" class="rm${m.w==null?' todo':''}" data-m="${m.id}"${m.ff?' disabled':''}><span class="${m.w===m.a?'won':''}">${nm(m.a)}</span><span class="sc${m.ff?' ff':''}">${m.ff?T('forfait','forfeit'):m.w==null?'–':m.sa+'–'+m.sb}</span><span class="${m.w===m.b?'won':''}">${nm(m.b)}</span>${ptsTxt(m)?`<small class="pts">${ptsTxt(m)}</small>`:''}</button>`).join('')}</div>`;
   }
   return h;
 }
@@ -1150,15 +1180,25 @@ function renderPlay(){
 
 function openScore(id){
   const m=findM(id);if(!m)return;
-  modal={id,a:m.sa??0,b:m.sb??0};drawScore();$('ov').hidden=false;
+  const n=2*need()-1,d=m.d||[];
+  modal={id,a:m.sa??0,b:m.sb??0,pts:m.w!=null?!!m.d:(()=>{try{return localStorage.getItem('pp-pts')!=='0'}catch(e){return true}})(),d:Array.from({length:n},(_,i)=>d[i]?[d[i][0],d[i][1]]:['',''])};drawScore();$('ov').hidden=false;
+}
+// Points set par set : chaque ligne est un set, le gagnant du set est celui qui a le plus de points.
+function setsFrom(d){let a=0,b=0;for(const[x,y]of d){if(x===''||y===''||x==null||y==null)continue;if(+x>+y)a++;else if(+y>+x)b++}return[a,b]}
+function ptsGrid(m){
+  const [a,b]=setsFrom(modal.d);
+  return `<div class="ptsg"><span></span><b>${esc(pn(m.a))}</b><b>${esc(pn(m.b))}</b>
+  ${modal.d.map((r,i)=>`<span>Set ${i+1}</span>${[0,1].map(j=>`<input type="number" inputmode="numeric" min="0" max="99" data-pt-i="${i}" data-pt-j="${j}" value="${r[j]}" aria-label="Set ${i+1} · ${esc(pn(j?m.b:m.a))}">`).join('')}`).join('')}
+  <span>${T('Sets','Sets')}</span><output id="psa">${a}</output><output id="psb">${b}</output></div>`;
 }
 function drawScore(){
   const m=findM(modal.id);
   const warn=m.g!=null&&S.ko.some(x=>x.w!=null&&!x.bye)
     ?`<p class="warn">${T('La phase finale a commencé. Si ce score change les qualifiés ou leur ordre, son tableau sera refait et ses scores effacés.','The knockout stage has started. If this score changes who qualifies or their order, the bracket will be redrawn and its scores cleared.')}</p>`:'';
   $('dlg').innerHTML=`<h2>${matchTitle(m)}</h2>${warn}
-  <p class="note" style="margin:0 0 14px">${T('Sets gagnés · premier à','Sets won · first to')} ${need()}</p>
-  ${['a','b'].map(k=>`<div class="pl"><span>${esc(pn(m[k]))}</span><button type="button" data-st="${k}-" aria-label="${T('Moins','Minus')}">−</button><output>${modal[k]}</output><button type="button" data-st="${k}+" aria-label="${T('Plus','Plus')}">+</button></div>`).join('')}
+  <p class="note" style="margin:0 0 14px">${T('Premier à','First to')} ${pl(need(),'set','set')}${modal.pts?T(' · points de chaque set',' · points of each set'):''}</p>
+  ${modal.pts?ptsGrid(m):['a','b'].map(k=>`<div class="pl"><span>${esc(pn(m[k]))}</span><button type="button" data-st="${k}-" aria-label="${T('Moins','Minus')}">−</button><output>${modal[k]}</output><button type="button" data-st="${k}+" aria-label="${T('Plus','Plus')}">+</button></div>`).join('')}
+  <button type="button" class="linkb" data-act="ptsmode">${modal.pts?T('Entrer seulement le nombre de sets','Enter only the number of sets'):T('Entrer les points de chaque set','Enter the points of each set')}</button>
   <p id="derr" role="alert"></p>
   <div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button>${m.w!=null?`<button type="button" data-act="clear">${T('Effacer','Clear')}</button>`:''}<button type="button" class="primary" data-act="ok">${T('Enregistrer','Save')}</button></div>`;
 }
@@ -1261,6 +1301,9 @@ $('rform').addEventListener('submit',e=>{
 });
 let nameT=null;
 $('shuf').addEventListener('change',e=>{const v=e.target.checked;edit(()=>{S.shuffle=v})});
+$('dlg').addEventListener('input',e=>{const t=e.target;if(!modal||!modal.pts||t.dataset.ptI==null)return;
+  modal.d[+t.dataset.ptI][+t.dataset.ptJ]=t.value===''?'':Math.max(0,Math.min(99,parseInt(t.value,10)||0));
+  const[a,b]=setsFrom(modal.d);$('psa').textContent=a;$('psb').textContent=b;$('derr').textContent=''});
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)close()});
 
@@ -1334,13 +1377,22 @@ document.addEventListener('click',e=>{
     case'dodel':{const t=S;DB.list=DB.list.filter(x=>x!==t);close();persist(store.delT(t.id));save();location.hash='';break}
     case'doreset':close();edit(()=>{S.started=false;S.matches=[];S.rounds=0;S.groups=[];S.ko=[];S.koR=0;S.koKey=null});break;
     case'close':close();break;
-    case'clear':{const id=modal.id;close();edit(()=>{const m=findM(id);if(m){m.sa=m.sb=m.w=null;recompute()}},true);break}
+    case'clear':{const id=modal.id;close();edit(()=>{const m=findM(id);if(m){m.sa=m.sb=m.w=null;delete m.d;recompute()}},true);break}
+    case'ptsmode':{modal.pts=!modal.pts;try{localStorage.setItem('pp-pts',modal.pts?'1':'0')}catch(e){}drawScore();break}
     case'ok':{
-      const m=findM(modal.id),a=modal.a,bb=modal.b,n=need();
+      const m=findM(modal.id),n=need();let a=modal.a,bb=modal.b,dd=null;
+      if(modal.pts){
+        const rows=modal.d.filter(r=>r[0]!==''||r[1]!=='');
+        if(rows.some(r=>r[0]===''||r[1]==='')){$('derr').textContent=T('Chaque set commencé doit avoir les points des deux joueurs.','Each set needs both players’ points.');return}
+        if(rows.some(r=>+r[0]===+r[1])){$('derr').textContent=T('Un set ne peut pas finir à égalité.','A set can’t end in a tie.');return}
+        // On s'arrête dès qu'un joueur a gagné : pas de set en trop.
+        let x=0,y=0;for(let i=0;i<rows.length;i++){if(x===n||y===n){$('derr').textContent=T('Le match est déjà gagné avant le set '+(i+1)+'.','The match is already won before set '+(i+1)+'.');return}+rows[i][0]>+rows[i][1]?x++:y++}
+        a=x;bb=y;dd=rows.map(r=>[+r[0],+r[1]]);
+      }
       if(!((a===n&&bb<n)||(bb===n&&a<n))){$('derr').textContent=T('Un joueur doit avoir exactement '+pl(n,'set','set')+', l’autre moins.','One player must have exactly '+pl(n,'set','set')+', the other fewer.');return}
       const id=m.id,pa=m.a,pb=m.b;close();
       // Ne rien écrire si, entre-temps, ce match a changé de joueurs (score corrigé ailleurs).
-      edit(()=>{const x=findM(id);if(!x||x.a!==pa||x.b!==pb)return;x.sa=a;x.sb=bb;x.w=a>bb?x.a:x.b;recompute()},true);break;
+      edit(()=>{const x=findM(id);if(!x||x.a!==pa||x.b!==pb)return;x.sa=a;x.sb=bb;x.w=a>bb?x.a:x.b;if(dd)x.d=dd;else delete x.d;recompute()},true);break;
     }
     case'copy':
       navigator.clipboard.writeText(resultsText()).then(()=>toast(T('Résultats copiés','Results copied')),()=>toast(T('Copie refusée par le navigateur','Copy blocked by the browser')));
