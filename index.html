@@ -117,6 +117,8 @@ main{padding-block:24px 48px}
 .sw.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .field{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg);color:var(--ink);margin-bottom:12px}
 .rprev{display:flex;justify-content:center;margin:0 0 8px}
+.joinbox{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:0 0 14px;border-radius:14px;background:rgba(108,76,245,.08)}
+.joinbox[hidden]{display:none}.joinbox p{margin:0;font-weight:600}.joinbox button{display:inline-flex;align-items:center;gap:6px}
 a.rc{color:inherit;text-decoration:none}
 .phead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:-4px 0 14px}.phead button{margin:0}
 .stiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
@@ -190,6 +192,7 @@ body.lecteur .seg button{pointer-events:none}
       <input id="pinput" placeholder="Nom du joueur (ou plusieurs, séparés par des virgules)" aria-label="Ajouter un joueur" data-en-ph="Player name (or several, separated by commas)" data-en-al="Add a player">
       <button class="primary" type="submit" data-en="Add">Ajouter</button>
     </form>
+    <div id="joinbox" class="joinbox" hidden></div>
     <ul id="plist"></ul>
     <div id="pick" class="ed"></div>
     <p class="note ed" id="samplenote"><span data-en="Sample players: remove them or">Joueurs d'exemple : supprime-les ou</span> <button type="button" data-act="clearp" style="min-height:32px;padding:0 10px" data-en="clear the list">vide la liste</button></p>
@@ -710,13 +713,13 @@ function renderHome(){
     let res='';
     if(st==='fini')res=`<p class="res">🏆 ${esc(pn(c))}</p>`;
     else if(st==='cours'){const[d,n]=progress();res=`<p class="res">${d} / ${n} ${T('matchs joués','matches played')}</p>`}
-    else res=`<p>${T('À lancer','Not started')}</p>`;
+    else res=`<p class="res">${T('En attente de participants','Waiting for players')}${shared()&&me()&&t.players.some(p=>p.rid===me().id)?' · ✓ '+T('inscrit','signed up'):''}</p>`;
     return{t,st,html:`<a class="tc" href="#t/${esc(t.id)}"><div class="tx"><h3>${shared()&&isPriv(t)?`<span title="${T('Réservé','Restricted')}">🔒</span> `:''}${esc(t.name)}</h3><p>${dateFr(t.created)} · ${fmtName()} · ${pl(t.players.length,'joueur','player')}</p>${res}</div><span class="chev" aria-hidden="true">›</span></a>`};
   }));
   const nc=info.filter(x=>x.st==='cours').length;
   $('sub').textContent=DB.list.length?`${pl(DB.list.length,'tournoi','tournament')}${nc?' · '+nc+T(' en cours',' in progress'):''}`:T('Crée ton premier tournoi.','Create your first tournament.');
   const sec=(st,title)=>{const l=info.filter(x=>x.st===st);return l.length?`<h2 class="hsec">${title}</h2><div class="hlist">${l.map(x=>x.html).join('')}</div>`:''};
-  $('hlist').innerHTML=DB.list.length?sec('cours',T('En cours','In progress'))+sec('prep',T('En préparation','Being prepared'))+sec('fini',T('Terminés','Finished')):`<p class="empty">${T('Aucun tournoi pour l’instant.','No tournaments yet.')}</p>`;
+  $('hlist').innerHTML=DB.list.length?sec('cours',T('En cours','In progress'))+sec('prep',T('Inscriptions ouvertes','Open for sign-up'))+sec('fini',T('Terminés','Finished')):`<p class="empty">${T('Aucun tournoi pour l’instant.','No tournaments yet.')}</p>`;
 }
 function renderRoster(){
   document.title=T('Joueurs','Players')+' · Motive Ping Pong Club';
@@ -779,7 +782,7 @@ function renderPStat(){
   const hh=Object.values(o.h2h).sort((a,b)=>(b.v+b.d)-(a.v+a.d)||a.n.localeCompare(b.n,'fr'));
   const h2hH=hh.length?`<div class="panel spanel"><h2>${T('Face-à-face','Head to head')}</h2><ul class="h2h">${hh.map(h=>`<li>${racket(h.c)}<span class="hn">${esc(h.n)}</span><span class="hb" aria-hidden="true"><i style="width:${Math.round(100*h.v/(h.v+h.d))}%"></i></span><span class="hs">${h.v} – ${h.d}</span></li>`).join('')}</ul><p class="note" style="margin:8px 0 0">${T('Victoires – défaites contre chaque adversaire.','Wins – losses against each opponent.')}</p></div>`:'';
   const hst=o.hist.map(h=>{
-    const res=h.st==='prep'?T('À lancer','Not started'):h.st==='cours'?T('En cours','In progress'):h.win?'🏆 '+T('Vainqueur','Winner'):place(h.place);
+    const res=h.st==='prep'?T('Inscrit, en attente du lancement','Signed up, not started yet'):h.st==='cours'?T('En cours','In progress'):h.win?'🏆 '+T('Vainqueur','Winner'):place(h.place);
     return`<a class="tc" href="#t/${esc(h.id)}"><div class="tx"><h3>${esc(h.name)}</h3><p>${h.created?dateFr(h.created)+' · ':''}${res}${h.v+h.d?' · '+h.v+' '+T('V','W')+' – '+h.d+' '+T('D','L'):''}${h.out?' · '+T('abandon','withdrawn'):''}</p></div><span class="chev" aria-hidden="true">›</span></a>`}).join('');
   const histH=o.hist.length?`<h2 class="hsec" style="margin-top:28px">${T('Tournois','Tournaments')}</h2><div class="hlist">${hst}</div>`:'';
   const ed=canEditP(r)?`<button type="button" class="${m&&m.id===r.id?'primary':''}" data-act="pedit" style="margin-bottom:18px">${m&&m.id===r.id?T('Modifier mon profil','Edit my profile'):T('Modifier le joueur','Edit player')}</button>`:'';
@@ -888,13 +891,20 @@ function render(){
   $('setup').hidden=S.started;$('play').hidden=!S.started;
   $('sub').textContent=S.started
     ?fmtName()+' · '+pl(S.players.length,'joueur','player')+(isPE()?' · '+pl(S.groups.length,'poule','group'):'')+T(' · au meilleur de ',' · best of ')+pl(S.bestOf,'set','set')
-    :T('Inscris les joueurs, choisis la formule, c’est parti.','Add the players, pick a format, and go.');
+    :EDIT?T('En attente de participants. Lance le tournoi quand tout le monde est inscrit.','Waiting for players. Start the tournament once everyone has signed up.')
+    :T('En attente de participants : l’admin lancera le tournoi.','Waiting for players: the admin will start the tournament.');
   S.started?renderPlay():renderSetup();
   save();
 }
 function renderSetup(){
   const n=S.players.length;
   $('pcount').textContent='('+n+')';
+  // Inscription libre (mode partagé) : chacun ajoute ou retire son propre joueur avant le lancement.
+  const jb=$('joinbox'),m=me(),inT=m&&S.players.some(p=>p.rid===m.id);jb.hidden=!shared();
+  if(shared())jb.innerHTML=!USER||USER.anon?`<p>${T('Connecte-toi pour t’inscrire à ce tournoi.','Sign in to sign up for this tournament.')}</p><button type="button" class="primary" data-act="signin">${T('Se connecter','Sign in')}</button>`
+    :!m?`<p>${T('Crée ton profil pour t’inscrire à ce tournoi.','Create your profile to sign up for this tournament.')}</p><button type="button" class="primary" data-act="newp">${T('Créer mon profil','Create my profile')}</button>`
+    :inT?`<p>✓ ${T('Tu es inscrit à ce tournoi.','You’re signed up for this tournament.')}</p><button type="button" data-act="leave">${T('Me désinscrire','Withdraw my sign-up')}</button>`
+    :`<p>${T('Tu veux jouer ?','Want to play?')}</p><button type="button" class="primary" data-act="join">${racket(m.c)}${T('Je participe','I’m in')}</button>`;
   $('plist').innerHTML=S.players.map(p=>`<li><span>${nm(p.id)}</span><button type="button" class="ed" data-del="${esc(p.id)}" aria-label="${T('Retirer','Remove')} ${esc(pn(p.id))}">×</button></li>`).join('');
   const avail=DB.roster.filter(r=>!S.players.some(p=>p.rid===r.id)).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
   $('pick').innerHTML=avail.length?`<p class="lbl" style="margin-top:18px">${T('Joueurs enregistrés : touche pour ajouter','Saved players: tap to add')}</p><div class="chips">${avail.map(r=>`<button type="button" class="chip" data-pick="${esc(r.id)}">${racket(r.c)}${esc(r.n)}</button>`).join('')}${avail.length>1?`<button type="button" class="chip all" data-pick="*">${T('Tout ajouter','Add all')}</button>`:''}</div>`:'';
@@ -1108,6 +1118,9 @@ document.addEventListener('click',e=>{
   if(d.act==='newp'){if(USER&&!USER.anon&&!me()){modal={rid:null,n:USER.nom||'',c:nextColor()};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}return}
   if(d.claim){const r=DB.roster.find(x=>x.id===d.claim);if(r&&!r.uid&&USER&&!USER.anon&&!me()){r.uid=USER.uid;persist(store.putP(r));toast(T('Profil associé : ','Profile linked: ')+r.n);editPlayer(r.id)}return}
   if(d.act==='pedit'){if(PID)editPlayer(PID);return}
+  if((d.act==='join'||d.act==='leave')&&S&&!S.started){const m=me();if(!m)return;const rid=m.id,on=d.act==='join';
+    const fn=()=>{if(S.started)return;if(on){if(!S.players.some(p=>p.rid===rid)){const r=DB.roster.find(x=>x.id===rid);S.players.push({id:'r'+rid,n:r?r.n:m.n,rid})}}else S.players=S.players.filter(p=>p.rid!==rid)};
+    fn();render();persist(store.updT(S.id,fn));toast(on?T('Tu es inscrit','You’re signed up'):T('Inscription annulée','Sign-up withdrawn'));return}
   if(d.r){editPlayer(d.r);return}
   if(d.col&&modal){modal.n=$('rname').value;modal.c=d.col;drawPlayer();return}
   if(d.act==='rsave'){savePlayer();return}

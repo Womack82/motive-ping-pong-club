@@ -2,7 +2,8 @@ rules_version = '2';
 // Accès sans courriel : chaque appareil se connecte en anonyme, tout seul.
 // - Tout le monde lit les tournois publics et entre les scores des parties ; un tournoi réservé
 //   n'est visible que par les admins et les comptes choisis par l'admin.
-// - Chacun peut se connecter (Google ou courriel) pour créer son profil et choisir sa couleur.
+// - Chacun peut se connecter (Google ou courriel) pour créer son profil, choisir sa couleur
+//   et s'inscrire (ou se désinscrire) à un tournoi pas encore lancé.
 // - L'admin (création et suppression des tournois, joueurs, réglages) tape une fois le code du club.
 // Le code est dans le document config/acces = { code: "..." }, créé à la main dans la console Firebase.
 // Personne ne peut le lire ni l'écrire depuis l'app. Changer ce code retire le mode admin à tous les appareils.
@@ -63,10 +64,29 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['matches', 'ko', 'koR', 'koKey', 'par', 'le']);
       }
+      // Inscription : avant le lancement, une personne connectée avec un compte ajoute ou retire
+      // son propre joueur (celui dont le profil porte son uid), et rien d'autre.
+      function inscription() {
+        let o = resource.data.players;
+        let n = request.resource.data.players;
+        let ajout = n.size() == o.size() + 1;
+        // Un joueur inscrit vaut { id: 'r' + son id, n: son nom, rid: son id } : impossible de s'inscrire deux fois.
+        let e = ajout ? n[n.size() - 1] : o.removeAll(n)[0];
+        return compte() && peutVoir(resource.data)
+          && resource.data.started == false && request.resource.data.started == false
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players', 'seq', 'sample', 'par', 'le'])
+          && (ajout
+              ? (n.removeAll([e]) == o && e.keys().hasOnly(['id', 'n', 'rid'])
+                 && e.id == 'r' + e.rid
+                 && e.n == get(/databases/$(db)/documents/joueurs/$(e.rid)).data.n)
+              : (n.size() == o.size() - 1 && o.removeAll([e]) == n))
+          && e.rid is string
+          && get(/databases/$(db)/documents/joueurs/$(e.rid)).data.get('uid', '') == request.auth.uid;
+      }
       allow read: if admin() || (connecte() && peutVoir(resource.data));
       allow create: if admin() && valide();
       allow delete: if admin();
-      allow update: if valide() && (admin() || (connecte() && peutVoir(resource.data) && scoreSeulement()));
+      allow update: if valide() && (admin() || (connecte() && peutVoir(resource.data) && scoreSeulement()) || inscription());
     }
   }
 }
