@@ -722,7 +722,7 @@ function renderHome(){
     if(st==='fini')res=`<p class="res">🏆 ${esc(pn(c))}</p>`;
     else if(st==='cours'){const[d,n]=progress();res=`<p class="res">${d} / ${n} ${T('matchs joués','matches played')}</p>`}
     else res=`<p class="res">${T('En attente de participants','Waiting for players')}${shared()&&me()&&t.players.some(p=>p.rid===me().id)?' · ✓ '+T('inscrit','signed up'):''}</p>`;
-    return{t,st,html:`<a class="tc" href="#t/${esc(t.id)}"><div class="tx"><h3>${shared()&&isPriv(t)?`<span title="${T('Réservé','Restricted')}">🔒</span> `:''}${esc(t.name)}</h3><p>${dateFr(t.created)} · ${fmtName()} · ${pl(t.players.length,'joueur','player')}</p>${res}</div><span class="chev" aria-hidden="true">›</span></a>`};
+    return{t,st,html:`<a class="tc" href="#t/${esc(t.id)}"><div class="tx"><h3>${shared()&&isPriv(t)?`<span title="${T('Privé','Private')}">🔒</span> `:''}${esc(t.name)}</h3><p>${dateFr(t.created)} · ${fmtName()} · ${pl(t.players.length,'joueur','player')}</p>${res}</div><span class="chev" aria-hidden="true">›</span></a>`};
   }));
   const nc=info.filter(x=>x.st==='cours').length;
   $('sub').textContent=DB.list.length?`${pl(DB.list.length,'tournoi','tournament')}${nc?' · '+nc+T(' en cours',' in progress'):''}`:T('Crée ton premier tournoi.','Create your first tournament.');
@@ -816,15 +816,17 @@ function openTInfo(isNew){
 }
 function drawTInfo(){
   const nw=modal.tn==='new',ps=profils();
-  const pick=!modal.priv?'':ps.length
-    ?`<div class="vsel">${ps.map(r=>`<button type="button" class="chip" data-vsel="${esc(r.uid)}" aria-pressed="${modal.sel.has(r.uid)}">${racket(r.c)}${esc(r.n)}</button>`).join('')}</div><p class="note" style="margin:8px 0 0">${T('Seuls les joueurs qui ont créé leur profil apparaissent ici.','Only players who have created their profile appear here.')}</p>`
-    :`<p class="note">${T('Personne n’a encore créé son profil : pour l’instant, seuls les admins verront ce tournoi.','Nobody has created a profile yet: for now, only admins will see this tournament.')}</p>`;
+  const sans=DB.roster.filter(r=>!r.uid).sort((a,b)=>a.n.localeCompare(b.n,'fr'));
+  const pick=!modal.priv?'':`<p class="lbl" style="margin-top:16px">${T('Qui peut le voir ?','Who can see it?')} <span style="color:var(--mute);font-weight:400">${pl(modal.sel.size,'joueur choisi','player selected','joueurs choisis','players selected')}</span></p>`+(ps.length
+    ?`<div class="vsel" style="margin-top:0">${ps.map(r=>`<button type="button" class="chip" data-vsel="${esc(r.uid)}" aria-pressed="${modal.sel.has(r.uid)}">${racket(r.c)}${esc(r.n)}${modal.sel.has(r.uid)?' ✓':''}</button>`).join('')}${ps.length>1?`<button type="button" class="chip all" data-vsel="*">${modal.sel.size===ps.length?T('Aucun','None'):T('Tous','All')}</button>`:''}</div>`
+    :`<p class="note">${T('Personne n’a encore créé son profil : pour l’instant, seuls les admins verront ce tournoi.','Nobody has created a profile yet: for now, only admins will see this tournament.')}</p>`)
+    +(sans.length?`<p class="note" style="margin:10px 0 0">${T('Sans profil, donc impossibles à choisir : ','No profile yet, so they can’t be selected: ')}${sans.map(r=>esc(r.n)).join(', ')}. ${T('Ils doivent se connecter et créer leur profil (ou toucher « C’est moi »).','They need to sign in and create their profile (or tap “That’s me”).')}</p>`:'');
   $('dlg').innerHTML=`<h2>${nw?T('Nouveau tournoi','New tournament'):T('Qui peut voir ce tournoi ?','Who can see this tournament?')}</h2>
   <form id="tnform" autocomplete="off">
   ${nw?`<p class="lbl" style="margin-top:0">${T('Nom du tournoi','Tournament name')}</p><input id="tnin" class="field" maxlength="80" value="${esc(modal.name)}" aria-label="${T('Nom du tournoi','Tournament name')}">`:''}
   ${shared()?`<p class="lbl"${nw?'':' style="margin-top:0"'}>${T('Visibilité','Visibility')}</p>
-  <div class="seg" style="margin-bottom:0"><button type="button" data-vis="pub" aria-pressed="${!modal.priv}">🌐 ${T('Public','Public')}</button><button type="button" data-vis="priv" aria-pressed="${modal.priv}">🔒 ${T('Réservé','Restricted')}</button></div>
-  <p class="note" style="margin:8px 0 0">${modal.priv?T('Seuls les admins et les personnes cochées voient ce tournoi.','Only admins and the people you select can see this tournament.'):T('Tout le monde voit ce tournoi.','Everyone can see this tournament.')}</p>${pick}`:''}
+  <div class="seg" style="margin-bottom:0"><button type="button" data-vis="pub" aria-pressed="${!modal.priv}">🌐 ${T('Public','Public')}</button><button type="button" data-vis="priv" aria-pressed="${modal.priv}">🔒 ${T('Privé','Private')}</button></div>
+  <p class="note" style="margin:8px 0 0">${modal.priv?T('Seuls les admins et les joueurs choisis ci-dessous voient ce tournoi.','Only admins and the players selected below can see this tournament.'):T('Tout le monde voit ce tournoi.','Everyone can see this tournament.')}</p>${pick}`:''}
   <p id="derr" role="alert"></p>
   <div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="submit" class="primary" data-act="tnok">${nw?T('Créer','Create'):T('Enregistrer','Save')}</button></div></form>`;
   $('tnform').addEventListener('submit',e=>e.preventDefault());
@@ -832,7 +834,7 @@ function drawTInfo(){
 function saveTInfo(){
   const nw=modal.tn==='new',voit=modal.priv?[...modal.sel]:['*'];
   if(nw){const n=($('tnin').value||'').trim().slice(0,80);if(!n){$('derr').textContent=T('Donne un nom au tournoi.','Give the tournament a name.');return}close();newTournament(n,voit);return}
-  close();edit(()=>{S.voit=voit});toast(voit.includes('*')?T('Tournoi public','Tournament is public'):T('Tournoi réservé','Tournament is restricted'));
+  close();edit(()=>{S.voit=voit});toast(voit.includes('*')?T('Tournoi public','Tournament is public'):T('Tournoi privé','Tournament is private'));
 }
 function newTournament(name,voit){
   const last=DB.list[0],now=Date.now();
@@ -888,7 +890,7 @@ function render(){
   if(GATE||!READY){renderGate();return}
   $('gate').hidden=true;renderAcct();
   const vb=$('visb');vb.hidden=!S||!shared();
-  if(S&&shared()){const n=isPriv(S)?S.voit.length:0;vb.textContent=isPriv(S)?'🔒 '+T('Réservé','Restricted')+' · '+(n?pl(n,'personne','person','','people'):T('admins seulement','admins only')):'🌐 '+T('Public','Public');vb.disabled=!EDIT;vb.title=EDIT?T('Changer qui peut voir ce tournoi','Change who can see this tournament'):''}
+  if(S&&shared()){const n=isPriv(S)?S.voit.length:0;vb.textContent=isPriv(S)?'🔒 '+T('Privé','Private')+' · '+(n?pl(n,'personne','person','','people'):T('admins seulement','admins only')):'🌐 '+T('Public','Public');vb.disabled=!EDIT;vb.title=EDIT?T('Changer qui peut voir ce tournoi','Change who can see this tournament'):''}
   $('home').hidden=!!S||VIEW!=='home';$('roster').hidden=!!S||VIEW!=='roster';$('pstat').hidden=!!S||VIEW!=='pstat';$('tabs').hidden=!!S||VIEW==='pstat';$('back').hidden=!S&&VIEW!=='pstat';
   const bk=$('back');if(!S&&VIEW==='pstat'){bk.href='#joueurs';bk.textContent=T('‹ Tous les joueurs','‹ All players')}else{bk.href='#';bk.textContent=T('‹ Tous les tournois','‹ All tournaments')}
   document.querySelectorAll('[data-tab]').forEach(a=>a.dataset.tab===VIEW?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -1138,7 +1140,7 @@ document.addEventListener('click',e=>{
   if(d.act==='unadmin'){persist(store.dropAdmin());return}
   if(!EDIT&&!['copy','close','ok','clear'].includes(d.act))return;
   if(d.vis&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;modal.priv=d.vis==='priv';drawTInfo();return}
-  if(d.vsel&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;const u=d.vsel;modal.sel.has(u)?modal.sel.delete(u):modal.sel.add(u);drawTInfo();return}
+  if(d.vsel&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;const u=d.vsel;if(u==='*'){const all=profils().map(r=>r.uid);modal.sel=new Set(modal.sel.size===all.length?[]:all)}else modal.sel.has(u)?modal.sel.delete(u):modal.sel.add(u);drawTInfo();return}
   if(d.pick){const rs=d.pick==='*'?[...DB.roster]:DB.roster.filter(r=>r.id===d.pick);edit(()=>{rs.forEach(addToT);S.sample=false});return}
   if(d.del){const id=d.del;edit(()=>{S.players=S.players.filter(p=>p.id!==id);S.sample=false});return}
   if(d.fmt){const v=d.fmt;$('err').textContent='';edit(()=>{S.format=v});return}
