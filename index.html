@@ -975,7 +975,7 @@ function makeDemo(){
     doStart(order);
     const half=Math.max(...t.matches.map(m=>m.r))/2;
     t.matches.forEach(m=>{if(m.r<half&&!m.bye&&m.a!=null&&m.b!=null){const aw=Math.random()<.5,l=Math.random()<.4?1:0;m.sa=aw?2:l;m.sb=aw?l:2;m.w=aw?m.a:m.b;
-      const set=w=>{const lo=Math.floor(Math.random()*10);const x=lo>=10?lo+2:11;return w?[x,lo]:[lo,x]};m.d=[];for(let i=0;i<l;i++)m.d.push(set(!aw));m.d.push(set(aw),set(aw));if(l)m.d.splice(Math.floor(Math.random()*2),0,m.d.shift())}});
+      const set=w=>{const lo=Math.floor(Math.random()*23);const x=lo>=20?lo+2:21;return w?[x,lo]:[lo,x]};m.d=[];for(let i=0;i<l;i++)m.d.push(set(!aw));m.d.push(set(aw),set(aw));if(l)m.d.splice(Math.floor(Math.random()*2),0,m.d.shift())}});
     recompute();
   });
   DB.list.unshift(t);persist(store.putT(t));location.hash='#t/'+t.id;toast(T('Tournoi test créé, visible par toi seul','Test tournament created, only you can see it'));
@@ -1005,7 +1005,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.12',VDATE='2026-12-18';
+const VERSION='1.13',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1181,7 +1181,8 @@ function renderPlay(){
 function openScore(id){
   const m=findM(id);if(!m)return;
   const n=2*need()-1,d=m.d||[];
-  modal={id,a:m.sa??0,b:m.sb??0,pts:m.w!=null?!!m.d:(()=>{try{return localStorage.getItem('pp-pts')!=='0'}catch(e){return true}})(),d:Array.from({length:n},(_,i)=>d[i]?[d[i][0],d[i][1]]:['',''])};drawScore();$('ov').hidden=false;
+  // Toujours les points de chaque set (pp-pts=0 ne sert qu'aux tests automatiques).
+  modal={id,a:m.sa??0,b:m.sb??0,pts:(()=>{try{return localStorage.getItem('pp-pts')!=='0'}catch(e){return true}})(),d:Array.from({length:n},(_,i)=>d[i]?[d[i][0],d[i][1]]:['',''])};drawScore();$('ov').hidden=false;
 }
 // Points set par set : chaque ligne est un set, le gagnant du set est celui qui a le plus de points.
 function setsFrom(d){let a=0,b=0;for(const[x,y]of d){if(x===''||y===''||x==null||y==null)continue;if(+x>+y)a++;else if(+y>+x)b++}return[a,b]}
@@ -1198,7 +1199,6 @@ function drawScore(){
   $('dlg').innerHTML=`<h2>${matchTitle(m)}</h2>${warn}
   <p class="note" style="margin:0 0 14px">${T('Premier à','First to')} ${pl(need(),'set','set')}${modal.pts?T(' · points de chaque set',' · points of each set'):''}</p>
   ${modal.pts?ptsGrid(m):['a','b'].map(k=>`<div class="pl"><span>${esc(pn(m[k]))}</span><button type="button" data-st="${k}-" aria-label="${T('Moins','Minus')}">−</button><output>${modal[k]}</output><button type="button" data-st="${k}+" aria-label="${T('Plus','Plus')}">+</button></div>`).join('')}
-  <button type="button" class="linkb" data-act="ptsmode">${modal.pts?T('Entrer seulement le nombre de sets','Enter only the number of sets'):T('Entrer les points de chaque set','Enter the points of each set')}</button>
   <p id="derr" role="alert"></p>
   <div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button>${m.w!=null?`<button type="button" data-act="clear">${T('Effacer','Clear')}</button>`:''}<button type="button" class="primary" data-act="ok">${T('Enregistrer','Save')}</button></div>`;
 }
@@ -1378,7 +1378,6 @@ document.addEventListener('click',e=>{
     case'doreset':close();edit(()=>{S.started=false;S.matches=[];S.rounds=0;S.groups=[];S.ko=[];S.koR=0;S.koKey=null});break;
     case'close':close();break;
     case'clear':{const id=modal.id;close();edit(()=>{const m=findM(id);if(m){m.sa=m.sb=m.w=null;delete m.d;recompute()}},true);break}
-    case'ptsmode':{modal.pts=!modal.pts;try{localStorage.setItem('pp-pts',modal.pts?'1':'0')}catch(e){}drawScore();break}
     case'ok':{
       const m=findM(modal.id),n=need();let a=modal.a,bb=modal.b,dd=null;
       if(modal.pts){
