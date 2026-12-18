@@ -614,8 +614,11 @@ function track(id,pr){
 }
 function persist(pr){Promise.resolve(pr).catch(e=>{console.error(e);toast(e&&e.code==='permission-denied'?T('Modification refusée : réservé à l’admin.','Change refused: admin only.'):T('Échec de l’enregistrement. Vérifie la connexion.','Could not save. Check your connection.'));store.resync&&store.resync()})}
 function localStore(){return{mode:'local',updT:()=>save(),putT:()=>save(),delT:()=>save(),putP:()=>save(),delP:()=>save()}}
-const toDb=t=>{const{id,...d}=t;return JSON.parse(JSON.stringify({...d,groups:(t.groups||[]).map(g=>({ids:g}))}))};
-const fromDb=(id,d)=>({...fresh(),...d,id,groups:(d.groups||[]).map(g=>Array.isArray(g)?g:g.ids||[])});
+// Firestore refuse une liste dans une liste : poules en {ids}, points des sets en texte « 21-15 ».
+const encD=ms=>(ms||[]).map(m=>Array.isArray(m.d)?{...m,d:m.d.map(r=>Array.isArray(r)?r.join('-'):r)}:m);
+const decD=ms=>(ms||[]).map(m=>Array.isArray(m.d)?{...m,d:m.d.map(r=>typeof r==='string'?r.split('-').map(Number):r)}:m);
+const toDb=t=>{const{id,...d}=t;return JSON.parse(JSON.stringify({...d,groups:(t.groups||[]).map(g=>({ids:g})),matches:encD(t.matches),ko:encD(t.ko)}))};
+const fromDb=(id,d)=>({...fresh(),...d,id,groups:(d.groups||[]).map(g=>Array.isArray(g)?g:g.ids||[]),matches:decD(d.matches),ko:decD(d.ko)});
 async function firebaseStore(cfg){
   const SDK='https://www.gstatic.com/firebasejs/11.0.2';
   const[{initializeApp},A,F]=await Promise.all([import(SDK+'/firebase-app.js'),import(SDK+'/firebase-auth.js'),import(SDK+'/firebase-firestore.js')]);
@@ -1114,7 +1117,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.28',VDATE='2026-12-18';
+const VERSION='1.29',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
