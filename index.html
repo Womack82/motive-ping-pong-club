@@ -27,8 +27,30 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-o
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* Écran de chargement L3 : raquette dans une pastille en verre, anneau dégradé qui tourne */
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;background:linear-gradient(165deg,#FFE3D3 0%,#FFC9E3 48%,#CEC8FF 100%);color:#2A1E4A;font-family:Outfit,system-ui,sans-serif;transition:opacity .35s,visibility .35s}
+#splash.off{opacity:0;visibility:hidden;pointer-events:none}
+#splash::before,#splash::after{content:"";position:absolute;border-radius:50%;filter:blur(60px)}
+#splash::before{width:240px;height:240px;background:#FFB0C8;opacity:.7;left:-70px;top:14%}
+#splash::after{width:260px;height:260px;background:#A99BFF;opacity:.6;right:-80px;bottom:14%}
+#splash>*{position:relative;z-index:1}
+#splash .ring{width:170px;height:170px;position:relative;margin-bottom:28px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(90,50,140,.14)}
+#splash .prog{position:absolute;inset:-6px;width:182px;height:182px;animation:spl-spin 1.4s linear infinite}
+#splash .srk{animation:spl-sway 1.4s ease-in-out infinite alternate;filter:drop-shadow(0 12px 14px rgba(80,40,140,.3))}
+#splash .slogo{width:160px;height:27px;background:#2A1E4A;-webkit-mask:url(assets/motive-logo.png) center/contain no-repeat;mask:url(assets/motive-logo.png) center/contain no-repeat}
+#splash .st{margin:8px 0 0;font:800 32px/1.05 Outfit,system-ui,sans-serif;text-align:center}
+#splash .st span{background:linear-gradient(90deg,#6C4CF5,#FF6B8B);-webkit-background-clip:text;background-clip:text;color:transparent}
+#splash .dots{display:flex;gap:6px;margin-top:18px}#splash .dots i{width:8px;height:8px;border-radius:50%;background:#6C4CF5;animation:spl-dot 1.2s infinite}
+#splash .dots i:nth-child(2){animation-delay:.2s;background:#B060C8}#splash .dots i:nth-child(3){animation-delay:.4s;background:#FF6B8B}
+@keyframes spl-spin{to{transform:rotate(360deg)}}@keyframes spl-sway{from{transform:rotate(-22deg)}to{transform:rotate(-8deg)}}
+@keyframes spl-dot{0%,80%,100%{transform:scale(.6);opacity:.5}40%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){#splash .srk{transform:rotate(-16deg)}}
+</style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="Chargement"><div class="ring"><svg class="prog" viewBox="0 0 182 182" aria-hidden="true"><defs><linearGradient id="splg" x1="0" x2="1"><stop offset="0" stop-color="#6C4CF5"/><stop offset="1" stop-color="#FF6B8B"/></linearGradient></defs><circle cx="91" cy="91" r="86" fill="none" stroke="url(#splg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="160 400"/></svg><svg class="srk" width="70" height="98" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M42.8 96H58.8L60 128Q60.8 137 55.8 137H45.8Q40.8 137 41.6 128Z" fill="#E6CFA8"/><path d="M28.8 70C36.8 80 41.8 87 42.8 97H58.8C59.8 87 64.8 80 72.8 70Z" fill="#E6CFA8"/><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="#34343A"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="#34343A"/><path d="M50 82h8l-1.5 15h-5z" fill="#1E1E22"/><path d="M55.5 104h5l.9 25h-5.9z" fill="#E39B45"/><ellipse cx="47.5" cy="44" rx="36" ry="41" fill="#18181B"/><ellipse cx="50.7" cy="44" rx="36" ry="41" fill="#C9935A"/><ellipse id="srkc" cx="54" cy="44" rx="36" ry="41" fill="#6C4CF5" stroke="#000" stroke-opacity=".12" stroke-width="1"/></svg></div><div class="slogo" role="img" aria-label="Motive"></div><p class="st">Ping Pong<br><span>Club</span></p><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div></div>
+<script>try{var c=localStorage.getItem('pp-rk');if(/^#[0-9a-f]{6}$/i.test(c))document.getElementById('srkc').setAttribute('fill',c)}catch(e){}</script>
 
 <style>
 header{background:var(--table);color:#fff;position:relative;overflow:hidden;border-bottom:6px solid #fff}
@@ -998,14 +1020,15 @@ function route(){
 function renderGate(){
   ['home','roster','pstat','setup','play','tabs','acct','importer','visb'].forEach(i=>$(i).hidden=true);$('back').hidden=true;
   brand();$('tname').contentEditable='false';$('sub').textContent='';
-  const g=$('gate');g.hidden=false;
+  $('splash').classList.toggle('off',GATE==='error');
+  const g=$('gate');g.hidden=GATE!=='error';
   g.innerHTML=GATE==='error'?`<h2>${T('Connexion impossible','Cannot connect')}</h2><p>${T('Le service de partage ne répond pas. Vérifie la connexion internet, puis recharge la page.','The sharing service is not responding. Check your internet connection, then reload the page.')}</p><button type="button" onclick="location.reload()">${T('Recharger','Reload')}</button>`
     :`<p>${T('Chargement…','Loading…')}</p>`;
 }
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.13',VDATE='2026-12-18';
+const VERSION='1.14',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1053,9 +1076,9 @@ const CHEV='<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><
 function render(){
   document.body.classList.toggle('lecteur',!EDIT);
   if(GATE||!READY){renderGate();return}
-  $('gate').hidden=true;renderAcct();if(modal&&modal.set)drawSettings();
+  $('gate').hidden=true;$('splash').classList.add('off');renderAcct();if(modal&&modal.set)drawSettings();
   // Grande raquette de l'en-tête : couleur du profil connecté, violette par défaut.
-  {const hc=(shared()&&me()?.c)||'#6C4CF5';if($('hrk').dataset.c!==hc){$('hrk').dataset.c=hc;$('hrk').innerHTML=racket(hc,120)}}
+  {const hc=(shared()&&me()?.c)||'#6C4CF5';if($('hrk').dataset.c!==hc){$('hrk').dataset.c=hc;try{localStorage.setItem('pp-rk',hc)}catch(e){}$('hrk').innerHTML=racket(hc,120)}}
   document.body.dataset.v=S?'t':VIEW;$('hello').hidden=!!S||VIEW!=='home';
   const vb=$('visb');vb.hidden=!S||!shared();
   if(S&&shared()){const n=isPriv(S)?S.voit.length:0;vb.textContent=isPriv(S)?'🔒 '+T('Privé','Private')+' · '+(n?pl(n,'personne','person','','people'):T('admins seulement','admins only')):'🌐 '+T('Public','Public');vb.disabled=!EDIT;vb.title=EDIT?T('Changer qui peut voir ce tournoi','Change who can see this tournament'):''}
