@@ -1,6 +1,7 @@
 rules_version = '2';
 // Accès sans courriel : chaque appareil se connecte en anonyme, tout seul.
-// - Tout le monde lit les tournois et entre les scores des parties.
+// - Tout le monde lit les tournois publics et entre les scores des parties ; un tournoi réservé
+//   n'est visible que par les admins et les comptes choisis par l'admin.
 // - Chacun peut se connecter (Google ou courriel) pour créer son profil et choisir sa couleur.
 // - L'admin (création et suppression des tournois, joueurs, réglages) tape une fois le code du club.
 // Le code est dans le document config/acces = { code: "..." }, créé à la main dans la console Firebase.
@@ -51,18 +52,21 @@ service cloud.firestore {
     match /tournois/{id} {
       function valide() {
         return request.resource.data.name is string && request.resource.data.name.size() <= 80
-          && request.resource.data.players is list && request.resource.data.players.size() <= 64;
+          && request.resource.data.players is list && request.resource.data.players.size() <= 64
+          && request.resource.data.voit is list && request.resource.data.voit.size() <= 200;
       }
+      // Visibilité : voit = ['*'] pour un tournoi public, sinon la liste des comptes (uid) invités.
+      function peutVoir(d) { return '*' in d.voit || request.auth.uid in d.voit; }
       // Une saisie de score ne touche que les matchs et la phase finale qui en découle, d'un tournoi lancé.
       function scoreSeulement() {
         return resource.data.started == true && request.resource.data.started == true
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['matches', 'ko', 'koR', 'koKey', 'par', 'le']);
       }
-      allow read: if connecte();
+      allow read: if admin() || (connecte() && peutVoir(resource.data));
       allow create: if admin() && valide();
       allow delete: if admin();
-      allow update: if valide() && (admin() || (connecte() && scoreSeulement()));
+      allow update: if valide() && (admin() || (connecte() && peutVoir(resource.data) && scoreSeulement()));
     }
   }
 }
