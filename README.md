@@ -25,12 +25,12 @@ Ouvre l'adresse ci-dessus, ou `index.html` dans un navigateur. Le site est publi
 ## Deux modes
 
 - **Mode local** (tant que `firebase-config.js` vaut `null`) : les données restent dans le navigateur (`localStorage`) du téléphone où on les entre, sans connexion ni partage. Avec `?local` dans l'adresse, on force ce mode.
-- **Mode partagé** (Firebase) : tournois, joueurs et scores communs à tous et mis à jour en direct, **sans courriel ni connexion** (chaque appareil se connecte en anonyme, tout seul). **Tout le monde** peut entrer les scores des parties. Le **mode admin** (créer, régler, supprimer les tournois, gérer les joueurs) s'active sur un appareil en tapant une fois le **code du club**. Plusieurs personnes peuvent entrer des scores en même temps sur des tables différentes : chaque enregistrement rejoue la modification sur la dernière version du tournoi (transaction Firestore), donc aucun score n'en écrase un autre.
+- **Mode partagé** (Firebase) : tournois, joueurs et scores communs à tous et mis à jour en direct, sans connexion obligatoire (chaque appareil démarre en anonyme, tout seul). **Tout le monde** peut entrer les scores des parties. Chacun peut **se connecter avec Google ou un courriel et un mot de passe** pour créer son **profil** (ou reprendre son nom déjà dans la liste avec « C’est moi ») et choisir la couleur de sa raquette. Le **mode admin** (créer, régler, supprimer les tournois, gérer les joueurs) s'active sur un appareil en tapant une fois le **code du club**. Plusieurs personnes peuvent entrer des scores en même temps sur des tables différentes : chaque enregistrement rejoue la modification sur la dernière version du tournoi (transaction Firestore), donc aucun score n'en écrase un autre.
 
 ## Passer en mode partagé (une fois)
 
 1. **Projet Firebase** : https://console.firebase.google.com → Ajouter un projet (sans Analytics). Un projet à part de Poky Pouky, pour ne pas mélanger les joueurs.
-2. **Authentication** → Commencer → Méthode de connexion → fournisseur **Anonyme** → activer.
+2. **Authentication** → Commencer → Méthode de connexion → activer **Anonyme**, **Google** et **Adresse e-mail/Mot de passe**. Puis Authentication → Paramètres → **Domaines autorisés** → ajouter `womack82.github.io`.
 3. **Firestore Database** → Créer (mode production, région `northamerica-northeast1`).
 4. **Règles** : Firestore → Règles → coller le contenu de `firestore.rules` → Publier.
    (Ou automatiquement : secret GitHub `FIREBASE_SERVICE_ACCOUNT`, comme pour Poky Pouky ; le workflow `Règles Firestore` les déploie à chaque changement.)
@@ -43,5 +43,5 @@ Ouvre l'adresse ci-dessus, ou `index.html` dans un navigateur. Le site est publi
 
 - `config/acces` = {code: "…"} : le code du club (console seulement, illisible depuis l'app)
 - `admins/<uid>` = {code, le} : un appareil en mode admin ; valable tant que son code est celui de `config/acces`
-- `joueurs/<id>` = {n: nom, c: couleur de la raquette}
+- `joueurs/<id>` = {n: nom, c: couleur de la raquette, uid: compte du joueur s'il a pris son profil} ; un profil créé par le joueur a pour id son uid
 - `tournois/<id>` = le tournoi entier : réglages, joueurs (`rid` = id dans `joueurs`), matchs et scores, `par` et `le` (dernière modification). Les poules sont stockées en `[{ids: […]}]` (Firestore refuse les listes dans une liste).

@@ -115,6 +115,15 @@ main{padding-block:24px 48px}
 .sw.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .field{width:100%;min-height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;background:var(--bg);color:var(--ink);margin-bottom:12px}
 .rprev{display:flex;justify-content:center;margin:0 0 8px}
+.rcw{display:flex;align-items:center;gap:8px}.rcw .rc{flex:1}.rc:disabled{cursor:default;opacity:1}
+.claim{flex:none;min-height:44px}
+.me{display:inline-block;margin-left:8px;padding:0 8px;border-radius:999px;background:var(--grad);color:#fff;font:600 12px/1.7 Outfit,sans-serif;vertical-align:3px}
+.rc small.me{color:#fff;font-size:12px}
+.pintro{margin-bottom:12px}.pintro p{margin:0 0 12px}
+.acct .adm{display:inline-flex;align-items:center;gap:8px}
+.google.wide{width:100%;justify-content:center}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:14px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.lnk{min-height:36px;border:0;background:none;color:#6C4CF5;text-decoration:underline;padding:0 6px;backdrop-filter:none}
 </style>
 <nav id="tabs" class="tabs" hidden><a href="#" data-tab="home">Tournois</a><a href="#joueurs" data-tab="roster">Joueurs</a></nav>
 <style>
@@ -129,8 +138,7 @@ main{padding-block:24px 48px}
 .importer p{margin:0 0 10px}
 .importer .acts{margin-top:0}
 body.lecteur .ed{display:none!important}
-body.lecteur .seg button,body.lecteur .rc{pointer-events:none}
-body.lecteur .rc .chev{display:none}
+body.lecteur .seg button{pointer-events:none}
 </style>
 <section id="gate" class="gate" hidden></section>
 <div id="importer" class="importer ed" hidden></div>
@@ -347,6 +355,9 @@ let store=null, EDIT=true, USER=null, GATE=null, READY=false;
 const COLORS=[['#d7263d','Rouge'],['#1b1b1f','Noir'],['#1f6fd1','Bleu'],['#2a9d4b','Vert'],['#ff7a1a','Orange'],['#7b4bd1','Violet'],['#e64fa0','Rose'],['#e8b500','Jaune'],['#14a3a3','Turquoise'],['#8a8f98','Gris']];
 const racket=(c,s=22)=>`<svg class="rk" width="${Math.round(s*.72)}" height="${s}" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M42.8 96H58.8L60 128Q60.8 137 55.8 137H45.8Q40.8 137 41.6 128Z" fill="#E6CFA8"/><path d="M28.8 70C36.8 80 41.8 87 42.8 97H58.8C59.8 87 64.8 80 72.8 70Z" fill="#E6CFA8"/><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="#34343A"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="#34343A"/><path d="M50 82h8l-1.5 15h-5z" fill="#1E1E22"/><path d="M55.5 104h5l.9 25h-5.9z" fill="#E39B45"/><ellipse cx="47.5" cy="44" rx="36" ry="41" fill="#18181B"/><ellipse cx="50.7" cy="44" rx="36" ry="41" fill="#C9935A"/><ellipse cx="54" cy="44" rx="36" ry="41" fill="${esc(c)}" stroke="#000" stroke-opacity=".12" stroke-width="1"/></svg>`;
 document.getElementById('hrk').innerHTML=racket('#6C4CF5',120);
+// Profil du compte connecté (Google ou courriel), et droit de modifier un joueur.
+const me=()=>USER&&!USER.anon?DB.roster.find(r=>r.uid===USER.uid)||null:null;
+const canEditP=r=>!!r&&(EDIT||!!(USER&&!USER.anon&&r.uid===USER.uid));
 const rosterOf=p=>p&&p.rid?DB.roster.find(r=>r.id===p.rid)||null:null;
 const pObj=id=>S.players.find(p=>p.id===id);
 const pcol=id=>{const r=rosterOf(pObj(id));return r?r.c:'#8a8f98'};
@@ -372,10 +383,33 @@ async function firebaseStore(cfg){
   let unsub=[],last=null,cbData=null;
   const signe=d=>({...d,par:EDIT?'admin':'joueur',le:new Date().toISOString()});
   const T=id=>F.doc(db,'tournois',id);
+  const info=u=>({uid:u.uid,anon:u.isAnonymous,nom:u.displayName||'',email:u.email||''});
+  // Ce compte Google existe déjà (autre appareil) : on s'y connecte directement.
+  const relink=e=>{const cr=e.code==='auth/credential-already-in-use'&&A.GoogleAuthProvider.credentialFromError(e);if(cr)return A.signInWithCredential(auth,cr);throw e};
   return{mode:'firebase',
-    // Connexion anonyme automatique : personne ne tape de courriel.
-    onUser(cb){A.onAuthStateChanged(auth,u=>{if(u)cb({uid:u.uid});else A.signInAnonymously(auth).catch(e=>cb(null,e))})},
-    // Le code admin est vérifié par les règles Firestore (comparé à config/acces.code, illisible depuis l'app).
+    // Chaque appareil démarre en anonyme (lecture et scores). Se connecter avec Google ou un courriel
+    // relie ce compte anonyme au vrai compte : même identifiant, donc le mode admin est gardé.
+    onUser(cb){
+      A.getRedirectResult(auth).catch(e=>relink(e).catch(()=>{}));
+      A.onIdTokenChanged(auth,u=>{if(u)cb(info(u));else A.signInAnonymously(auth).catch(e=>cb(null,e))});
+    },
+    async google(){
+      const prov=new A.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+      const u=auth.currentUser;
+      try{if(u&&u.isAnonymous)await A.linkWithPopup(u,prov);else await A.signInWithPopup(auth,prov)}
+      catch(e){
+        if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code))return u&&u.isAnonymous?A.linkWithRedirect(u,prov):A.signInWithRedirect(auth,prov);
+        if(e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')return;
+        return relink(e);
+      }
+    },
+    async signup(email,pw){
+      const u=auth.currentUser,cr=A.EmailAuthProvider.credential(email,pw);
+      if(u&&u.isAnonymous)await A.linkWithCredential(u,cr);else await A.createUserWithEmailAndPassword(auth,email,pw);
+    },
+    login(email,pw){return A.signInWithEmailAndPassword(auth,email,pw)},
+    reset(email){return A.sendPasswordResetEmail(auth,email)},
+    logout(){return A.signOut(auth)},
     claimAdmin(code){return F.setDoc(F.doc(db,'admins',USER.uid),{code,le:new Date().toISOString()})},
     dropAdmin(){return F.deleteDoc(F.doc(db,'admins',USER.uid))},
     listen(cb,err){
@@ -393,7 +427,7 @@ async function firebaseStore(cfg){
       const t=fromDb(id,snap.data());withT(t,fn);tx.set(T(id),signe(toDb(t)));})},
     putT(t){return F.setDoc(T(t.id),signe(toDb(t)))},
     delT(id){return F.deleteDoc(T(id))},
-    putP(r){return F.setDoc(F.doc(db,'joueurs',r.id),{n:r.n,c:r.c})},
+    putP(r){return F.setDoc(F.doc(db,'joueurs',r.id),r.uid?{n:r.n,c:r.c,uid:r.uid}:{n:r.n,c:r.c})},
     delP(id){return F.deleteDoc(F.doc(db,'joueurs',id))},
     async bulk(ts,ps){
       const all=[...ps.map(r=>[F.doc(db,'joueurs',r.id),{n:r.n,c:r.c}]),...ts.map(t=>[T(t.id),signe(toDb(t))])];
@@ -625,7 +659,7 @@ function renderHome(){
 function renderRoster(){
   document.title='Joueurs · Motive Ping Pong Club';
   $('tname').textContent='Joueurs';$('tname').contentEditable='false';$('tname').removeAttribute('role');
-  $('sub').textContent=DB.roster.length?`${plur(DB.roster.length,'joueur')} enregistré${DB.roster.length>1?'s':''}${EDIT?' · touche un joueur pour changer sa couleur':''}`:'Ajoute les joueurs une fois, retrouve-les dans chaque tournoi.';
+  $('sub').textContent=DB.roster.length?`${plur(DB.roster.length,'joueur')} enregistré${DB.roster.length>1?'s':''}${EDIT?' · touche un joueur pour changer sa couleur':me()?' · touche ton nom pour changer ta couleur':''}`:'Ajoute les joueurs une fois, retrouve-les dans chaque tournoi.';
   const stat={};DB.roster.forEach(r=>stat[r.id]={t:0,w:0,v:0});
   DB.list.forEach(t=>withT(t,()=>{
     t.players.forEach(p=>{if(p.rid&&stat[p.rid])stat[p.rid].t++});
@@ -633,18 +667,21 @@ function renderRoster(){
     const c=champion();const r=c!=null&&pObj(c)?.rid;if(r&&stat[r])stat[r].w++;
   }));
   const l=[...DB.roster].sort((a,b)=>a.n.localeCompare(b.n,'fr'));
-  $('rlist').innerHTML=l.length?l.map(r=>{const st=stat[r.id];return`<button type="button" class="rc" data-r="${esc(r.id)}">${racket(r.c,36)}<span class="tx"><b>${esc(r.n)}</b><small>${st.t?plur(st.t,'tournoi')+' · '+plur(st.v,'victoire')+(st.w?' · 🏆 '+plur(st.w,'titre'):''):'Pas encore de tournoi'}</small></span><span class="chev" aria-hidden="true" style="font-size:26px;color:var(--mute)">›</span></button>`}).join(''):'<p class="empty">Aucun joueur pour l’instant.</p>';
+  const shared=store.mode==='firebase',m=me(),claim=shared&&USER&&!USER.anon&&!m;
+  const intro=!shared?'':USER.anon?`<div class="panel pintro"><p>Connecte-toi pour créer ton profil et choisir la couleur de ta raquette.</p><button type="button" class="primary" data-act="signin">Se connecter</button></div>`
+    :claim?`<div class="panel pintro"><p>Ton nom est déjà dans la liste ? Touche « C’est moi » à côté. Sinon, crée ton profil.</p><button type="button" class="primary" data-act="newp">Créer mon profil</button></div>`:'';
+  $('rlist').innerHTML=intro+(l.length?l.map(r=>{const st=stat[r.id],ed=canEditP(r);return`<div class="rcw"><button type="button" class="rc" data-r="${esc(r.id)}"${ed?'':' disabled'}>${racket(r.c,36)}<span class="tx"><b>${esc(r.n)}${m&&m.id===r.id?'<small class="me">toi</small>':''}</b><small>${st.t?plur(st.t,'tournoi')+' · '+plur(st.v,'victoire')+(st.w?' · 🏆 '+plur(st.w,'titre'):''):'Pas encore de tournoi'}</small></span>${ed?'<span class="chev" aria-hidden="true" style="font-size:26px;color:var(--mute)">›</span>':''}</button>${claim&&!r.uid?`<button type="button" class="claim" data-claim="${esc(r.id)}">C’est moi</button>`:''}</div>`}).join(''):'<p class="empty">Aucun joueur pour l’instant.</p>');
 }
-function editPlayer(id){const r=DB.roster.find(x=>x.id===id);if(!r)return;modal={rid:id,n:r.n,c:r.c};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}
+function editPlayer(id){const r=DB.roster.find(x=>x.id===id);if(!canEditP(r))return;modal={rid:id,n:r.n,c:r.c};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}
 function drawPlayer(){
   const known=COLORS.some(([c])=>c===modal.c);
-  $('dlg').innerHTML=`<h2>Modifier le joueur</h2>
+  $('dlg').innerHTML=`<h2>${modal.rid?(me()?.id===modal.rid?'Mon profil':'Modifier le joueur'):'Créer mon profil'}</h2>
   <div class="rprev">${racket(modal.c,72)}</div>
   <input id="rname" class="field" value="${esc(modal.n)}" maxlength="40" aria-label="Nom">
   <p class="lbl">Couleur de la raquette</p>
   <div class="swatches">${COLORS.map(([c,l])=>`<button type="button" class="sw" style="background:${c}" data-col="${c}" aria-label="${l}" aria-pressed="${c===modal.c}"></button>`).join('')}<label class="sw custom" aria-pressed="${!known}" title="Autre couleur"><input type="color" id="rcol" value="${esc(modal.c)}" aria-label="Autre couleur"></label></div>
   <p id="derr" role="alert"></p>
-  <div class="acts"><button type="button" data-act="rdel">Supprimer</button><button type="button" data-act="close">Annuler</button><button type="button" class="primary" data-act="rsave">Enregistrer</button></div>`;
+  <div class="acts">${modal.rid&&EDIT?'<button type="button" data-act="rdel">Supprimer</button>':''}<button type="button" data-act="close">Annuler</button><button type="button" class="primary" data-act="rsave">Enregistrer</button></div>`;
   $('rcol').addEventListener('input',e=>{modal.n=$('rname').value;modal.c=e.target.value;drawPlayer()});
 }
 function newTournament(){
@@ -671,8 +708,10 @@ function renderGate(){
 }
 function renderAcct(){
   const a=$('acct');a.hidden=!(store.mode==='firebase'&&USER&&!S);
-  if(!a.hidden)a.innerHTML=EDIT?`Mode admin activé sur cet appareil <button type="button" data-act="unadmin">Quitter le mode admin</button>`
-    :`Tout le monde peut entrer les scores. <button type="button" data-act="admin">Mode admin</button>`;
+  if(!a.hidden){const m=me();
+    a.innerHTML=(USER.anon?`<button type="button" class="primary" data-act="signin">Se connecter</button> pour créer ton profil.`
+      :`Connecté${m?' : '+racket(m.c)+esc(m.n):USER.email?' : '+esc(USER.email):''} ${m?`<button type="button" data-act="myp">Mon profil</button>`:`<button type="button" class="primary" data-act="newp">Créer mon profil</button>`} <button type="button" data-act="logout">Se déconnecter</button>`)
+      +`<span class="adm">${EDIT?`Mode admin activé <button type="button" data-act="unadmin">Quitter le mode admin</button>`:`<button type="button" data-act="admin">Mode admin</button>`}</span>`}
   const im=$('importer'),loc=localData();
   im.hidden=!(store.mode==='firebase'&&EDIT&&!S&&loc&&!localStorage.getItem('pp-envoye'));
   if(!im.hidden)im.innerHTML=`<p>Ce téléphone contient ${plur(loc.list.length,'tournoi')} et ${plur(loc.roster.length,'joueur')} enregistrés avant le partage.</p><div class="acts"><button type="button" data-act="impno">Ignorer</button><button type="button" class="primary" data-act="impok">Les envoyer dans l’espace partagé</button></div>`;
@@ -918,14 +957,22 @@ document.addEventListener('click',e=>{
     const k=d.st[0],up=d.st[1]==='+';
     modal[k]=Math.max(0,Math.min(need(),modal[k]+(up?1:-1)));drawScore();return;
   }
+  if(d.act==='signin'){openSignin();return}
+  if(d.act==='glogin'){$('derr').textContent='';persist(store.google());return}
+  if(['elogin','esignup','ereset'].includes(d.act)){authEmail(d.act,b);return}
+  if(d.act==='logout'){location.hash='';persist(store.logout());return}
+  if(d.act==='myp'){const m=me();if(m)editPlayer(m.id);return}
+  if(d.act==='newp'){if(USER&&!USER.anon&&!me()){modal={rid:null,n:USER.nom||'',c:nextColor()};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}return}
+  if(d.claim){const r=DB.roster.find(x=>x.id===d.claim);if(r&&!r.uid&&USER&&!USER.anon&&!me()){r.uid=USER.uid;persist(store.putP(r));toast('Profil associé : '+r.n);editPlayer(r.id)}return}
+  if(d.r){editPlayer(d.r);return}
+  if(d.col&&modal){modal.n=$('rname').value;modal.c=d.col;drawPlayer();return}
+  if(d.act==='rsave'){savePlayer();return}
   if(d.act==='admin'){openAdmin();return}
   if(d.act==='adminok'){const c=$('acode').value.trim();if(!c)return;b.disabled=true;
     store.claimAdmin(c).then(()=>{close();toast('Mode admin activé')},e=>{b.disabled=false;$('derr').textContent=e&&e.code==='permission-denied'?'Code incorrect.':'Échec. Vérifie la connexion.'});return}
   if(d.act==='unadmin'){persist(store.dropAdmin());return}
   if(!EDIT&&!['copy','close','ok','clear'].includes(d.act))return;
   if(d.pick){const rs=d.pick==='*'?[...DB.roster]:DB.roster.filter(r=>r.id===d.pick);edit(()=>{rs.forEach(addToT);S.sample=false});return}
-  if(d.r){editPlayer(d.r);return}
-  if(d.col&&modal){modal.n=$('rname').value;modal.c=d.col;drawPlayer();return}
   if(d.del){const id=d.del;edit(()=>{S.players=S.players.filter(p=>p.id!==id);S.sample=false});return}
   if(d.fmt){const v=d.fmt;$('err').textContent='';edit(()=>{S.format=v});return}
   if(d.bo){const v=+d.bo;edit(()=>{S.bestOf=v});return}
@@ -940,14 +987,6 @@ document.addEventListener('click',e=>{
     case'wd':openWithdraw();break;
     case'dowd':{const id=modal.wdId;close();edit(()=>{const p=pObj(id);if(p&&!p.out){p.out=isPE()?(S.ko.length?'k':'g'):'x';recompute()}});toast(pn(id)+' est retiré du tournoi');break}
     case'new':newTournament();break;
-    case'rsave':{
-      const n=$('rname').value.trim().slice(0,40),other=n&&rosterFind(n);
-      if(!n){$('derr').textContent='Le nom ne peut pas être vide.';return}
-      if(other&&other.id!==modal.rid){$('derr').textContent='Un autre joueur porte déjà ce nom.';return}
-      const r=DB.roster.find(x=>x.id===modal.rid);r.n=n;r.c=modal.c;
-      if(store.mode==='local')DB.list.forEach(t=>t.players.forEach(p=>{if(p.rid===r.id)p.n=n}));
-      persist(store.putP(r));close();render();break;
-    }
     case'rdel':{
       const r=DB.roster.find(x=>x.id===modal.rid);
       modal={rdel:r.id};
@@ -976,6 +1015,37 @@ document.addEventListener('click',e=>{
   }
 });
 
+function savePlayer(){
+  const n=$('rname').value.trim().slice(0,40),other=n&&rosterFind(n);
+  if(!n){$('derr').textContent='Le nom ne peut pas être vide.';return}
+  if(other&&other.id!==modal.rid){$('derr').textContent=modal.rid?'Un autre joueur porte déjà ce nom.':(other.uid?'Un autre joueur porte déjà ce nom.':'Ce nom est déjà dans la liste : touche « C’est moi » sur ta ligne.');return}
+  if(!modal.rid){const r={id:USER.uid,n,c:modal.c,uid:USER.uid};DB.roster.push(r);persist(store.putP(r));close();toast('Profil créé');render();return}
+  const r=DB.roster.find(x=>x.id===modal.rid);if(!canEditP(r))return;r.n=n;r.c=modal.c;
+  if(store.mode==='local')DB.list.forEach(t=>t.players.forEach(p=>{if(p.rid===r.id)p.n=n}));
+  persist(store.putP(r));close();render();
+}
+const GLOGO='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
+function openSignin(){
+  modal={signin:true};
+  $('dlg').innerHTML=`<h2>Se connecter</h2><p class="note" style="margin:0 0 14px">Pour créer ton profil et choisir la couleur de ta raquette.</p>
+  <button type="button" class="google wide" data-act="glogin">${GLOGO}Continuer avec Google</button>
+  <p class="or"><span>ou avec ton courriel</span></p>
+  <form id="eform" autocomplete="on"><input id="email" class="field" type="email" autocomplete="email" placeholder="Courriel" aria-label="Courriel">
+  <input id="pw" class="field" type="password" autocomplete="current-password" placeholder="Mot de passe (6 caractères minimum)" aria-label="Mot de passe">
+  <p id="derr" role="alert"></p>
+  <div class="acts" style="margin-top:4px"><button type="submit" data-act="elogin">Se connecter</button><button type="button" class="primary" data-act="esignup">S’inscrire</button></div>
+  <p style="text-align:center;margin:10px 0 0"><button type="button" class="lnk" data-act="ereset">Mot de passe oublié ?</button></p></form>
+  <div class="acts"><button type="button" data-act="close">Annuler</button></div>`;
+  $('ov').hidden=false;$('eform').addEventListener('submit',e=>e.preventDefault());
+}
+const AUTHERR={'auth/email-already-in-use':'Ce courriel a déjà un compte : touche « Se connecter ».','auth/invalid-credential':'Courriel ou mot de passe incorrect.','auth/wrong-password':'Courriel ou mot de passe incorrect.','auth/user-not-found':'Courriel ou mot de passe incorrect.','auth/invalid-email':'Ce courriel n’est pas valide.','auth/weak-password':'Le mot de passe doit faire au moins 6 caractères.','auth/missing-password':'Entre ton mot de passe.','auth/too-many-requests':'Trop d’essais. Réessaie dans quelques minutes.','auth/network-request-failed':'Pas de connexion internet.','auth/operation-not-allowed':'Ce mode de connexion n’est pas activé dans Firebase.'};
+function authEmail(act,b){
+  const email=$('email').value.trim(),pw=$('pw').value,err=$('derr');
+  if(!email){err.textContent='Entre ton courriel.';$('email').focus();return}
+  if(act==='ereset'){store.reset(email).then(()=>{err.textContent='';toast('Courriel envoyé : suis le lien pour changer ton mot de passe')},e=>err.textContent=AUTHERR[e.code]||'Échec. Réessaie.');return}
+  b.disabled=true;err.textContent='';
+  (act==='esignup'?store.signup(email,pw):store.login(email,pw)).then(()=>{close();toast(act==='esignup'?'Compte créé':'Connecté')},e=>{b.disabled=false;err.textContent=AUTHERR[e.code]||'Échec de la connexion. Réessaie.'});
+}
 function openAdmin(){
   modal={admin:true};
   $('dlg').innerHTML=`<h2>Mode admin</h2><p style="margin:0 0 12px">Le mode admin permet de créer et supprimer des tournois et de gérer les joueurs. Entre le code du club.</p><form id="aform" autocomplete="off"><input id="acode" class="field" type="password" aria-label="Code admin" placeholder="Code admin"><p id="derr" role="alert"></p><div class="acts"><button type="button" data-act="close">Annuler</button><button type="submit" class="primary" data-act="adminok">Valider</button></div></form>`;
@@ -989,10 +1059,11 @@ if(CFG&&!new URLSearchParams(location.search).has('local')){
   firebaseStore(CFG).then(st=>{
     store=st;
     st.onUser(u=>{
-      USER=u;READY=false;
-      if(!u){GATE='error';render();return}
-      GATE='loading';render();
-      st.listen(onData,e=>{console.error(e);GATE=e&&e.code==='permission-denied'?'denied':'error';READY=false;render()});
+      if(!u){USER=null;READY=false;GATE='error';render();return}
+      const same=USER&&USER.uid===u.uid;USER=u;
+      if(same){if(modal&&modal.signin)close();render();return}
+      READY=false;GATE='loading';render();
+      st.listen(onData,e=>{console.error(e);GATE='error';READY=false;render()});
     });
   },e=>{console.error(e);store=localStore();GATE='error';render()});
 }else{
