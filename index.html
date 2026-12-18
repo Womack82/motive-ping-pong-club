@@ -181,7 +181,7 @@ a.rc{color:inherit;text-decoration:none}
 .importer p{margin:0 0 10px}
 .importer .acts{margin-top:0}
 body.lecteur .ed{display:none!important}
-body.lecteur .seg button{pointer-events:none}
+body.lecteur #setup .seg button{pointer-events:none}
 </style>
 <section id="gate" class="gate" hidden></section>
 <div id="importer" class="importer ed" hidden></div>
@@ -465,6 +465,7 @@ body[data-v=t] main{padding-top:8px}
 .sect{font-size:24px}
 .phead{justify-content:flex-start}
 body[data-v=t],body[data-v=pstat]{padding-bottom:96px}
+#dlg .ver{margin:22px 0 0;text-align:center;font-size:13px;color:var(--mute)}
 #ptabs:not([hidden])~#board>.sect{display:none}
 </style>
 <div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" id="dlg"></div></div>
@@ -983,6 +984,8 @@ function renderGate(){
 }
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
+// Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
+const VERSION='1.11',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -996,6 +999,7 @@ function drawSettings(){
   <p class="lbl" style="margin-top:20px">${T('Administration','Administration')}</p>
   ${EDIT?`<p class="note" style="margin:0 0 10px">✓ ${T('Mode admin activé sur cet appareil.','Admin mode is on for this device.')}</p><button type="button" class="wide" data-act="demo" style="margin-bottom:8px">🧪 ${T('Créer un tournoi de test','Create a test tournament')}</button><button type="button" class="wide" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`:`<button type="button" class="wide" data-act="admin">${T('Mode admin','Admin mode')}</button>`}
   ${USER&&!USER.anon?`<button type="button" class="wide" data-act="logout" style="margin-top:20px">${T('Se déconnecter','Sign out')}</button>`:''}`:''}
+  <p class="ver">${T('Version','Version')} ${VERSION} · ${new Date(VDATE+'T12:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</p>
   <div class="acts"><button type="button" data-act="close">${T('Fermer','Close')}</button></div>`;
 }
 function renderAcct(){
