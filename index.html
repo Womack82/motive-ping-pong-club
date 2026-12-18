@@ -612,7 +612,10 @@ const PEND={},CHAIN={};
 function saveT(id,fn){
   // Une seule transaction à la fois par tournoi : sinon elles se gênent et l'une peut échouer.
   PEND[id]=(PEND[id]||0)+1;const pr=(CHAIN[id]||Promise.resolve()).then(()=>store.updT(id,fn));CHAIN[id]=pr.catch(()=>{});
-  const done=()=>{if(!--PEND[id]){delete PEND[id];store.resync&&store.resync()}};pr.then(done,done);persist(pr);
+  const done=()=>{if(!--PEND[id])delete PEND[id]};
+  // Confirmé : la mise à jour du serveur arrive souvent juste après, on garde la version locale encore un instant.
+  // Échec : persist() remet la version du serveur.
+  pr.then(()=>setTimeout(done,1500),done);persist(pr);
 }
 function persist(pr){Promise.resolve(pr).catch(e=>{console.error(e);toast(e&&e.code==='permission-denied'?T('Modification refusée : réservé à l’admin.','Change refused: admin only.'):T('Échec de l’enregistrement. Vérifie la connexion.','Could not save. Check your connection.'));store.resync&&store.resync()})}
 function localStore(){return{mode:'local',updT:()=>save(),putT:()=>save(),delT:()=>save(),putP:()=>save(),delP:()=>save()}}
@@ -1069,22 +1072,24 @@ function saveTInfo(){
   close();edit(()=>{S.voit=voit});toast(voit.includes('*')?T('Tournoi public','Tournament is public'):T('Tournoi privé','Tournament is private'));
 }
 // Admin seulement : faux tournoi privé (visible par toi seul), 14 joueurs, poules à moitié jouées.
-function makeDemo(){
+// last : toutes les poules jouées sauf un match (3 poules, 2 qualifiés + repêchage des 2 meilleurs 3es).
+function makeDemo(last){
   if(!EDIT||!USER)return;
   const N=['Léo','Inès','Hugo','Sofia','Jérémie','Camille','Nadia','Thomas','Léa','Antoine','Zoé','Marc','Yasmine','Paul'];
   const now=Date.now();
   const t={...fresh(),id:'t'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,
-    name:'🧪 '+T('Tournoi test','Test tournament'),voit:[USER.uid],players:N.map((n,i)=>({id:'p'+i,n,c:COLORS[i%COLORS.length][0]})),sample:false,seq:N.length,
-    format:'pe',bestOf:3,shuffle:true,nGroups:2,nQual:2,rep:true};
+    name:'🧪 '+(last?T('Test · dernier match de poule','Test · last group match'):T('Tournoi test','Test tournament')),voit:[USER.uid],players:N.map((n,i)=>({id:'p'+i,n,c:COLORS[i%COLORS.length][0]})),sample:false,seq:N.length,
+    format:'pe',bestOf:3,shuffle:true,nGroups:last?3:2,nQual:2,rep:true};
   withT(t,()=>{
     const order=t.players.map(p=>p.id).sort(()=>Math.random()-.5);
     doStart(order);
     const half=Math.max(...t.matches.map(m=>m.r))/2;
-    t.matches.forEach(m=>{if(m.r<half&&!m.bye&&m.a!=null&&m.b!=null){const aw=Math.random()<.5,l=Math.random()<.4?1:0;m.sa=aw?2:l;m.sb=aw?l:2;m.w=aw?m.a:m.b;m.at=now-100000+m.r*1000+(+m.g||0)*100+(m.i||0);
+    const real=t.matches.filter(m=>!m.bye&&m.a!=null&&m.b!=null),skip=last&&real[real.length-1];
+    t.matches.forEach(m=>{if((last?m!==skip:m.r<half)&&!m.bye&&m.a!=null&&m.b!=null){const aw=Math.random()<.5,l=Math.random()<.4?1:0;m.sa=aw?2:l;m.sb=aw?l:2;m.w=aw?m.a:m.b;m.at=now-100000+m.r*1000+(+m.g||0)*100+(m.i||0);
       const set=w=>{const lo=Math.floor(Math.random()*23);const x=lo>=20?lo+2:21;return w?[x,lo]:[lo,x]};m.d=[];for(let i=0;i<l;i++)m.d.push(set(!aw));m.d.push(set(aw),set(aw));if(l)m.d.splice(Math.floor(Math.random()*2),0,m.d.shift())}});
     recompute();
   });
-  DB.list.unshift(t);persist(store.putT(t));location.hash='#t/'+t.id;toast(T('Tournoi test créé, visible par toi seul','Test tournament created, only you can see it'));
+  DB.list.unshift(t);persist(store.putT(t));location.hash='#t/'+t.id;toast(last?T('Tournoi test créé : il reste un match de poule','Test tournament created: one group match left'):T('Tournoi test créé, visible par toi seul','Test tournament created, only you can see it'));
 }
 function newTournament(name,voit){
   const last=DB.list[0],now=Date.now();
@@ -1112,7 +1117,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.25',VDATE='2026-12-18';
+const VERSION='1.26',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1124,7 +1129,7 @@ function drawSettings(){
   <div class="seg" role="group" aria-label="${T('Langue','Language')}"><button type="button" data-lang="fr" lang="fr" aria-pressed="${LANG==='fr'}">Français</button><button type="button" data-lang="en" lang="en" aria-pressed="${LANG==='en'}">English</button></div>
   ${sh?`<p class="lbl">${T('Mon profil','My profile')}</p>${prof}
   <p class="lbl" style="margin-top:20px">${T('Administration','Administration')}</p>
-  ${EDIT?`<p class="note" style="margin:0 0 10px">✓ ${T('Mode admin activé sur cet appareil.','Admin mode is on for this device.')}</p><button type="button" class="wide" data-act="demo" style="margin-bottom:8px">🧪 ${T('Créer un tournoi de test','Create a test tournament')}</button><button type="button" class="wide" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`:`<button type="button" class="wide" data-act="admin">${T('Mode admin','Admin mode')}</button>`}
+  ${EDIT?`<p class="note" style="margin:0 0 10px">✓ ${T('Mode admin activé sur cet appareil.','Admin mode is on for this device.')}</p><button type="button" class="wide" data-act="demo" style="margin-bottom:8px">🧪 ${T('Créer un tournoi de test','Create a test tournament')}</button><button type="button" class="wide" data-act="demolast" style="margin-bottom:8px">🧪 ${T('Tournoi test : dernier match de poule','Test: last group match')}</button><button type="button" class="wide" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`:`<button type="button" class="wide" data-act="admin">${T('Mode admin','Admin mode')}</button>`}
   ${USER&&!USER.anon?`<button type="button" class="wide" data-act="logout" style="margin-top:20px">${T('Se déconnecter','Sign out')}</button>`:''}`:''}
   <p class="ver">${T('Version','Version')} ${VERSION} · ${new Date(VDATE+'T12:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</p>
   <div class="acts"><button type="button" data-act="close">${T('Fermer','Close')}</button></div>`;
@@ -1269,7 +1274,9 @@ function renderPlay(){
   $('ptabs').innerHTML=tabs.map(([k,l])=>`<button type="button" role="tab" data-pt="${k}" aria-selected="${PTAB===k}">${l}</button>`).join('');
   const show=k=>tabs.length<2||PTAB===k;
   // Dernier match entré, en grand (le prochain match n'a pas de sens : plusieurs tables jouent en même temps).
-  const lm=c==null&&allMs().filter(m=>m.at&&m.w!=null&&!m.bye&&!m.ff).sort((x,y)=>y.at-x.at)[0];
+  // Matchs saisis avant la v1.16 : pas d'heure, on prend le dernier joué dans l'ordre du tournoi.
+  const pm=allMs().filter(m=>m.w!=null&&!m.bye&&!m.ff&&m.a!=null&&m.b!=null);
+  const lm=c==null&&(pm.filter(m=>m.at).sort((x,y)=>y.at-x.at)[0]||[...pm].sort((x,y)=>x.r-y.r).pop());
   const hp=(id,w)=>`<div class="hp${w?'':' lose'}">${racket(pcol(id),58)}<b>${esc(pn(id))}</b></div>`;
   $('hero').innerHTML=lm?`<div class="hero"><p class="hl">${T('Dernier match','Latest match')} · ${esc(matchTitle(lm))}</p><div class="vs">${hp(lm.a,lm.w===lm.a)}<div class="hs">${lm.sa} – ${lm.sb}<small>${T('manches','sets')}</small></div>${hp(lm.b,lm.w===lm.b)}</div>${ptsTxt(lm)?`<p class="hpts">${ptsTxt(lm)}</p>`:''}<button type="button" data-m="${lm.id}">${T('Corriger le score','Fix the score')}</button></div>`:'';
   $('champ').innerHTML=c!=null&&show('prix')?`<div class="champ"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M14 6h24v10a12 12 0 0 1-24 0z" fill="#fff"/><path d="M14 10H6a8 8 0 0 0 8 10M38 10h8a8 8 0 0 1-8 10" stroke="#fff" stroke-width="3" fill="none"/><rect x="23" y="28" width="6" height="10" fill="#fff"/><rect x="15" y="38" width="22" height="6" rx="2" fill="#fff"/></svg><div><p>${T('Vainqueur du tournoi','Tournament winner')}</p><h2>${racket(pcol(c),30)}${esc(pn(c))}</h2></div></div>`+awardsHtml():'';
@@ -1511,6 +1518,7 @@ document.addEventListener('click',e=>{
   if(d.act==='adminok'){const c=$('acode').value.trim();if(!c)return;b.disabled=true;
     store.claimAdmin(c).then(()=>{close();toast(T('Mode admin activé','Admin mode on'))},e=>{b.disabled=false;$('derr').textContent=e&&e.code==='permission-denied'?T('Code incorrect.','Wrong code.'):T('Échec. Vérifie la connexion.','Failed. Check your connection.')});return}
   if(d.act==='demo'){close();makeDemo();return}
+  if(d.act==='demolast'){close();makeDemo(true);return}
   if(d.act==='unadmin'){Promise.resolve(store.dropAdmin()).then(()=>{if(modal&&modal.set)drawSettings()},e=>persist(Promise.reject(e)));return}
   if(!EDIT&&!['copy','close','ok','clear'].includes(d.act))return;
   if(d.vis&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;modal.priv=d.vis==='priv';drawTInfo();return}
