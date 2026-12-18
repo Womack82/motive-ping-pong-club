@@ -468,7 +468,9 @@ body[data-v=t] main{padding-top:8px}
 .hero .hp:first-child .rk{transform:rotate(-12deg)}.hero .hp:last-child .rk{transform:rotate(12deg)}
 .hero .hp b{font-size:17px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hero .hs{text-align:center;font:800 40px/1 Outfit,sans-serif}.hero .hs small{display:block;font:400 13px Outfit,sans-serif;opacity:.7;margin-top:4px}
-.hero .primary{width:100%;min-height:50px;margin-top:14px;font-size:17px}
+.hero>button{display:block;width:100%;min-height:46px;margin-top:14px;font-size:16px}
+.hero .hp.lose{opacity:.55}.hero .hp.lose b{font-weight:600}
+.hero .hpts{margin:8px 0 0;text-align:center;font-size:14px;font-weight:600;color:var(--mute)}
 #play .bar{margin:28px 0 0;padding-top:16px;border-top:1px solid rgba(42,30,74,.1);justify-content:center}
 #play .bar button{font-size:14px;min-height:38px;padding:6px 14px}
 #fmt{flex-direction:column}
@@ -1022,7 +1024,7 @@ function makeDemo(){
     const order=t.players.map(p=>p.id).sort(()=>Math.random()-.5);
     doStart(order);
     const half=Math.max(...t.matches.map(m=>m.r))/2;
-    t.matches.forEach(m=>{if(m.r<half&&!m.bye&&m.a!=null&&m.b!=null){const aw=Math.random()<.5,l=Math.random()<.4?1:0;m.sa=aw?2:l;m.sb=aw?l:2;m.w=aw?m.a:m.b;
+    t.matches.forEach(m=>{if(m.r<half&&!m.bye&&m.a!=null&&m.b!=null){const aw=Math.random()<.5,l=Math.random()<.4?1:0;m.sa=aw?2:l;m.sb=aw?l:2;m.w=aw?m.a:m.b;m.at=now-100000+m.r*1000+(+m.g||0)*100+(m.i||0);
       const set=w=>{const lo=Math.floor(Math.random()*23);const x=lo>=20?lo+2:21;return w?[x,lo]:[lo,x]};m.d=[];for(let i=0;i<l;i++)m.d.push(set(!aw));m.d.push(set(aw),set(aw));if(l)m.d.splice(Math.floor(Math.random()*2),0,m.d.shift())}});
     recompute();
   });
@@ -1054,7 +1056,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.15',VDATE='2026-12-18';
+const VERSION='1.16',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1205,10 +1207,10 @@ function renderPlay(){
   $('ptabs').hidden=tabs.length<2;
   $('ptabs').innerHTML=tabs.map(([k,l])=>`<button type="button" role="tab" data-pt="${k}" aria-selected="${PTAB===k}">${l}</button>`).join('');
   const show=k=>tabs.length<2||PTAB===k;
-  // Prochain match à jouer, en grand
-  const nx=c==null&&allMs().find(m=>m.a!=null&&m.b!=null&&!m.bye&&!m.ff&&m.w==null);
-  const hp=id=>`<div class="hp">${racket(pcol(id),58)}<b>${esc(pn(id))}</b></div>`;
-  $('hero').innerHTML=nx?`<div class="hero"><p class="hl">${T('Prochain match','Next match')} · ${esc(matchTitle(nx))}</p><div class="vs">${hp(nx.a)}<div class="hs">${nx.sa??0} – ${nx.sb??0}<small>${T('manches','sets')}</small></div>${hp(nx.b)}</div><button type="button" class="primary" data-m="${nx.id}">${T('Entrer le score','Enter the score')}</button></div>`:'';
+  // Dernier match entré, en grand (le prochain match n'a pas de sens : plusieurs tables jouent en même temps).
+  const lm=c==null&&allMs().filter(m=>m.at&&m.w!=null&&!m.bye&&!m.ff).sort((x,y)=>y.at-x.at)[0];
+  const hp=(id,w)=>`<div class="hp${w?'':' lose'}">${racket(pcol(id),58)}<b>${esc(pn(id))}</b></div>`;
+  $('hero').innerHTML=lm?`<div class="hero"><p class="hl">${T('Dernier match','Latest match')} · ${esc(matchTitle(lm))}</p><div class="vs">${hp(lm.a,lm.w===lm.a)}<div class="hs">${lm.sa} – ${lm.sb}<small>${T('manches','sets')}</small></div>${hp(lm.b,lm.w===lm.b)}</div>${ptsTxt(lm)?`<p class="hpts">${ptsTxt(lm)}</p>`:''}<button type="button" data-m="${lm.id}">${T('Corriger le score','Fix the score')}</button></div>`:'';
   $('champ').innerHTML=c!=null&&show('prix')?`<div class="champ"><svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><path d="M14 6h24v10a12 12 0 0 1-24 0z" fill="#fff"/><path d="M14 10H6a8 8 0 0 0 8 10M38 10h8a8 8 0 0 1-8 10" stroke="#fff" stroke-width="3" fill="none"/><rect x="23" y="28" width="6" height="10" fill="#fff"/><rect x="15" y="38" width="22" height="6" rx="2" fill="#fff"/></svg><div><p>${T('Vainqueur du tournoi','Tournament winner')}</p><h2>${racket(pcol(c),30)}${esc(pn(c))}</h2></div></div>`+awardsHtml():'';
   if(c!=null&&tabs.length>1&&PTAB==='prix'){$('board').innerHTML='';return}
   if(S.format==='elim'){
@@ -1480,7 +1482,7 @@ document.addEventListener('click',e=>{
     case'dodel':{const t=S;DB.list=DB.list.filter(x=>x!==t);close();persist(store.delT(t.id));save();location.hash='';break}
     case'doreset':close();edit(()=>{S.started=false;S.matches=[];S.rounds=0;S.groups=[];S.ko=[];S.koR=0;S.koKey=null});break;
     case'close':close();break;
-    case'clear':{const id=modal.id;close();edit(()=>{const m=findM(id);if(m){m.sa=m.sb=m.w=null;delete m.d;recompute()}},true);break}
+    case'clear':{const id=modal.id;close();edit(()=>{const m=findM(id);if(m){m.sa=m.sb=m.w=null;delete m.d;delete m.at;recompute()}},true);break}
     case'ok':{
       const m=findM(modal.id),n=need();let a=modal.a,bb=modal.b,dd=null;
       if(modal.pts){
@@ -1494,7 +1496,7 @@ document.addEventListener('click',e=>{
       if(!((a===n&&bb<n)||(bb===n&&a<n))){$('derr').textContent=T('Un joueur doit avoir exactement '+pl(n,'set','set')+', l’autre moins.','One player must have exactly '+pl(n,'set','set')+', the other fewer.');return}
       const id=m.id,pa=m.a,pb=m.b;close();
       // Ne rien écrire si, entre-temps, ce match a changé de joueurs (score corrigé ailleurs).
-      edit(()=>{const x=findM(id);if(!x||x.a!==pa||x.b!==pb)return;x.sa=a;x.sb=bb;x.w=a>bb?x.a:x.b;if(dd)x.d=dd;else delete x.d;recompute()},true);break;
+      edit(()=>{const x=findM(id);if(!x||x.a!==pa||x.b!==pb)return;x.sa=a;x.sb=bb;x.w=a>bb?x.a:x.b;x.at=Date.now();if(dd)x.d=dd;else delete x.d;recompute()},true);break;
     }
     case'copy':
       navigator.clipboard.writeText(resultsText()).then(()=>toast(T('Résultats copiés','Results copied')),()=>toast(T('Copie refusée par le navigateur','Copy blocked by the browser')));
