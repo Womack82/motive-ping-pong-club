@@ -506,6 +506,32 @@ body[data-v=t],body[data-v=pstat]{padding-bottom:96px}
 .linkb{display:block;margin:4px auto 0;min-height:36px;border:0;background:none;box-shadow:none;color:#6C4CF5;font-size:14px;text-decoration:underline;padding:4px 8px}
 .rm{grid-template-rows:auto auto}.rm .pts{grid-column:1/-1;text-align:center;font-size:12px;color:var(--mute);margin-top:-4px}
 .m .pts{display:block;padding:3px 10px 6px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
+#draw{position:fixed;inset:0;z-index:60;overflow-y:auto;background:linear-gradient(165deg,#FFE3D3 0%,#FFC9E3 48%,#CEC8FF 100%);color:var(--ink)}
+#draw[hidden]{display:none}body.drawing{overflow:hidden}
+#draw .dw{max-width:760px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px 28px}
+#draw h2{margin:0;font:800 30px/1.05 Outfit,sans-serif}#draw .dsub{margin:6px 0 12px;color:var(--mute);font-size:14px}
+#draw .dstage{border-radius:24px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:12px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);box-shadow:var(--glass)}
+#draw .hat{position:relative;width:160px;height:160px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.9)}
+#draw .ring{position:absolute;inset:-6px;width:172px;height:172px}
+#draw .left{text-align:center}#draw .left b{display:block;font:800 42px/1 Outfit,sans-serif}#draw .left span{font-size:13px;color:var(--mute)}
+#draw .drawn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:50%;background:#fff;opacity:0;transform:scale(.6)}
+#draw .drawn.on{opacity:1;transform:none;transition:opacity .25s,transform .35s cubic-bezier(.2,1.4,.4,1)}
+#draw .drawn .rk{width:44px;height:auto;margin:0;filter:drop-shadow(0 10px 12px rgba(80,40,140,.3))}
+#draw .drawn b{font-size:19px;font-weight:800;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#draw .drawn small{font-size:13px;font-weight:600;color:#6C4CF5}
+#draw .dacts[hidden]{display:none}#draw .dacts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}#draw .dacts .primary{flex:1 1 100%}
+#draw .dgroups{display:grid;gap:8px;margin-top:12px;grid-template-columns:repeat(var(--g),minmax(0,1fr))}
+#draw .dgrp{border-radius:18px;padding:8px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);box-shadow:var(--glass);transition:box-shadow .2s}
+#draw .dgrp.hit{box-shadow:0 0 0 2px #6C4CF5,0 12px 30px rgba(108,76,245,.3)}
+#draw .dgrp h3{margin:0 0 6px;font-size:15px;white-space:nowrap}#draw .dgrp h3 small{display:block;font-size:11px;color:var(--mute);font-weight:600}
+#draw ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#draw li{display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:10px;background:rgba(255,255,255,.85);font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:28px}
+#draw li.slot{background:transparent;border:1.5px dashed rgba(42,30,74,.18)}#draw li .rk{width:10px;height:auto;margin:0}
+#draw li.new{animation:dwpop .5s ease}@keyframes dwpop{0%{background:#efe9ff}}
+#draw .dfly{position:fixed;z-index:2;pointer-events:none;display:flex;align-items:center;gap:5px;padding:4px 6px;border-radius:10px;background:#fff;font-weight:700;font-size:13px;box-shadow:0 14px 30px rgba(80,40,140,.3)}#draw .dfly .rk{width:10px;height:auto;margin:0}
+#draw .dend{margin-top:12px;text-align:center;border-radius:20px;padding:12px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85)}#draw .dend[hidden]{display:none}
+#draw .dend b{display:block;font-size:19px;margin-bottom:8px}#draw .dend .primary{width:100%}
+#draw .dcancel{display:block;margin:14px auto 0}
+@media(min-width:700px){#draw .hat{width:190px;height:190px}#draw .ring{width:202px;height:202px}#draw li{font-size:15px;padding:6px 10px}#draw .dgrp h3{font-size:18px}}
 #dlg .ver{margin:22px 0 0;text-align:center;font-size:13px;color:var(--mute)}
 #ptabs:not([hidden])~#board>.sect{display:none}
 </style>
@@ -1028,7 +1054,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.14',VDATE='2026-12-18';
+const VERSION='1.15',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1264,8 +1290,62 @@ function start(){
   $('err').textContent='';
   let order=S.players.map(p=>p.id);
   if(S.shuffle)for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+  // Poules tirées au sort : on montre le tirage animé avant de lancer.
+  if(isPE()&&S.shuffle){openDraw(order);return}
   edit(()=>doStart(order));window.scrollTo({top:0});
 }
+// ——— Tirage au sort animé des poules ———
+// Même répartition que splitGroups : l'ordre tiré au hasard, distribué en serpentin A B C C B A…
+let DRAW=null;
+function openDraw(order){
+  const G=peLimits(order.length).g,tg=i=>{const row=Math.floor(i/G),pos=i%G;return row%2?G-1-pos:pos};
+  const sizes=Array.from({length:G},(_,g)=>order.filter((_,i)=>tg(i)===g).length);
+  DRAW={order,G,tg,k:0,busy:false,auto:false,tid:S.id};
+  let d=$('draw');if(!d){d=document.createElement('div');d.id='draw';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');document.body.appendChild(d)}
+  d.innerHTML=`<div class="dw">
+  <h2>${T('Tirage au sort','Group draw')}</h2><p class="dsub">${esc(S.name)} · ${pl(order.length,'joueur','player')} · ${G} ${T('poules','groups')} (${sizes.join(', ')})</p>
+  <div class="dstage"><div class="hat"><svg class="ring" viewBox="0 0 214 214" aria-hidden="true"><defs><linearGradient id="dwg" x1="0" x2="1"><stop offset="0" stop-color="#6C4CF5"/><stop offset="1" stop-color="#FF6B8B"/></linearGradient></defs><circle cx="107" cy="107" r="101" fill="none" stroke="rgba(42,30,74,.08)" stroke-width="6"/><circle id="dwring" cx="107" cy="107" r="101" fill="none" stroke="url(#dwg)" stroke-width="6" stroke-linecap="round" transform="rotate(-90 107 107)" style="transition:stroke-dashoffset .5s"/></svg>
+    <div class="left"><b id="dwleft">${order.length}</b><span>${T('dans le chapeau','in the hat')}</span></div><div class="drawn" id="dwshow" aria-live="polite"></div></div>
+    <div class="dacts"><button type="button" class="primary" data-dw="next">${T('Tirer un joueur','Draw a player')}</button><button type="button" data-dw="all">${T('Tout tirer','Draw all')}</button><button type="button" data-dw="skip">${T('Passer','Skip')}</button></div></div>
+  <div class="dgroups" style="--g:${Math.min(G,3)}">${sizes.map((n,g)=>`<div class="dgrp" id="dwg${g}"><h3>${T('Poule','Group')} ${GL[g]}<small>0 / ${n}</small></h3><ol>${'<li class="slot"></li>'.repeat(n)}</ol></div>`).join('')}</div>
+  <div class="dend" id="dwend" hidden><b>${T('Tirage terminé','Draw complete')}</b><button type="button" class="primary" data-dw="go">${T('Lancer le tournoi','Start the tournament')}</button></div>
+  <button type="button" class="dcancel" data-dw="cancel">${T('Annuler','Cancel')}</button></div>`;
+  d.hidden=false;document.body.classList.add('drawing');drawUpd();
+}
+const DWC=2*Math.PI*101;
+function drawUpd(){
+  const D=DRAW,n=D.order.length,left=n-D.k;$('dwleft').textContent=left;
+  const r=$('dwring');r.style.strokeDasharray=DWC;r.style.strokeDashoffset=DWC*(left/n);
+  document.querySelectorAll('#draw [data-dw=next],#draw [data-dw=all],#draw [data-dw=skip]').forEach(b=>b.disabled=D.k>=n||D.auto&&b.dataset.dw!=='skip');
+  $('dwend').hidden=D.k<n;document.querySelector('#draw .dacts').hidden=D.k>=n;
+}
+// Attente interrompue dès qu'on touche « Passer ».
+const dwait=ms=>new Promise(r=>{const end=Date.now()+(matchMedia('(prefers-reduced-motion: reduce)').matches?0:ms),t=()=>(!DRAW||DRAW.skip||Date.now()>=end)?r():setTimeout(t,40);t()});
+function dwPlace(i,anim){
+  const D=DRAW,id=D.order[i],g=D.tg(i),box=$('dwg'+g),slot=box.querySelector('li.slot');
+  slot.className=anim?'new':'';slot.innerHTML=racket(pcol(id),20)+esc(pn(id));
+  box.querySelector('small').textContent=box.querySelectorAll('li:not(.slot)').length+' / '+box.querySelectorAll('li').length;
+}
+async function drawOne(){
+  const D=DRAW;if(!D||D.busy||D.k>=D.order.length)return;D.busy=true;
+  const i=D.k++,id=D.order[i],g=D.tg(i);drawUpd();
+  const sh=$('dwshow');sh.innerHTML=`${racket(pcol(id),60)}<b>${esc(pn(id))}</b><small>→ ${T('Poule','Group')} ${GL[g]}</small>`;sh.className='drawn';void sh.offsetWidth;sh.classList.add('on');
+  await dwait(D.auto?650:900);if(DRAW!==D)return;
+  if(D.skip){sh.classList.remove('on');dwPlace(i,false);D.busy=false;drawUpd();return}
+  const box=$('dwg'+g),slot=box.querySelector('li.slot'),from=sh.getBoundingClientRect(),to=slot.getBoundingClientRect();
+  const f=document.createElement('div');f.className='dfly';f.innerHTML=racket(pcol(id),20)+esc(pn(id));$('draw').appendChild(f);
+  const x0=from.left+from.width/2-f.offsetWidth/2,y0=from.top+from.height/2-f.offsetHeight/2;f.style.left=x0+'px';f.style.top=y0+'px';
+  sh.classList.remove('on');box.classList.add('hit');
+  try{D.anim=f.animate([{transform:'translate(0,0) scale(1.4)'},{transform:`translate(${to.left-x0}px,${to.top-y0}px) scale(1)`}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:600,easing:'cubic-bezier(.5,0,.2,1)'});await D.anim.finished}catch(e){}
+  f.remove();if(DRAW!==D)return;dwPlace(i,true);setTimeout(()=>box.classList.remove('hit'),350);
+  D.busy=false;drawUpd();
+}
+async function drawAll(){const D=DRAW;D.auto=true;drawUpd();while(DRAW===D&&D.auto&&D.k<D.order.length){await drawOne();await dwait(150)}if(DRAW===D){D.auto=false;drawUpd()}}
+function drawSkip(){const D=DRAW;D.auto=false;D.skip=true;try{D.anim&&D.anim.finish()}catch(e){}const go=()=>{if(DRAW!==D)return;if(D.busy){setTimeout(go,50);return}while(D.k<D.order.length)dwPlace(D.k++,false);$('dwshow').className='drawn';drawUpd()};go()}
+function closeDraw(){DRAW=null;const d=$('draw');if(d){d.hidden=true;d.innerHTML=''}document.body.classList.remove('drawing')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dw]');if(!b||!DRAW)return;const a=b.dataset.dw;
+  if(a==='next')drawOne();else if(a==='all')drawAll();else if(a==='skip')drawSkip();else if(a==='cancel')closeDraw();
+  else if(a==='go'){const{order,tid}=DRAW;closeDraw();if(S&&S.id===tid&&!S.started){edit(()=>doStart(order));window.scrollTo({top:0})}}});
 // Le tirage est fait avant, pour que l'enregistrement rejoue exactement le même tableau.
 function doStart(order){
   if(S.started)return;
