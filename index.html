@@ -245,15 +245,7 @@ body.lecteur #setup .seg button{pointer-events:none}
       <div class="seg" id="ng"></div>
       <p class="lbl" data-en="Qualifiers per group">Qualifiés par poule</p>
       <div class="seg" id="nq"></div>
-      <label class="chk ed" id="repbox" hidden><input type="checkbox" id="rep"> <span id="replbl"></span></label>
       <p class="note" id="pesum" style="margin:-8px 0 18px"></p>
-    </div>
-    <p class="lbl" data-en="Matches best of">Matchs au meilleur de</p>
-    <div class="seg" id="bo">
-      <button type="button" data-bo="1">1 set</button>
-      <button type="button" data-bo="3">3 sets</button>
-      <button type="button" data-bo="5">5 sets</button>
-      <button type="button" data-bo="7">7 sets</button>
     </div>
     <label class="chk ed"><input type="checkbox" id="shuf"> <span data-en="Random draw">Tirage au sort de l'ordre</span></label>
     <button id="start" class="primary ed" type="button" data-act="start" data-en="Start the tournament">Lancer le tournoi</button>
@@ -611,11 +603,14 @@ function edit(fn,score){if(!S||!(EDIT||score&&S.started))return;const id=S.id;fn
 const PEND={},CHAIN={};
 function saveT(id,fn){
   // Une seule transaction à la fois par tournoi : sinon elles se gênent et l'une peut échouer.
-  PEND[id]=(PEND[id]||0)+1;const pr=(CHAIN[id]||Promise.resolve()).then(()=>store.updT(id,fn));CHAIN[id]=pr.catch(()=>{});
-  const done=()=>{if(!--PEND[id])delete PEND[id]};
-  // Confirmé : la mise à jour du serveur arrive souvent juste après, on garde la version locale encore un instant.
-  // Échec : persist() remet la version du serveur.
-  pr.then(()=>setTimeout(done,1500),done);persist(pr);
+  const pr=(CHAIN[id]||Promise.resolve()).then(()=>store.updT(id,fn));CHAIN[id]=pr.catch(()=>{});
+  persist(track(id,pr));
+}
+// Confirmé : la mise à jour du serveur arrive souvent juste après, on garde la version locale encore un instant.
+// Échec : persist() remet la version du serveur.
+function track(id,pr){
+  PEND[id]=(PEND[id]||0)+1;const done=()=>{if(!--PEND[id])delete PEND[id]};
+  pr=Promise.resolve(pr);pr.then(()=>setTimeout(done,1500),done);return pr;
 }
 function persist(pr){Promise.resolve(pr).catch(e=>{console.error(e);toast(e&&e.code==='permission-denied'?T('Modification refusée : réservé à l’admin.','Change refused: admin only.'):T('Échec de l’enregistrement. Vérifie la connexion.','Could not save. Check your connection.'));store.resync&&store.resync()})}
 function localStore(){return{mode:'local',updT:()=>save(),putT:()=>save(),delT:()=>save(),putP:()=>save(),delP:()=>save()}}
@@ -1073,6 +1068,7 @@ function saveTInfo(){
 }
 // Admin seulement : faux tournoi privé (visible par toi seul), 14 joueurs, poules à moitié jouées.
 // last : toutes les poules jouées sauf un match (3 poules, 2 qualifiés + repêchage des 2 meilleurs 3es).
+let DEMO=null;
 function makeDemo(last){
   if(!EDIT||!USER)return;
   const N=['Léo','Inès','Hugo','Sofia','Jérémie','Camille','Nadia','Thomas','Léa','Antoine','Zoé','Marc','Yasmine','Paul'];
@@ -1089,14 +1085,15 @@ function makeDemo(last){
       const set=w=>{const lo=Math.floor(Math.random()*23);const x=lo>=20?lo+2:21;return w?[x,lo]:[lo,x]};m.d=[];for(let i=0;i<l;i++)m.d.push(set(!aw));m.d.push(set(aw),set(aw));if(l)m.d.splice(Math.floor(Math.random()*2),0,m.d.shift())}});
     recompute();
   });
-  DB.list.unshift(t);persist(store.putT(t));location.hash='#t/'+t.id;toast(last?T('Tournoi test créé : il reste un match de poule','Test tournament created: one group match left'):T('Tournoi test créé, visible par toi seul','Test tournament created, only you can see it'));
+  // On attend que le serveur ait le tournoi avant de l'ouvrir (sinon l'accueil s'affiche quelques secondes).
+  DB.list.unshift(t);const pr=track(t.id,store.putT(t));persist(pr);return pr.then(()=>{close();location.hash='#t/'+t.id;toast(last?T('Tournoi test créé : il reste un match de poule','Test tournament created: one group match left'):T('Tournoi test créé, visible par toi seul','Test tournament created, only you can see it'))});
 }
 function newTournament(name,voit){
   const last=DB.list[0],now=Date.now();
   const t={...fresh(),id:'t'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,name:name||T('Tournoi du ','Tournament – ')+dateFr(now),voit:voit||['*']};
   if(!last&&DB.roster.length)Object.assign(t,{players:[],sample:false});
   if(last){Object.assign(t,{players:last.players.map(p=>({...p})),seq:last.seq,sample:last.sample,format:last.format,bestOf:last.bestOf,shuffle:last.shuffle,nGroups:last.nGroups,nQual:last.nQual,rep:last.rep})}
-  DB.list.unshift(t);persist(store.putT(t));location.hash='#t/'+t.id;
+  DB.list.unshift(t);persist(track(t.id,store.putT(t)));location.hash='#t/'+t.id;
 }
 function route(){
   const m=location.hash.match(/^#t\/(.+)$/),j=location.hash.match(/^#j\/(.+)$/);
@@ -1117,7 +1114,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.26',VDATE='2026-12-18';
+const VERSION='1.28',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1129,7 +1126,7 @@ function drawSettings(){
   <div class="seg" role="group" aria-label="${T('Langue','Language')}"><button type="button" data-lang="fr" lang="fr" aria-pressed="${LANG==='fr'}">Français</button><button type="button" data-lang="en" lang="en" aria-pressed="${LANG==='en'}">English</button></div>
   ${sh?`<p class="lbl">${T('Mon profil','My profile')}</p>${prof}
   <p class="lbl" style="margin-top:20px">${T('Administration','Administration')}</p>
-  ${EDIT?`<p class="note" style="margin:0 0 10px">✓ ${T('Mode admin activé sur cet appareil.','Admin mode is on for this device.')}</p><button type="button" class="wide" data-act="demo" style="margin-bottom:8px">🧪 ${T('Créer un tournoi de test','Create a test tournament')}</button><button type="button" class="wide" data-act="demolast" style="margin-bottom:8px">🧪 ${T('Tournoi test : dernier match de poule','Test: last group match')}</button><button type="button" class="wide" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`:`<button type="button" class="wide" data-act="admin">${T('Mode admin','Admin mode')}</button>`}
+  ${EDIT?`<p class="note" style="margin:0 0 10px">✓ ${T('Mode admin activé sur cet appareil.','Admin mode is on for this device.')}</p>${[['demo',T('Créer un tournoi de test','Create a test tournament')],['demolast',T('Tournoi test : dernier match de poule','Test: last group match')]].map(([a,l])=>`<button type="button" class="wide" data-act="${a}" style="margin-bottom:8px"${DEMO?' disabled':''}>${DEMO===a?'⏳ '+T('Création en cours…','Creating…'):'🧪 '+l}</button>`).join('')}<button type="button" class="wide" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`:`<button type="button" class="wide" data-act="admin">${T('Mode admin','Admin mode')}</button>`}
   ${USER&&!USER.anon?`<button type="button" class="wide" data-act="logout" style="margin-top:20px">${T('Se déconnecter','Sign out')}</button>`:''}`:''}
   <p class="ver">${T('Version','Version')} ${VERSION} · ${new Date(VDATE+'T12:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</p>
   <div class="acts"><button type="button" data-act="close">${T('Fermer','Close')}</button></div>`;
@@ -1155,10 +1152,13 @@ async function importLocal(){
 }
 function onData(d){
   EDIT=!!d.admin;
-  DB.roster=d.joueurs;DB.list=[...d.tournois].sort((a,b)=>(b.created||0)-(a.created||0));
+  // Tournois pas encore confirmés par le serveur (modifiés ou tout juste créés) : on garde la version locale.
+  const keep=DB.list.filter(t=>PEND[t.id]),list=[...d.tournois];
+  keep.forEach(k=>{const i=list.findIndex(t=>t.id===k.id);if(i>=0)list[i]=k;else list.push(k)});
+  DB.roster=d.joueurs;DB.list=list.sort((a,b)=>(b.created||0)-(a.created||0));
   GATE=null;
   if(!READY){READY=true;route();return}
-  if(S){const id=S.id,i=DB.list.findIndex(t=>t.id===id);if(i>=0&&PEND[id])DB.list[i]=S;else S=DB.list[i]||null;if(!S){close();location.hash='';return}}
+  if(S){const id=S.id;S=DB.list.find(t=>t.id===id)||null;if(!S){close();location.hash='';return}}
   render();
 }
 const CHEV='<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2L2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
@@ -1200,21 +1200,19 @@ function renderSetup(){
   $('pick').innerHTML=avail.length?`<p class="lbl" style="margin-top:18px">${T('Joueurs enregistrés : touche pour ajouter','Saved players: tap to add')}</p><div class="chips">${avail.map(r=>`<button type="button" class="chip" data-pick="${esc(r.id)}">${racket(r.c)}${esc(r.n)}</button>`).join('')}${avail.length>1?`<button type="button" class="chip all" data-pick="*">${T('Tout ajouter','Add all')}</button>`:''}</div>`:'';
   $('samplenote').hidden=!S.sample;
   document.querySelectorAll('[data-fmt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fmt===S.format));
-  document.querySelectorAll('[data-bo]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bo===S.bestOf));
   $('shuf').checked=S.shuffle;
   $('peopts').hidden=!isPE();
   if(isPE()){
-    if(n<6){$('repbox').hidden=true;$('ng').innerHTML='';$('nq').innerHTML='';$('pesum').textContent=T('Il faut au moins 6 joueurs pour faire des poules.','You need at least 6 players for groups.');return}
+    if(n<6){$('ng').innerHTML='';$('nq').innerHTML='';$('pesum').textContent=T('Il faut au moins 6 joueurs pour faire des poules.','You need at least 6 players for groups.');return}
     const L=peLimits(n);S.nGroups=L.g;S.nQual=L.q;
     const btns=(max,cur,key,from,lbl)=>{let h='';for(let v=from;v<=max;v++)h+=`<button type="button" data-${key}="${v}" aria-pressed="${v===cur}">${lbl(v)}</button>`;return h};
     $('ng').innerHTML=btns(L.maxG,L.g,'ng',2,v=>v);
     $('nq').innerHTML=btns(L.maxQ,L.q,'nq',1,v=>v);
-    const rx=repN(L.g,L.q);$('repbox').hidden=!rx;$('rep').checked=!!S.rep;
-    $('replbl').textContent=T(`Repêcher les ${rx} meilleurs ${ordTxt(L.q+1)} pour remplir le tableau`,`Add the ${rx} best ${ordTxt(L.q+1)} to fill the bracket`);
-    const lo=Math.floor(n/L.g),hi=Math.ceil(n/L.g),Q=L.g*L.q+(S.rep?rx:0);
+    // On complète toujours le tableau quand c'est possible (repêchage des meilleurs suivants).
+    const rx=repN(L.g,L.q),lo=Math.floor(n/L.g),hi=Math.ceil(n/L.g),Q=L.g*L.q+rx;
     let gm=0;splitGroups(S.players.map(p=>p.id),L.g).forEach(gr=>gm+=gr.length*(gr.length-1)/2);
     const pow=(Q&(Q-1))===0;
-    $('pesum').textContent=T(`${L.g} poules de ${lo}${lo!==hi?' ou '+hi:''} joueurs · ${Q} qualifiés pour la phase finale${pow?'':' (les mieux classés sont exemptés du 1er tour)'} · ${gm+Q-1} matchs au total`,`${L.g} groups of ${lo}${lo!==hi?' or '+hi:''} players · ${Q} qualify for the knockout stage${pow?'':' (top seeds get a first-round bye)'} · ${gm+Q-1} matches in total`);
+    $('pesum').textContent=T(`${L.g} poules de ${lo}${lo!==hi?' ou '+hi:''} joueurs · ${Q} qualifiés pour la phase finale${rx?` (dont les ${rx} meilleurs ${ordTxt(L.q+1)})`:''}${pow?'':' (les mieux classés sont exemptés du 1er tour)'} · ${gm+Q-1} matchs au total`,`${L.g} groups of ${lo}${lo!==hi?' or '+hi:''} players · ${Q} qualify for the knockout stage${rx?` (incl. the ${rx} best ${ordTxt(L.q+1)})`:''}${pow?'':' (top seeds get a first-round bye)'} · ${gm+Q-1} matches in total`);
   }
 }
 const ptsTxt=m=>m.d&&m.w!=null?m.d.map(r=>r[0]+'-'+r[1]).join(' · '):'';
@@ -1423,7 +1421,7 @@ function doStart(order){
   if(S.started)return;
   const n=S.players.length;
   const ids=[...order.filter(id=>S.players.some(p=>p.id===id)),...S.players.map(p=>p.id).filter(id=>!order.includes(id))];
-  S.ko=[];S.koR=0;S.koKey=null;S.groups=[];
+  S.ko=[];S.koR=0;S.koKey=null;S.groups=[];S.rep=true;S.bestOf=3;
   if(S.format==='elim'){const b=buildElim(ids,'');S.matches=b.ms;S.rounds=b.R}
   else if(S.format==='rr'){const b=buildRR(ids,'',null);S.matches=b.ms;S.rounds=b.R}
   else{
@@ -1475,7 +1473,6 @@ $('rform').addEventListener('submit',e=>{
   if(!EDIT)return;names.forEach(n=>rosterAdd(n));$('rinput').value='';render();$('rinput').focus();
 });
 let nameT=null;
-$('rep').addEventListener('change',e=>{const v=e.target.checked;edit(()=>{S.rep=v})});
 $('shuf').addEventListener('change',e=>{const v=e.target.checked;edit(()=>{S.shuffle=v})});
 $('dlg').addEventListener('input',e=>{const t=e.target;if(!modal||!modal.pts||t.dataset.ptI==null)return;
   modal.d[+t.dataset.ptI][+t.dataset.ptJ]=t.value===''?'':Math.max(0,Math.min(99,parseInt(t.value,10)||0));
@@ -1517,8 +1514,9 @@ document.addEventListener('click',e=>{
   if(d.act==='admin'){openAdmin();return}
   if(d.act==='adminok'){const c=$('acode').value.trim();if(!c)return;b.disabled=true;
     store.claimAdmin(c).then(()=>{close();toast(T('Mode admin activé','Admin mode on'))},e=>{b.disabled=false;$('derr').textContent=e&&e.code==='permission-denied'?T('Code incorrect.','Wrong code.'):T('Échec. Vérifie la connexion.','Failed. Check your connection.')});return}
-  if(d.act==='demo'){close();makeDemo();return}
-  if(d.act==='demolast'){close();makeDemo(true);return}
+  if(d.act==='demo'||d.act==='demolast'){
+    if(DEMO)return;const p=makeDemo(d.act==='demolast');if(!p)return;
+    DEMO=d.act;drawSettings();p.then(()=>{DEMO=null},()=>{DEMO=null;if(modal&&modal.set)drawSettings()});return}
   if(d.act==='unadmin'){Promise.resolve(store.dropAdmin()).then(()=>{if(modal&&modal.set)drawSettings()},e=>persist(Promise.reject(e)));return}
   if(!EDIT&&!['copy','close','ok','clear'].includes(d.act))return;
   if(d.vis&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;modal.priv=d.vis==='priv';drawTInfo();return}
@@ -1526,7 +1524,6 @@ document.addEventListener('click',e=>{
   if(d.pick){const rs=d.pick==='*'?[...DB.roster]:DB.roster.filter(r=>r.id===d.pick);edit(()=>{rs.forEach(addToT);S.sample=false});return}
   if(d.del){const id=d.del;edit(()=>{S.players=S.players.filter(p=>p.id!==id);S.sample=false});return}
   if(d.fmt){const v=d.fmt;$('err').textContent='';edit(()=>{S.format=v});return}
-  if(d.bo){const v=+d.bo;edit(()=>{S.bestOf=v});return}
   if(d.ng){const v=+d.ng;edit(()=>{S.nGroups=v});return}
   if(d.nq){const v=+d.nq;edit(()=>{S.nQual=v});return}
   switch(d.act){
