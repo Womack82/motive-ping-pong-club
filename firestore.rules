@@ -1,39 +1,55 @@
 rules_version = '2';
-// Accès : le document config/acces = { lecteurs: [courriels], editeurs: [courriels] }.
-// Il se crée et se modifie à la main dans la console Firebase : personne ne peut l'écrire depuis l'app,
-// et aucune adresse n'est dans le dépôt. Mettre "*" dans lecteurs ouvre la lecture à tout compte Google connecté.
+// Accès sans courriel : chaque appareil se connecte en anonyme, tout seul.
+// - Tout le monde lit les tournois et entre les scores des parties.
+// - L'admin (création et suppression des tournois, joueurs, réglages) tape une fois le code du club.
+// Le code est dans le document config/acces = { code: "..." }, créé à la main dans la console Firebase.
+// Personne ne peut le lire ni l'écrire depuis l'app. Changer ce code retire le mode admin à tous les appareils.
 service cloud.firestore {
   match /databases/{db}/documents {
-    function courriel() {
-      return request.auth != null && request.auth.token.email_verified == true
-        ? request.auth.token.email.lower() : '';
-    }
-    function acces() { return get(/databases/$(db)/documents/config/acces).data; }
-    // Liste comparée sans tenir compte des majuscules ni des espaces (adresses saisies à la main dans la console).
-    function normaliser(l) { return l.join(',').lower().replace(' ', '').split(','); }
-    function editeur() { return courriel() in normaliser(acces().get('editeurs', [])); }
-    function lecteur() {
-      return editeur() || (courriel() != '' && (courriel() in normaliser(acces().get('lecteurs', []))
-        || '*' in acces().get('lecteurs', [])));
+    function connecte() { return request.auth != null; }
+    function codeClub() { return get(/databases/$(db)/documents/config/acces).data.code; }
+    function admin() {
+      return connecte()
+        && exists(/databases/$(db)/documents/admins/$(request.auth.uid))
+        && get(/databases/$(db)/documents/admins/$(request.auth.uid)).data.code == codeClub();
     }
 
-    match /config/acces { allow read: if lecteur(); allow write: if false; }
+    match /config/{doc} { allow read, write: if false; }
 
-    // Joueurs enregistrés : { n: nom, c: couleur de la raquette }.
+    // admins/<uid> = { code, le } : un appareil devient admin en écrivant le bon code.
+    match /admins/{uid} {
+      allow get: if connecte() && request.auth.uid == uid;
+      allow create, update: if connecte() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['code', 'le'])
+        && request.resource.data.code is string
+        && request.resource.data.code == codeClub();
+      allow delete: if connecte() && request.auth.uid == uid;
+    }
+
+    // Joueurs enregistrés : { n: nom, c: couleur de la raquette }. Gérés par l'admin.
     match /joueurs/{id} {
-      allow read: if lecteur();
-      allow write: if editeur() && request.resource.data.n is string && request.resource.data.n.size() <= 40
+      allow read: if connecte();
+      allow write: if admin() && request.resource.data.n is string && request.resource.data.n.size() <= 40
         && request.resource.data.c is string && request.resource.data.c.size() <= 20;
-      allow delete: if editeur();
+      allow delete: if admin();
     }
 
     // Un tournoi par document : réglages, joueurs, matchs et scores (voir index.html).
     match /tournois/{id} {
-      allow read: if lecteur();
-      allow create, update: if editeur() && request.resource.data.name is string
-        && request.resource.data.name.size() <= 80
-        && request.resource.data.players is list && request.resource.data.players.size() <= 64;
-      allow delete: if editeur();
+      function valide() {
+        return request.resource.data.name is string && request.resource.data.name.size() <= 80
+          && request.resource.data.players is list && request.resource.data.players.size() <= 64;
+      }
+      // Une saisie de score ne touche que les matchs et la phase finale qui en découle, d'un tournoi lancé.
+      function scoreSeulement() {
+        return resource.data.started == true && request.resource.data.started == true
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['matches', 'ko', 'koR', 'koKey', 'par', 'le']);
+      }
+      allow read: if connecte();
+      allow create: if admin() && valide();
+      allow delete: if admin();
+      allow update: if valide() && (admin() || (connecte() && scoreSeulement()));
     }
   }
 }

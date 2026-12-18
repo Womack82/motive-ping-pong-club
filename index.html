@@ -131,8 +131,6 @@ main{padding-block:24px 48px}
 body.lecteur .ed{display:none!important}
 body.lecteur .seg button,body.lecteur .rc{pointer-events:none}
 body.lecteur .rc .chev{display:none}
-body.lecteur .hint{display:none!important}
-body.lecteur .m.todo{border-color:var(--line)}
 </style>
 <section id="gate" class="gate" hidden></section>
 <div id="importer" class="importer ed" hidden></div>
@@ -339,6 +337,7 @@ const fresh=()=>({name:'Tournoi de ping-pong',players:SAMPLE.map((n,i)=>({id:'p'
 const K2='pingpong-tournois-v2';
 let DB={list:[],roster:[]}, S=null, modal=null, VIEW='home';
 // Stockage : « local » (ce navigateur seulement) tant que firebase-config.js vaut null, sinon Firebase (partagé).
+// EDIT = droits d'admin (créer, supprimer, joueurs). Les scores, eux, sont ouverts à tous.
 let store=null, EDIT=true, USER=null, GATE=null, READY=false;
 const COLORS=[['#d7263d','Rouge'],['#1b1b1f','Noir'],['#1f6fd1','Bleu'],['#2a9d4b','Vert'],['#ff7a1a','Orange'],['#7b4bd1','Violet'],['#e64fa0','Rose'],['#e8b500','Jaune'],['#14a3a3','Turquoise'],['#8a8f98','Gris']];
 const racket=(c,s=22)=>`<svg class="rk" width="${Math.round(s*.72)}" height="${s}" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M42.8 96H58.8L60 128Q60.8 137 55.8 137H45.8Q40.8 137 41.6 128Z" fill="#E6CFA8"/><path d="M28.8 70C36.8 80 41.8 87 42.8 97H58.8C59.8 87 64.8 80 72.8 70Z" fill="#E6CFA8"/><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="#34343A"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="#34343A"/><path d="M50 82h8l-1.5 15h-5z" fill="#1E1E22"/><path d="M55.5 104h5l.9 25h-5.9z" fill="#E39B45"/><ellipse cx="47.5" cy="44" rx="36" ry="41" fill="#18181B"/><ellipse cx="50.7" cy="44" rx="36" ry="41" fill="#C9935A"/><ellipse cx="54" cy="44" rx="36" ry="41" fill="${esc(c)}" stroke="#000" stroke-opacity=".12" stroke-width="1"/></svg>`;
@@ -356,8 +355,8 @@ function save(){if(store&&store.mode==='local')try{localStorage.setItem(K2,JSON.
 // Modifie le tournoi ouvert : appliqué tout de suite à l'écran, puis enregistré.
 // En mode partagé, fn est rejouée sur la dernière version du serveur (transaction) : deux personnes
 // qui entrent des scores en même temps ne s'écrasent pas.
-function edit(fn){if(!EDIT||!S)return;const id=S.id;fn();render();persist(store.updT(id,fn))}
-function persist(pr){Promise.resolve(pr).catch(e=>{console.error(e);toast(e&&e.code==='permission-denied'?'Modification refusée : ton adresse n’est pas éditrice.':'Échec de l’enregistrement. Vérifie la connexion.');store.resync&&store.resync()})}
+function edit(fn,score){if(!S||!(EDIT||score&&S.started))return;const id=S.id;fn();render();persist(store.updT(id,fn))}
+function persist(pr){Promise.resolve(pr).catch(e=>{console.error(e);toast(e&&e.code==='permission-denied'?'Modification refusée : réservé à l’admin.':'Échec de l’enregistrement. Vérifie la connexion.');store.resync&&store.resync()})}
 function localStore(){return{mode:'local',updT:()=>save(),putT:()=>save(),delT:()=>save(),putP:()=>save(),delP:()=>save()}}
 const toDb=t=>{const{id,...d}=t;return JSON.parse(JSON.stringify({...d,groups:(t.groups||[]).map(g=>({ids:g}))}))};
 const fromDb=(id,d)=>({...fresh(),...d,id,groups:(d.groups||[]).map(g=>Array.isArray(g)?g:g.ids||[])});
@@ -365,22 +364,21 @@ async function firebaseStore(cfg){
   const SDK='https://www.gstatic.com/firebasejs/11.0.2';
   const[{initializeApp},A,F]=await Promise.all([import(SDK+'/firebase-app.js'),import(SDK+'/firebase-auth.js'),import(SDK+'/firebase-firestore.js')]);
   const app=initializeApp(cfg),auth=A.getAuth(app),db=F.initializeFirestore(app,{ignoreUndefinedProperties:true});
-  const prov=new A.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
   let unsub=[],last=null,cbData=null;
-  const signe=d=>({...d,par:USER?.email||'',le:new Date().toISOString()});
+  const signe=d=>({...d,par:EDIT?'admin':'joueur',le:new Date().toISOString()});
   const T=id=>F.doc(db,'tournois',id);
   return{mode:'firebase',
-    onUser(cb){A.getRedirectResult(auth).catch(()=>{});A.onAuthStateChanged(auth,u=>cb(u?{email:(u.email||'').toLowerCase(),nom:u.displayName||u.email}:null))},
-    async login(){try{await A.signInWithPopup(auth,prov)}catch(e){
-      if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(e.code))return A.signInWithRedirect(auth,prov);
-      if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')throw e}},
-    logout(){unsub.forEach(f=>f());unsub=[];return A.signOut(auth)},
+    // Connexion anonyme automatique : personne ne tape de courriel.
+    onUser(cb){A.onAuthStateChanged(auth,u=>{if(u)cb({uid:u.uid});else A.signInAnonymously(auth).catch(e=>cb(null,e))})},
+    // Le code admin est vérifié par les règles Firestore (comparé à config/acces.code, illisible depuis l'app).
+    claimAdmin(code){return F.setDoc(F.doc(db,'admins',USER.uid),{code,le:new Date().toISOString()})},
+    dropAdmin(){return F.deleteDoc(F.doc(db,'admins',USER.uid))},
     listen(cb,err){
-      cbData=cb;const st={acces:null,joueurs:null,tournois:null};
-      const push=()=>{if(st.acces&&st.joueurs&&st.tournois){last={...st};cb(last)}};
+      cbData=cb;const st={admin:null,joueurs:null,tournois:null};
+      const push=()=>{if(st.admin!==null&&st.joueurs&&st.tournois){last={...st};cb(last)}};
       unsub.forEach(f=>f());
       unsub=[
-        F.onSnapshot(F.doc(db,'config','acces'),d=>{st.acces=d.data()||{};push()},err),
+        F.onSnapshot(F.doc(db,'admins',USER.uid),d=>{st.admin=d.exists();push()},err),
         F.onSnapshot(F.collection(db,'joueurs'),q=>{st.joueurs=q.docs.map(d=>({id:d.id,n:'?',c:'#8a8f98',...d.data()}));push()},err),
         F.onSnapshot(F.collection(db,'tournois'),q=>{st.tournois=q.docs.map(d=>fromDb(d.id,d.data()));push()},err)];
     },
@@ -650,15 +648,13 @@ function renderGate(){
   ['home','roster','setup','play','tabs','acct','importer'].forEach(i=>$(i).hidden=true);$('back').hidden=true;
   $('tname').textContent='Motive Ping Pong Club';$('tname').contentEditable='false';$('sub').textContent='';
   const g=$('gate');g.hidden=false;
-  const G='<svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg>';
-  g.innerHTML=GATE==='login'?`<h2>Connexion</h2><p>Connecte-toi pour voir les tournois et les scores en direct.</p><button type="button" class="google" data-act="login">${G}Se connecter avec Google</button>`
-    :GATE==='denied'?`<h2>Accès refusé</h2><p>L’adresse <strong>${esc(USER?.email||'')}</strong> n’est pas sur la liste.<br>Demande à un organisateur de l’ajouter.</p><button type="button" data-act="logout">Changer de compte</button>`
-    :GATE==='error'?`<h2>Connexion impossible</h2><p>Le service de partage ne répond pas. Vérifie la connexion internet, puis recharge la page.</p><button type="button" onclick="location.reload()">Recharger</button>`
+  g.innerHTML=GATE==='error'?`<h2>Connexion impossible</h2><p>Le service de partage ne répond pas. Vérifie la connexion internet, puis recharge la page.</p><button type="button" onclick="location.reload()">Recharger</button>`
     :'<p>Chargement…</p>';
 }
 function renderAcct(){
   const a=$('acct');a.hidden=!(store.mode==='firebase'&&USER&&!S);
-  if(!a.hidden)a.innerHTML=`Connecté : ${esc(USER.email)} · ${EDIT?'éditeur':'lecture seule'} <button type="button" data-act="logout">Se déconnecter</button>`;
+  if(!a.hidden)a.innerHTML=EDIT?`Mode admin activé sur cet appareil <button type="button" data-act="unadmin">Quitter le mode admin</button>`
+    :`Tout le monde peut entrer les scores. <button type="button" data-act="admin">Mode admin</button>`;
   const im=$('importer'),loc=localData();
   im.hidden=!(store.mode==='firebase'&&EDIT&&!S&&loc&&!localStorage.getItem('pp-envoye'));
   if(!im.hidden)im.innerHTML=`<p>Ce téléphone contient ${plur(loc.list.length,'tournoi')} et ${plur(loc.roster.length,'joueur')} enregistrés avant le partage.</p><div class="acts"><button type="button" data-act="impno">Ignorer</button><button type="button" class="primary" data-act="impok">Les envoyer dans l’espace partagé</button></div>`;
@@ -673,8 +669,7 @@ async function importLocal(){
   catch(e){console.error(e);toast('Échec de l’envoi. Réessaie.')}
 }
 function onData(d){
-  const ed=(d.acces.editeurs||[]).map(x=>String(x).replace(/\s/g,'').toLowerCase());
-  EDIT=!!USER&&ed.includes(USER.email);
+  EDIT=!!d.admin;
   DB.roster=d.joueurs;DB.list=[...d.tournois].sort((a,b)=>(b.created||0)-(a.created||0));
   GATE=null;
   if(!READY){READY=true;route();return}
@@ -687,7 +682,7 @@ function render(){
   $('gate').hidden=true;renderAcct();
   $('home').hidden=!!S||VIEW!=='home';$('roster').hidden=!!S||VIEW!=='roster';$('tabs').hidden=!!S;$('back').hidden=!S;
   document.querySelectorAll('[data-tab]').forEach(a=>a.dataset.tab===VIEW?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  if(!S){$('setup').hidden=$('play').hidden=true;VIEW==='roster'?renderRoster():renderHome();save();return}
+  if(!S){$('tname').contentEditable='false';$('tname').removeAttribute('role');$('setup').hidden=$('play').hidden=true;VIEW==='roster'?renderRoster():renderHome();save();return}
   document.title=S.name;
   $('tname').contentEditable=EDIT?'plaintext-only':'false';EDIT?$('tname').setAttribute('role','textbox'):$('tname').removeAttribute('role');
   if(document.activeElement!==$('tname'))$('tname').textContent=S.name;
@@ -871,9 +866,16 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&modal)close()});
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
-  if(d.act==='login'){persist(store.login());return}
-  if(d.act==='logout'){location.hash='';READY=false;persist(store.logout());return}
-  if(!EDIT&&!['copy','close'].includes(d.act))return;
+  if(d.m&&!b.disabled){openScore(d.m);return}
+  if(d.st&&modal){
+    const k=d.st[0],up=d.st[1]==='+';
+    modal[k]=Math.max(0,Math.min(need(),modal[k]+(up?1:-1)));drawScore();return;
+  }
+  if(d.act==='admin'){openAdmin();return}
+  if(d.act==='adminok'){const c=$('acode').value.trim();if(!c)return;b.disabled=true;
+    store.claimAdmin(c).then(()=>{close();toast('Mode admin activé')},e=>{b.disabled=false;$('derr').textContent=e&&e.code==='permission-denied'?'Code incorrect.':'Échec. Vérifie la connexion.'});return}
+  if(d.act==='unadmin'){persist(store.dropAdmin());return}
+  if(!EDIT&&!['copy','close','ok','clear'].includes(d.act))return;
   if(d.pick){const rs=d.pick==='*'?[...DB.roster]:DB.roster.filter(r=>r.id===d.pick);edit(()=>{rs.forEach(addToT);S.sample=false});return}
   if(d.r){editPlayer(d.r);return}
   if(d.col&&modal){modal.n=$('rname').value;modal.c=d.col;drawPlayer();return}
@@ -882,11 +884,6 @@ document.addEventListener('click',e=>{
   if(d.bo){const v=+d.bo;edit(()=>{S.bestOf=v});return}
   if(d.ng){const v=+d.ng;edit(()=>{S.nGroups=v});return}
   if(d.nq){const v=+d.nq;edit(()=>{S.nQual=v});return}
-  if(d.m&&!b.disabled){openScore(d.m);return}
-  if(d.st&&modal){
-    const k=d.st[0],up=d.st[1]==='+';
-    modal[k]=Math.max(0,Math.min(need(),modal[k]+(up?1:-1)));drawScore();return;
-  }
   switch(d.act){
     case'clearp':edit(()=>{S.players=[];S.sample=false});$('pinput').focus();break;
     case'impok':importLocal();break;
@@ -916,13 +913,13 @@ document.addEventListener('click',e=>{
     case'dodel':{const t=S;DB.list=DB.list.filter(x=>x!==t);close();persist(store.delT(t.id));save();location.hash='';break}
     case'doreset':close();edit(()=>{S.started=false;S.matches=[];S.rounds=0;S.groups=[];S.ko=[];S.koR=0;S.koKey=null});break;
     case'close':close();break;
-    case'clear':{const id=modal.id;close();edit(()=>{const m=findM(id);if(m){m.sa=m.sb=m.w=null;recompute()}});break}
+    case'clear':{const id=modal.id;close();edit(()=>{const m=findM(id);if(m){m.sa=m.sb=m.w=null;recompute()}},true);break}
     case'ok':{
       const m=findM(modal.id),a=modal.a,bb=modal.b,n=need();
       if(!((a===n&&bb<n)||(bb===n&&a<n))){$('derr').textContent='Un joueur doit avoir exactement '+n+(n>1?' sets':' set')+', l’autre moins.';return}
       const id=m.id,pa=m.a,pb=m.b;close();
       // Ne rien écrire si, entre-temps, ce match a changé de joueurs (score corrigé ailleurs).
-      edit(()=>{const x=findM(id);if(!x||x.a!==pa||x.b!==pb)return;x.sa=a;x.sb=bb;x.w=a>bb?x.a:x.b;recompute()});break;
+      edit(()=>{const x=findM(id);if(!x||x.a!==pa||x.b!==pb)return;x.sa=a;x.sb=bb;x.w=a>bb?x.a:x.b;recompute()},true);break;
     }
     case'copy':
       navigator.clipboard.writeText(resultsText()).then(()=>toast('Résultats copiés'),()=>toast('Copie refusée par le navigateur'));
@@ -930,6 +927,12 @@ document.addEventListener('click',e=>{
   }
 });
 
+function openAdmin(){
+  modal={admin:true};
+  $('dlg').innerHTML=`<h2>Mode admin</h2><p style="margin:0 0 12px">Le mode admin permet de créer et supprimer des tournois et de gérer les joueurs. Entre le code du club.</p><form id="aform" autocomplete="off"><input id="acode" class="field" type="password" aria-label="Code admin" placeholder="Code admin"><p id="derr" role="alert"></p><div class="acts"><button type="button" data-act="close">Annuler</button><button type="submit" class="primary" data-act="adminok">Valider</button></div></form>`;
+  $('ov').hidden=false;$('acode').focus();
+  $('aform').addEventListener('submit',e=>e.preventDefault());
+}
 addEventListener('hashchange',route);
 const CFG=window.FIREBASE_CONFIG;
 if(CFG&&!new URLSearchParams(location.search).has('local')){
@@ -938,7 +941,7 @@ if(CFG&&!new URLSearchParams(location.search).has('local')){
     store=st;
     st.onUser(u=>{
       USER=u;READY=false;
-      if(!u){GATE='login';render();return}
+      if(!u){GATE='error';render();return}
       GATE='loading';render();
       st.listen(onData,e=>{console.error(e);GATE=e&&e.code==='permission-denied'?'denied':'error';READY=false;render()});
     });

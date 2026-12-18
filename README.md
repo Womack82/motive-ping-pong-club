@@ -25,24 +25,23 @@ Ouvre l'adresse ci-dessus, ou `index.html` dans un navigateur. Le site est publi
 ## Deux modes
 
 - **Mode local** (tant que `firebase-config.js` vaut `null`) : les données restent dans le navigateur (`localStorage`) du téléphone où on les entre, sans connexion ni partage. Avec `?local` dans l'adresse, on force ce mode.
-- **Mode partagé** (Firebase) : connexion Google, tournois, joueurs et scores communs à tous et mis à jour en direct. Les **éditeurs** créent les tournois et entrent les scores, les **lecteurs** suivent. Plusieurs éditeurs peuvent entrer des scores en même temps sur des tables différentes : chaque enregistrement rejoue la modification sur la dernière version du tournoi (transaction Firestore), donc aucun score n'en écrase un autre.
+- **Mode partagé** (Firebase) : tournois, joueurs et scores communs à tous et mis à jour en direct, **sans courriel ni connexion** (chaque appareil se connecte en anonyme, tout seul). **Tout le monde** peut entrer les scores des parties. Le **mode admin** (créer, régler, supprimer les tournois, gérer les joueurs) s'active sur un appareil en tapant une fois le **code du club**. Plusieurs personnes peuvent entrer des scores en même temps sur des tables différentes : chaque enregistrement rejoue la modification sur la dernière version du tournoi (transaction Firestore), donc aucun score n'en écrase un autre.
 
 ## Passer en mode partagé (une fois)
 
-1. **Projet Firebase** : https://console.firebase.google.com → Ajouter un projet `tennis-table-tournament` (sans Analytics). Un projet à part de Poky Pouky, pour ne pas mélanger les joueurs.
-2. **Authentication** → Commencer → fournisseur **Google** → activer. Puis Authentication → Paramètres → **Domaines autorisés** → ajouter `womack82.github.io`.
+1. **Projet Firebase** : https://console.firebase.google.com → Ajouter un projet (sans Analytics). Un projet à part de Poky Pouky, pour ne pas mélanger les joueurs.
+2. **Authentication** → Commencer → Méthode de connexion → fournisseur **Anonyme** → activer.
 3. **Firestore Database** → Créer (mode production, région `northamerica-northeast1`).
 4. **Règles** : Firestore → Règles → coller le contenu de `firestore.rules` → Publier.
    (Ou automatiquement : secret GitHub `FIREBASE_SERVICE_ACCOUNT`, comme pour Poky Pouky ; le workflow `Règles Firestore` les déploie à chaque changement.)
-5. **Accès** : dans Firestore, créer la collection `config`, document `acces` :
-   - `editeurs` (array) : les courriels qui créent les tournois et entrent les scores
-   - `lecteurs` (array) : les courriels qui consultent seulement ; `*` = tout compte Google connecté
-   Ce document ne s'édite que dans la console (les règles refusent toute écriture depuis l'app).
+5. **Code du club** : Firestore → Données → Commencer une collection `config`, document `acces`, un champ `code` (string) = le code admin. Choisir un code long et difficile à deviner.
+   Il ne se lit ni ne s'écrit depuis l'app. **Le changer retire le mode admin à tous les appareils** (il faudra retaper le nouveau code).
 6. **Application Web** : Paramètres du projet → Vos applications → `</>` → copier l'objet `firebaseConfig` dans `firebase-config.js` à la place de `null` (`window.FIREBASE_CONFIG = { … };`). Cette config est publique par conception : la sécurité vient des règles.
-7. Push sur `main` : GitHub Pages sert la nouvelle version. À la première connexion d'un éditeur, l'app propose d'**envoyer dans l'espace partagé** les tournois et joueurs déjà enregistrés sur ce téléphone.
+7. Push sur `main` : GitHub Pages sert la nouvelle version. En bas de l'accueil, **Mode admin** → taper le code. Une fois admin, l'app propose d'**envoyer dans l'espace partagé** les tournois et joueurs déjà enregistrés sur ce téléphone.
 
 ## Modèle Firestore
 
-- `config/acces` = {lecteurs: [], editeurs: []} (console seulement)
+- `config/acces` = {code: "…"} : le code du club (console seulement, illisible depuis l'app)
+- `admins/<uid>` = {code, le} : un appareil en mode admin ; valable tant que son code est celui de `config/acces`
 - `joueurs/<id>` = {n: nom, c: couleur de la raquette}
 - `tournois/<id>` = le tournoi entier : réglages, joueurs (`rid` = id dans `joueurs`), matchs et scores, `par` et `le` (dernière modification). Les poules sont stockées en `[{ids: […]}]` (Firestore refuse les listes dans une liste).
