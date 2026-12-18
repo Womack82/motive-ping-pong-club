@@ -1063,7 +1063,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.21',VDATE='2026-12-18';
+const VERSION='1.22',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1171,7 +1171,7 @@ function card(m){
   };
   const todo=play&&m.w==null;
   if(m.bye&&m.w!=null)return `<button type="button" class="m bye" disabled><span class="p"><span>${nm(m.w)}</span><small>${T('exempt','bye')}</small></span></button>`;
-  return `<button type="button" class="m${todo?' todo':''}${m.w!=null&&!m.bye?' done':''}" data-m="${m.id}" ${play?'':'disabled'}>${todo?`<span class="hint">${T('Entrer le score','Enter score')}</span>`:''}${row(m.a,m.sa)}${row(m.b,m.sb)}${ptsTxt(m)?`<small class="pts">${ptsTxt(m)}</small>`:''}</button>`;
+  return `<button type="button" class="m${todo?' todo':''}${m.w!=null&&!m.bye?' done':''}" data-m="${m.id}" ${play?'':'disabled'}>${todo?`<span class="hint">${T('Entrer le score','Enter score')}</span>`:''}${row(m.a,m.sa)}${row(m.b,m.sb)}</button>`;
 }
 // Tableau horizontal relié par des traits (maquette I) : le match i du tour r+1 reçoit les gagnants des matchs 2i et 2i+1.
 function bracketHtml(ms,R){
@@ -1198,7 +1198,7 @@ function roundsHtml(ms,ids){
     const rm=ms.filter(m=>m.r===r);
     const inm=new Set(rm.flatMap(m=>[m.a,m.b]));
     const rest=ids.filter(id=>!inm.has(id)).map(id=>esc(pn(id)));
-    h+=`<div class="round"><h3>${T('Tour','Round')} ${r+1}</h3>${rest.length?`<p class="rest">${T('Au repos : ','Resting: ')}${rest.join(', ')}</p>`:''}${rm.map(m=>`<button type="button" class="rm${m.w==null?' todo':''}" data-m="${m.id}"${m.ff?' disabled':''}><span class="${m.w===m.a?'won':''}">${nm(m.a)}</span><span class="sc${m.ff?' ff':''}">${m.ff?T('forfait','forfeit'):m.w==null?'–':m.sa+'–'+m.sb}</span><span class="${m.w===m.b?'won':''}">${nm(m.b)}</span>${ptsTxt(m)?`<small class="pts">${ptsTxt(m)}</small>`:''}</button>`).join('')}</div>`;
+    h+=`<div class="round"><h3>${T('Tour','Round')} ${r+1}</h3>${rest.length?`<p class="rest">${T('Au repos : ','Resting: ')}${rest.join(', ')}</p>`:''}${rm.map(m=>`<button type="button" class="rm${m.w==null?' todo':''}" data-m="${m.id}"${m.ff?' disabled':''}><span class="${m.w===m.a?'won':''}">${nm(m.a)}</span><span class="sc${m.ff?' ff':''}">${m.ff?T('forfait','forfeit'):m.w==null?'–':m.sa+'–'+m.sb}</span><span class="${m.w===m.b?'won':''}">${nm(m.b)}</span></button>`).join('')}</div>`;
   }
   return h;
 }
