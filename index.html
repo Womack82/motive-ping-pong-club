@@ -496,6 +496,13 @@ body[data-v=home] #tname{max-width:calc(100% - 150px)}
 .tpast{padding:12px 14px}.tpast .tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;opacity:1;font-size:inherit}
 .tpast .tt b{flex:none;font-size:17px;font-weight:700}.tpast .tt small{font-size:14px;color:var(--mute)}
 .tpast .tw{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:1;font-size:14px;font-weight:700;color:var(--ink);padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.72)}
+.tprep{border-radius:22px;padding:16px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(90,50,140,.14)}
+.tprep>a{display:grid;grid-template-columns:auto 1fr;column-gap:12px;text-decoration:none;color:var(--ink)}.tprep>a>.rk{margin:2px 0 0;transform:rotate(-16deg)}
+.tprep .tt{display:flex;flex-direction:column;min-width:0}.tprep .tt small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#6C4CF5}.tprep .tt b{font-size:19px;font-weight:800;overflow-wrap:anywhere}
+.tprep .chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tprep .chip{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.8);color:#4A3F66;white-space:nowrap}
+.tprep .who{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}.tprep .who b{font-size:14px;font-weight:700}.tprep .av+b{margin-left:auto}
+.tprep .av{display:inline-flex;align-items:center}.tprep .av i{width:22px;height:22px;border-radius:50%;border:2px solid #fff;margin-left:-7px}.tprep .av i:first-child{margin-left:0}.tprep .av em{font-style:normal;font-size:13px;font-weight:700;margin-left:5px;color:#4A3F66}
+.tprep>button{width:100%;margin:14px 0 0}.tprep .tin{margin-top:14px;padding:11px;border-radius:999px;text-align:center;font-weight:700;background:#DDF5E8;color:#1F7A4D}
 .trow:hover,.feat:hover{background:rgba(255,255,255,.75)}
 /* Roue des réglages */
 .gear{position:absolute;top:12px;right:16px;width:44px;height:44px;padding:0;display:grid;place-items:center;z-index:3}
@@ -1046,8 +1053,13 @@ function renderHome(){
       const stage=isPE()?(S.ko.length?T('Phase finale','Knockout stage'):T('Poules','Groups')):S.format==='rr'?T('Poule','Round robin'):(()=>{const r=Math.min(...S.matches.filter(m=>m.w==null&&!m.bye).map(m=>m.r));return isFinite(r)?koName(r,S.rounds):T('Élimination','Knockout')})();
       const left=n-d,line=left===1?T('Dernier match à jouer','One match left to play'):pl(left,'match restant','match left','matchs restants','matches left');
       return{t,st,html:`<a class="feat" href="#t/${esc(t.id)}"><svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(108,76,245,.15)" stroke-width="9"/><circle cx="37" cy="37" r="30" fill="none" stroke="#6C4CF5" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 37 37)"/><text x="37" y="42" text-anchor="middle" font-family="Outfit" font-weight="800" font-size="${String(d+'/'+n).length>5?14:17}" fill="#2A1E4A">${d}/${n}</text></svg><span class="tx"><small>${stage} · ${T('en cours','in progress')}</small><b>${lock(t)}${esc(t.name)}</b><span>${line}</span></span></a>`}}
-    if(st==='prep'){const mine=m0&&t.players.some(p=>p.rid===m0.id);
-      return{t,st,html:`<a class="trow" href="#t/${esc(t.id)}">${racket('#6C4CF5',34)}<b>${lock(t)}${esc(t.name)}</b><span>${mine?'✓ '+T('inscrit','signed up'):pl(t.players.length,'inscrit','player','inscrits','players')}</span></a>`}}
+    if(st==='prep'){const mine=m0&&t.players.some(p=>p.rid===m0.id),n=t.players.length;
+      // Carte détaillée : formule, réglages, premiers inscrits, bouton d'inscription.
+      const ic=t.format==='elim'?'🏆':t.format==='rr'?'🔄':'🧩';
+      const chips=[ic+' '+fmtName(),...(t.format==='pe'?[pl(t.nGroups||2,'poule','group')]:[]),T('Meilleur des 3 sets','Best of 3 sets')];
+      const av=t.players.slice(0,5).map(p=>`<i style="background:${esc(pcol(p.id))}"></i>`).join('')+(n>5?`<em>+${n-5}</em>`:'');
+      const act=!shared()?'':mine?`<div class="tin">✓ ${T('Tu es inscrit','You’re signed up')}</div>`:`<button type="button" class="primary" data-hjoin="${esc(t.id)}">${T('S’inscrire','Sign up')}</button>`;
+      return{t,st,html:`<div class="tprep"><a href="#t/${esc(t.id)}">${racket('#6C4CF5',40)}<span class="tt"><small>${T('Inscriptions ouvertes','Open for sign-up')}</small><b>${lock(t)}${esc(t.name)}</b></span><span class="chips">${chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</span><span class="who">${n?`<span class="av">${av}</span>`:''}<b>${n?pl(n,'inscrit','player','inscrits','players'):T('Aucun inscrit pour l’instant','No one signed up yet')}</b></span></a>${act}</div>`}}
     const dd=t.created?new Date(t.created):null,dt=dd?dd.toLocaleDateString(LOC(),dd.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'}):'';
     return{t,st,html:`<a class="trow tpast" href="#t/${esc(t.id)}">${racket(pcol(c),34)}<span class="tt"><b>${lock(t)}${esc(t.name)}</b><small>${dt?esc(dt)+' · ':''}${pl(t.players.length,'joueur','player','joueurs','players')}</small></span><span class="tw" aria-label="${T('Vainqueur','Winner')} : ${esc(pn(c))}">🏆 ${esc(pn(c))}</span></a>`};
   }));
@@ -1426,7 +1438,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.40',VDATE='2026-12-18';
+const VERSION='1.41',VDATE='2026-12-18';
 // Mise à jour automatique : GitHub Pages laisse le navigateur garder l'ancienne page ~10 min.
 // On relit la page en ligne sans cache ; si elle porte une version plus récente, on recharge dès que rien n'est en cours.
 const UPD={v:null};
@@ -1874,6 +1886,9 @@ document.addEventListener('click',e=>{
   if(d.claim){const r=DB.roster.find(x=>x.id===d.claim);if(r&&!r.uid&&USER&&!USER.anon&&!me()){r.uid=USER.uid;persist(store.putP(r));toast(T('Profil associé : ','Profile linked: ')+r.n);editPlayer(r.id)}return}
   if(d.act==='pedit'){if(PID)editPlayer(PID);return}
   if(d.sf){SFILT=d.sf;render();listIn('pbody');return}
+  if(d.hjoin){const t=DB.list.find(x=>x.id===d.hjoin),m=me();if(!t||t.started)return;if(!m){location.hash='#t/'+t.id;return}const rid=m.id;
+    const fn=()=>{if(S.started||S.players.some(p=>p.rid===rid))return;const r=DB.roster.find(x=>x.id===rid);S.players.push({id:'r'+rid,n:r?r.n:m.n,rid})};
+    withT(t,fn);render();saveT(t.id,fn);toast(T('Tu es inscrit','You’re signed up'));return}
   if((d.act==='join'||d.act==='leave')&&S&&!S.started){const m=me();if(!m)return;const rid=m.id,on=d.act==='join';
     const fn=()=>{if(S.started)return;if(on){if(!S.players.some(p=>p.rid===rid)){const r=DB.roster.find(x=>x.id===rid);S.players.push({id:'r'+rid,n:r?r.n:m.n,rid})}}else S.players=S.players.filter(p=>p.rid!==rid)};
     fn();render();saveT(S.id,fn);toast(on?T('Tu es inscrit','You’re signed up'):T('Inscription annulée','Sign-up withdrawn'));return}
