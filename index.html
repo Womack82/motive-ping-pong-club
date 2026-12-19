@@ -403,7 +403,7 @@ button.danger,button.danger:hover{color:#D7263D;background:rgba(215,38,61,.07);b
 .champ.enter{animation:cpop .7s cubic-bezier(.2,1.5,.4,1) both}.champ.enter .crown{animation:cdrop .8s .35s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes cpop{0%{transform:scale(.85);opacity:0}100%{transform:none;opacity:1}}
 @keyframes cdrop{0%{transform:translate(-52%,-40px) rotate(-30deg);opacity:0}100%{transform:translateX(-52%) rotate(14deg);opacity:1}}
-.confetti{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}.confetti i{position:absolute;display:block;will-change:transform,opacity}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden;contain:strict}.confetti i{position:absolute;display:block;will-change:transform,opacity}
 @media (prefers-reduced-motion:reduce){.champ::after,.champ.enter,.champ.enter .crown{animation:none}}
 .aw .at{color:#6C4CF5}
 tr.top td:first-child,tr.q td:first-child{color:#6C4CF5}
@@ -1438,7 +1438,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.41',VDATE='2026-12-18';
+const VERSION='1.42',VDATE='2026-12-18';
 // Mise à jour automatique : GitHub Pages laisse le navigateur garder l'ancienne page ~10 min.
 // On relit la page en ligne sans cache ; si elle porte une version plus récente, on recharge dès que rien n'est en cours.
 const UPD={v:null};
@@ -1574,7 +1574,9 @@ function champFx(c,force){
   if(seen&&!force)return;try{localStorage.setItem(k,'1')}catch(e){}
   if(calm())return;
   const el=$('champcard');if(el){el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter')}
-  confetti(['#6C4CF5','#FF6B8B','#FFD166','#5BD1A5','#fff',pcol(c)]);
+  // On attend que la page, la carte et les récompenses aient fini d'apparaître, puis une image libre.
+  const cols=['#6C4CF5','#FF6B8B','#FFD166','#5BD1A5','#fff',pcol(c)];
+  setTimeout(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if($('champcard'))confetti(cols)})),550);
 }
 // Confettis animés par le navigateur (Web Animations) : la trajectoire est calculée d'avance,
 // le téléphone n'a plus rien à dessiner image par image, donc ça reste fluide même s'il est occupé.
@@ -1583,16 +1585,18 @@ function confetti(cols){
   const W=innerWidth,H=innerHeight,cr=$('champcard')?.getBoundingClientRect();
   const ox=cr&&cr.bottom>0&&cr.top<H?cr.left+cr.width/2:W/2,oy=cr&&cr.bottom>0&&cr.top<H?cr.top+cr.height*.35:H*.35;
   let end=0;
-  for(let i=0;i<90;i++){
+  const frag=document.createDocumentFragment(),anims=[];
+  for(let i=0;i<60;i++){
     const el=document.createElement('i'),sz=6+Math.random()*6,round=Math.random()<.3;
-    el.style.cssText=`left:${ox+(Math.random()-.5)*Math.min(W*.5,260)}px;top:${oy}px;width:${sz}px;height:${round?sz:sz/2}px;background:${cols[i%cols.length]};border-radius:${round?'50%':'1px'}`;
-    box.appendChild(el);
+    el.style.cssText=`left:${ox+(Math.random()-.5)*Math.min(W*.5,260)}px;top:${oy}px;width:${sz}px;height:${round?sz:sz/2}px;background:${cols[i%cols.length]};border-radius:${round?'50%':'1px'};opacity:0`;
+    frag.appendChild(el);
     const vx=(Math.random()-.5)*900,vy=-(420+Math.random()*620),g=1500,D=2.2+Math.random()*1,r0=Math.random()*360,vr=(Math.random()-.5)*900,fl=4+Math.random()*6;
     const kf=[];for(let j=0;j<=12;j++){const t=D*j/12,x=vx*t*Math.exp(-.6*t),y=vy*t+g*t*t/2*(1-.25*Math.min(t,2)/2);
       kf.push({transform:`translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) rotate(${(r0+vr*t).toFixed(0)}deg) scaleY(${Math.cos(t*fl).toFixed(2)})`,opacity:j<8?1:Math.max(0,1-(j-8)/4)})}
-    const delay=250+Math.random()*120;end=Math.max(end,delay+D*1000);
-    el.animate(kf,{duration:D*1000,delay,easing:'linear',fill:'both'});
+    const delay=Math.random()*120;end=Math.max(end,delay+D*1000);
+    anims.push([el,kf,{duration:D*1000,delay,easing:'linear',fill:'forwards'}]);
   }
+  box.appendChild(frag);anims.forEach(([el,kf,o])=>el.animate(kf,o));
   setTimeout(()=>box.remove(),end+100);
 }
 function card(m){
