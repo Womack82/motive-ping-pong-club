@@ -493,6 +493,9 @@ body[data-v=home] #tname{max-width:calc(100% - 150px)}
 .hlist{gap:8px}
 .trow{display:flex;align-items:center;gap:12px;border-radius:18px;padding:8px 14px;min-height:56px;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(90,50,140,.14)}
 .trow .rk{margin:0;transform:rotate(-16deg)}.trow b{flex:1;min-width:0;font-weight:600;font-size:16px;overflow-wrap:anywhere}.trow span{font-size:14px;opacity:.7;text-align:right}
+.tpast{padding:12px 14px}.tpast .tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;opacity:1;font-size:inherit}
+.tpast .tt b{flex:none;font-size:17px;font-weight:700}.tpast .tt small{font-size:14px;color:var(--mute)}
+.tpast .tw{flex:none;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:1;font-size:14px;font-weight:700;color:var(--ink);padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.72)}
 .trow:hover,.feat:hover{background:rgba(255,255,255,.75)}
 /* Roue des réglages */
 .gear{position:absolute;top:12px;right:16px;width:44px;height:44px;padding:0;display:grid;place-items:center;z-index:3}
@@ -1045,7 +1048,8 @@ function renderHome(){
       return{t,st,html:`<a class="feat" href="#t/${esc(t.id)}"><svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(108,76,245,.15)" stroke-width="9"/><circle cx="37" cy="37" r="30" fill="none" stroke="#6C4CF5" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 37 37)"/><text x="37" y="42" text-anchor="middle" font-family="Outfit" font-weight="800" font-size="${String(d+'/'+n).length>5?14:17}" fill="#2A1E4A">${d}/${n}</text></svg><span class="tx"><small>${stage} · ${T('en cours','in progress')}</small><b>${lock(t)}${esc(t.name)}</b><span>${line}</span></span></a>`}}
     if(st==='prep'){const mine=m0&&t.players.some(p=>p.rid===m0.id);
       return{t,st,html:`<a class="trow" href="#t/${esc(t.id)}">${racket('#6C4CF5',34)}<b>${lock(t)}${esc(t.name)}</b><span>${mine?'✓ '+T('inscrit','signed up'):pl(t.players.length,'inscrit','player','inscrits','players')}</span></a>`}}
-    return{t,st,html:`<a class="trow" href="#t/${esc(t.id)}">${racket(pcol(c),34)}<b>${lock(t)}${esc(t.name)}</b><span>${T(esc(pn(c))+' gagne',esc(pn(c))+' wins')}</span></a>`};
+    const dd=t.created?new Date(t.created):null,dt=dd?dd.toLocaleDateString(LOC(),dd.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'}):'';
+    return{t,st,html:`<a class="trow tpast" href="#t/${esc(t.id)}">${racket(pcol(c),34)}<span class="tt"><b>${lock(t)}${esc(t.name)}</b><small>${dt?esc(dt)+' · ':''}${pl(t.players.length,'joueur','player','joueurs','players')}</small></span><span class="tw" aria-label="${T('Vainqueur','Winner')} : ${esc(pn(c))}">🏆 ${esc(pn(c))}</span></a>`};
   }));
   $('sub').textContent='';
   const nm0=m0?m0.n:USER&&!USER.anon&&USER.nom?USER.nom.split(' ')[0]:'';
@@ -1422,7 +1426,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.38',VDATE='2026-12-18';
+const VERSION='1.39',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
