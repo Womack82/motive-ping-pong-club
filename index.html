@@ -1056,7 +1056,7 @@ function renderHome(){
     if(st==='prep'){const mine=m0&&t.players.some(p=>p.rid===m0.id),n=t.players.length;
       // Carte détaillée : formule, réglages, premiers inscrits, bouton d'inscription.
       const ic=t.format==='elim'?'🏆':t.format==='rr'?'🔄':'🧩';
-      const chips=[ic+' '+fmtName(),...(t.format==='pe'?[pl(t.nGroups||2,'poule','group')]:[]),T('Meilleur des 3 sets','Best of 3 sets')];
+      const chips=[ic+' '+fmtName(),T('Meilleur des 3 sets','Best of 3 sets')];
       const av=t.players.slice(0,5).map(p=>`<i style="background:${esc(pcol(p.id))}"></i>`).join('')+(n>5?`<em>+${n-5}</em>`:'');
       const act=!shared()?'':mine?`<div class="tin">✓ ${T('Tu es inscrit','You’re signed up')}</div>`:`<button type="button" class="primary" data-hjoin="${esc(t.id)}">${T('S’inscrire','Sign up')}</button>`;
       return{t,st,html:`<div class="tprep"><a href="#t/${esc(t.id)}">${racket('#6C4CF5',40)}<span class="tt"><small>${T('Inscriptions ouvertes','Open for sign-up')}</small><b>${lock(t)}${esc(t.name)}</b></span><span class="chips">${chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</span><span class="who">${n?`<span class="av">${av}</span>`:''}<b>${n?pl(n,'inscrit','player','inscrits','players'):T('Aucun inscrit pour l’instant','No one signed up yet')}</b></span></a>${act}</div>`}}
@@ -1438,7 +1438,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.42',VDATE='2026-12-18';
+const VERSION='1.43',VDATE='2026-12-18';
 // Mise à jour automatique : GitHub Pages laisse le navigateur garder l'ancienne page ~10 min.
 // On relit la page en ligne sans cache ; si elle porte une version plus récente, on recharge dès que rien n'est en cours.
 const UPD={v:null};
