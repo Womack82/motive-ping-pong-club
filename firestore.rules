@@ -50,7 +50,7 @@ service cloud.firestore {
     }
 
     // Matchs amicaux : { a, b: id des joueurs, sa, sb: sets, d: points des sets en texte « 21-15 », at: date, par: uid }.
-    // Toute personne connectée en enregistre un (au meilleur de 3 sets) ; seul l'admin le corrige ou le supprime.
+    // Toute personne connectée en enregistre un (en 1 set gagnant ou en 2 sets gagnants) ; seul l'admin le corrige ou le supprime.
     match /amicaux/{id} {
       allow read: if connecte();
       allow create: if admin() || connecte()
@@ -59,11 +59,34 @@ service cloud.firestore {
         && request.resource.data.a != request.resource.data.b
         && request.resource.data.sa is int && request.resource.data.sb is int
         && ((request.resource.data.sa == 2 && request.resource.data.sb < 2)
-            || (request.resource.data.sb == 2 && request.resource.data.sa < 2))
+            || (request.resource.data.sb == 2 && request.resource.data.sa < 2)
+            || (request.resource.data.sa == 1 && request.resource.data.sb == 0)
+            || (request.resource.data.sb == 1 && request.resource.data.sa == 0))
         && request.resource.data.d is list && request.resource.data.d.size() <= 3
         && request.resource.data.at is number
         && request.resource.data.par == request.auth.uid;
       allow update, delete: if admin();
+    }
+
+    // Défis : { de: joueur qui défie, a: joueur défié, bo: 1 ou 3, at: date, st: 'att' | 'ok' | 'non', par: uid }.
+    // On défie avec son propre profil ; seul le joueur défié accepte ou refuse ;
+    // chacun des deux joueurs (ou l'admin) peut retirer le défi.
+    function uidJoueur(id) { return get(/databases/$(db)/documents/joueurs/$(id)).data.get('uid', ''); }
+    match /defis/{id} {
+      allow read: if connecte();
+      allow create: if compte()
+        && request.resource.data.keys().hasOnly(['de', 'a', 'bo', 'at', 'st', 'par'])
+        && request.resource.data.de is string && request.resource.data.a is string
+        && request.resource.data.de != request.resource.data.a
+        && request.resource.data.bo in [1, 3] && request.resource.data.at is number
+        && request.resource.data.st == 'att' && request.resource.data.par == request.auth.uid
+        && uidJoueur(request.resource.data.de) == request.auth.uid;
+      allow update: if compte() && resource.data.st == 'att'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st'])
+        && request.resource.data.st in ['ok', 'non']
+        && uidJoueur(resource.data.a) == request.auth.uid;
+      allow delete: if admin() || (compte()
+        && (uidJoueur(resource.data.de) == request.auth.uid || uidJoueur(resource.data.a) == request.auth.uid));
     }
 
     // Sauvegardes automatiques : 5 emplacements (s0 à s4) qui tournent, le compteur _n dit lequel écraser.
