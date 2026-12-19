@@ -1099,7 +1099,7 @@ function renderHome(){
   const nm0=m0?m0.n:USER&&!USER.anon&&USER.nom?USER.nom.split(' ')[0]:'';
   $('hello').textContent=nm0?T('Bonjour ','Hello ')+nm0:T('Bonjour l’équipe','Hello team');
   const sec=(st,title)=>{const l=info.filter(x=>x.st===st);return l.length?`<h2 class="hsec">${title}</h2><div class="hlist">${l.map(x=>x.html).join('')}</div>`:''};
-  $('hdefi').innerHTML=myDefis().recv.map(defiCard).join('');
+  {const D=myDefis();$('hdefi').innerHTML=D.recv.map(defiCard).join('')+D.play.map(playCard).join('')}
   $('hcur').innerHTML=info.filter(x=>x.st==='cours').map(x=>x.html).join('');
   $('hlist').innerHTML=DB.list.length?sec('prep',T('Inscriptions ouvertes','Open for sign-up'))+sec('fini',T('Tournois passés','Past tournaments')):`<p class="empty">${T('Aucun tournoi pour l’instant.','No tournaments yet.')}</p>`;
 }
@@ -1181,7 +1181,7 @@ const frRows=bo=>bo===1?1:3;
 function openFriendly(pb,dfi){
   if(DB.roster.length<2){toast(T('Il faut au moins 2 joueurs enregistrés.','You need at least 2 saved players.'));return}
   const m=me(),df=dfi&&(DB.defis||[]).find(x=>x.id===dfi);
-  if(df){const bo=df.bo===1?1:3;modal={fr:true,pts:true,bo,dfi:df.id,lock:true,pa:m&&df.a===m.id?df.a:df.de,pb:m&&df.a===m.id?df.de:df.a,d:Array.from({length:frRows(bo)},()=>['',''])}}
+  if(df){modal={fr:true,pts:true,bo:3,dfi:df.id,lock:true,pa:m&&df.a===m.id?df.a:df.de,pb:m&&df.a===m.id?df.de:df.a,d:[['',''],['',''],['','']]}}
   else modal={fr:true,pts:true,bo:3,pa:m?m.id:'',pb:pb&&pb!==m?.id?pb:'',d:[['',''],['',''],['','']]};
   drawFriendly();$('ov').hidden=false;
 }
@@ -1190,7 +1190,7 @@ function drawFriendly(){
   const sel=(k,v)=>`<select id="f${k}" class="field fsel" aria-label="${k==='a'?T('Joueur 1','Player 1'):T('Joueur 2','Player 2')}"${modal.lock?' disabled':''}><option value="">${T('Choisir…','Choose…')}</option>${l.map(r=>`<option value="${esc(r.id)}"${r.id===v?' selected':''}>${esc(r.n)}</option>`).join('')}</select>`;
   const A=rById(modal.pa),B=rById(modal.pb),[a,b]=setsFrom(modal.d),one=modal.bo===1;
   $('dlg').innerHTML=`${modal.dfi?`<p class="dtag">⚔️ ${T('Défi accepté','Challenge accepted')}</p>`:''}<h2>${T('Match amical','Friendly match')}</h2>
-  ${modal.lock?'':`<div class="seg fbo" role="group" aria-label="${T('Format','Format')}"><button type="button" data-fbo="1" aria-pressed="${one}">${T('1 set gagnant','1 winning set')}</button><button type="button" data-fbo="3" aria-pressed="${!one}">${T('2 sets gagnants','2 winning sets')}</button></div>`}
+  ${`<div class="seg fbo" role="group" aria-label="${T('Format','Format')}"><button type="button" data-fbo="1" aria-pressed="${one}">${T('1 set gagnant','1 winning set')}</button><button type="button" data-fbo="3" aria-pressed="${!one}">${T('2 sets gagnants','2 winning sets')}</button></div>`}
   <p class="note" style="margin:0 0 12px">${one?T('Un seul set · compte pour le classement','A single set · counts for the rankings'):T('Premier à 2 sets · points de chaque set · compte pour le classement','First to 2 sets · points of each set · counts for the rankings')}</p>
   <div class="fpick">${sel('a',modal.pa)}<span>${T('contre','vs')}</span>${sel('b',modal.pb)}</div>
   <div class="ptsg"><span></span><b>${A?esc(A.n):T('Joueur 1','Player 1')}</b><b>${B?esc(B.n):T('Joueur 2','Player 2')}</b>
@@ -1231,23 +1231,23 @@ function openDefi(rid){
   const m=me(),r=rById(rid);if(!m||!r||rid===m.id)return;
   const cur=(DB.defis||[]).find(d=>((d.de===m.id&&d.a===rid)||(d.a===m.id&&d.de===rid))&&d.st!=='non'&&defiOpen(d));
   if(cur){toast(T(`Un défi est déjà en cours avec ${r.n}`,`A challenge with ${r.n} is already on`));location.hash='#profil';return}
-  modal={dnew:rid,bo:3};drawDefi();$('ov').hidden=false;
+  modal={dnew:rid};drawDefi();$('ov').hidden=false;
 }
 function drawDefi(){const r=rById(modal.dnew);
-  $('dlg').innerHTML=`<p class="dtag">⚔️ ${T('Défi','Challenge')}</p><h2>${T('Défier ','Challenge ')}${esc(r.n)}</h2>
-  <p class="lbl" style="margin-top:4px">${T('Format du match','Match format')}</p>
-  <div class="seg" role="group"><button type="button" data-dbo="1" aria-pressed="${modal.bo===1}">${T('1 set gagnant','1 winning set')}</button><button type="button" data-dbo="3" aria-pressed="${modal.bo!==1}">${T('2 sets gagnants','2 winning sets')}</button></div>
-  <p class="note" style="margin:14px 0 0">${T(`${esc(r.n)} verra ton défi sur sa page d’accueil et pourra l’accepter ou le refuser.`,`${esc(r.n)} will see your challenge on their home page and can accept or decline it.`)}</p>
+  $('dlg').innerHTML=`<p class="dtag">⚔️ ${T('Défi','Challenge')}</p><h2>${T(`Défier ${esc(r.n)} ?`,`Challenge ${esc(r.n)}?`)}</h2>
+  <p class="note" style="margin:6px 0 0">${T(`${esc(r.n)} verra ton défi sur sa page d’accueil et pourra l’accepter ou le refuser. Vous choisirez le format (1 ou 2 sets gagnants) au moment de jouer.`,`${esc(r.n)} will see your challenge on their home page and can accept or decline it. You’ll pick the format (1 or 2 winning sets) when you play.`)}</p>
   <div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="button" class="primary" data-act="dsend">⚔️ ${T('Envoyer le défi','Send challenge')}</button></div>`}
 function sendDefi(){const m=me(),r=rById(modal.dnew);if(!m||!r)return;
-  const d={id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),de:m.id,a:r.id,bo:modal.bo===1?1:3,at:Date.now(),st:'att',par:USER?.uid||''};
+  const d={id:'d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),de:m.id,a:r.id,bo:3,at:Date.now(),st:'att',par:USER?.uid||''};
   (DB.defis=DB.defis||[]).push(d);close();render();toast(T(`Défi envoyé à ${r.n}`,`Challenge sent to ${r.n}`));persist(store.putD(d))}
 function answerDefi(id,ok){const d=(DB.defis||[]).find(x=>x.id===id);if(!d)return;d.st=ok?'ok':'non';render();
   toast(ok?T('Défi accepté : à vous de jouer !','Challenge accepted: game on!'):T('Défi refusé','Challenge declined'));persist(store.updD(id,d.st))}
 function dropDefi(id){DB.defis=(DB.defis||[]).filter(x=>x.id!==id);render();persist(store.delD(id))}
 // Carte de défi reçu (accueil)
 function defiCard(d){const r=rById(d.de);
-  return`<div class="dcard"><small>⚔️ ${T('Nouveau défi','New challenge')}</small><div class="dhd">${racket(r.c,38)}<span><b>${T(`${esc(r.n)} te défie !`,`${esc(r.n)} challenges you!`)}</b><small>${T('Match amical','Friendly')} · ${boTxt(d.bo)} · ${ago(d.at)}</small></span></div><div class="acts"><button type="button" data-dref="${esc(d.id)}">${T('Refuser','Decline')}</button><button type="button" class="primary" data-dacc="${esc(d.id)}">${T('Accepter','Accept')}</button></div></div>`}
+  return`<div class="dcard"><small>⚔️ ${T('Nouveau défi','New challenge')}</small><div class="dhd">${racket(r.c,38)}<span><b>${T(`${esc(r.n)} te défie !`,`${esc(r.n)} challenges you!`)}</b><small>${T('Match amical','Friendly')} · ${ago(d.at)}</small></span></div><div class="acts"><button type="button" data-dref="${esc(d.id)}">${T('Refuser','Decline')}</button><button type="button" class="primary" data-dacc="${esc(d.id)}">${T('Accepter','Accept')}</button></div></div>`}
+function playCard(d){const A=rById(d.de),B=rById(d.a),m=me(),o=m&&d.de===m.id?B:A;
+  return`<div class="dcard"><small>⚔️ ${T('Défi accepté','Challenge accepted')}</small><div class="dhd">${racket(o.c,38)}<span><b>${esc(A.n)} ${T('contre','vs')} ${esc(B.n)}</b><small>${T('Match amical · à jouer','Friendly · to play')}</small></span></div><div class="acts"><button type="button" class="primary" data-dplay="${esc(d.id)}">🏓 ${T('Commencer le match','Start the match')}</button></div></div>`}
 // ——— Page Profil ———
 function myMatches(rid){
   const L=[],ds=at=>at?new Date(at).toLocaleDateString(LOC(),{day:'numeric',month:'short'}):'';
@@ -1271,9 +1271,9 @@ function renderProfil(){
   const sf=SFILT;SFILT='all';const o=pStats(m.id);SFILT=sf;
   const head=`<div class="prh">${racket(m.c,56)}<span><b>${esc(m.n)}</b><small>${ep?ep.e+' Elo'+(rk?' · '+T(`${place(rk)} du classement`,`${place(rk)} in the rankings`):''):T('Pas encore classé','Not ranked yet')}</small></span><button type="button" data-act="myp">✏️ ${T('Modifier','Edit')}</button></div>`;
   const D=myDefis(),row=(d,txt,sub,act)=>{const r=rById(d.de===m.id?d.a:d.de);return`<div class="prow">${racket(r.c,26)}<span><b>${esc(r.n)}</b> ${txt}<small>${sub}</small></span><span class="pact">${act}</span></div>`};
-  const rows=[...D.recv.map(d=>row(d,T('te défie','challenges you'),boTxt(d.bo)+' · '+T('reçu ','received ')+ago(d.at),`<button type="button" class="x" data-dref="${esc(d.id)}" aria-label="${T('Refuser','Decline')}">✕</button><button type="button" class="primary" data-dacc="${esc(d.id)}">${T('Accepter','Accept')}</button>`)),
-    ...D.play.map(d=>row(d,'· '+T('à jouer','to play'),boTxt(d.bo)+' · '+T('accepté','accepted'),`<button type="button" class="primary" data-dplay="${esc(d.id)}">${T('Saisir le score','Enter score')}</button>`)),
-    ...D.sent.map(d=>row(d,'· '+T('envoyé','sent'),boTxt(d.bo)+' · '+T('en attente de réponse','waiting for an answer'),`<span class="dst">⏳</span><button type="button" class="x" data-ddel="${esc(d.id)}" aria-label="${T('Annuler le défi','Cancel challenge')}">✕</button>`)),
+  const rows=[...D.recv.map(d=>row(d,T('te défie','challenges you'),T('reçu ','received ')+ago(d.at),`<button type="button" class="x" data-dref="${esc(d.id)}" aria-label="${T('Refuser','Decline')}">✕</button><button type="button" class="primary" data-dacc="${esc(d.id)}">${T('Accepter','Accept')}</button>`)),
+    ...D.play.map(d=>row(d,'· '+T('à jouer','to play'),T('défi accepté','challenge accepted'),`<button type="button" class="primary" data-dplay="${esc(d.id)}">${T('Commencer le match','Start the match')}</button>`)),
+    ...D.sent.map(d=>row(d,'· '+T('envoyé','sent'),T('en attente de réponse','waiting for an answer'),`<span class="dst">⏳</span><button type="button" class="x" data-ddel="${esc(d.id)}" aria-label="${T('Annuler le défi','Cancel challenge')}">✕</button>`)),
     ...D.refused.map(d=>row(d,'· '+T('envoyé','sent'),ago(d.at),`<span class="dst l">${T('Refusé','Declined')}</span><button type="button" class="x" data-ddel="${esc(d.id)}" aria-label="${T('Retirer','Remove')}">✕</button>`))];
   const defH=`<h2 class="hsec prsec">${T('Mes défis','My challenges')}</h2>${rows.length?`<div class="plist">${rows.join('')}</div>`:`<p class="note">${T('Aucun défi en cours. Ouvre la fiche d’un joueur pour le défier.','No challenges right now. Open a player’s page to challenge them.')}</p>`}`;
   const pct=o.j?Math.round(100*o.v/o.j)+' %':'–',tile=(v,l)=>`<div class="stile"><b>${v}</b><small>${l}</small></div>`;
@@ -1462,7 +1462,7 @@ function sbxData(){
   const amicaux=[];for(let i=0;i<22;i++){const[a,b]=[...roster].sort(()=>Math.random()-.5),r=duel(a.id,b.id);
     amicaux.push({id:'fd'+uid(),a:a.id,b:b.id,sa:r.sa,sb:r.sb,d:r.d,at:now-(60-i*2.6)*D-Math.random()*D,par:USER?.uid||''})}
   // Quelques défis pour voir la page Profil (seulement si l'admin a son profil).
-  const defis=mine?[{id:'dd1',de:roster[5].id,a:mine.id,bo:1,at:now-5*6e4,st:'att'},{id:'dd2',de:roster[2].id,a:mine.id,bo:3,at:now-D,st:'ok'},
+  const defis=mine?[{id:'dd1',de:roster[5].id,a:mine.id,bo:3,at:now-5*6e4,st:'att'},{id:'dd2',de:roster[2].id,a:mine.id,bo:3,at:now-D,st:'ok'},
     {id:'dd3',de:mine.id,a:roster[6].id,bo:3,at:now-3*36e5,st:'att'},{id:'dd4',de:mine.id,a:roster[13].id,bo:1,at:now-2*D,st:'non'}]:[];
   return{list,roster,amicaux,defis};
 }
@@ -1556,7 +1556,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='2.0',VDATE='2026-12-18';
+const VERSION='2.1',VDATE='2026-12-18';
 // Mise à jour automatique : GitHub Pages laisse le navigateur garder l'ancienne page ~10 min.
 // On relit la page en ligne sans cache ; si elle porte une version plus récente, on recharge dès que rien n'est en cours.
 const UPD={v:null};
@@ -2014,8 +2014,7 @@ document.addEventListener('click',e=>{
   if(d.dref){answerDefi(d.dref,false);return}
   if(d.ddel){dropDefi(d.ddel);return}
   if(d.dplay){openFriendly(null,d.dplay);return}
-  if(d.dbo&&modal&&modal.dnew){modal.bo=+d.dbo;drawDefi();return}
-  if(d.fbo&&modal&&modal.fr&&!modal.lock){const bo=+d.fbo;if(bo!==modal.bo){modal.bo=bo;const n=frRows(bo);modal.d=Array.from({length:n},(_,i)=>modal.d[i]||['',''])}drawFriendly();return}
+  if(d.fbo&&modal&&modal.fr){const bo=+d.fbo;if(bo!==modal.bo){modal.bo=bo;const n=frRows(bo);modal.d=Array.from({length:n},(_,i)=>modal.d[i]||['',''])}drawFriendly();return}
   if(d.mf){MFILT=d.mf;MLIM=30;render();listIn('prbody');return}
   if(d.r){editPlayer(d.r);return}
   if(d.col&&modal){modal.n=$('rname').value;modal.c=d.col;drawPlayer();return}
