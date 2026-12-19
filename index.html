@@ -1353,7 +1353,7 @@ function sbxQuit(){
 let BKT=null;const MEMBK=[];
 const encF=f=>({...f,d:(f.d||[]).map(r=>Array.isArray(r)?r.join('-'):r)});
 const snapNow=label=>({at:Date.now(),label:String(label||'').slice(0,140),tournois:DB.list.map(t=>({id:t.id,...toDb(t)})),amicaux:(DB.amicaux||[]).map(encF)});
-function backup(label){clearTimeout(BKT);BKT=setTimeout(()=>{const sn=snapNow(label);
+function backup(label){clearTimeout(BKT);BKT=setTimeout(()=>{BKT=null;const sn=snapNow(label);
   if(JSON.stringify(sn).length>900000){console.warn('Sauvegarde trop grosse, ignorée');return}
   if(store.backup)store.backup(sn).catch(e=>console.warn('sauvegarde',e));else{MEMBK.unshift(sn);MEMBK.length=Math.min(MEMBK.length,5)}},1200)}
 const scoreLbl=(a,sa,sb,b,where)=>`${a} ${sa}–${sb} ${b} · ${where}`;
@@ -1426,7 +1426,26 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.39',VDATE='2026-12-18';
+const VERSION='1.40',VDATE='2026-12-18';
+// Mise à jour automatique : GitHub Pages laisse le navigateur garder l'ancienne page ~10 min.
+// On relit la page en ligne sans cache ; si elle porte une version plus récente, on recharge dès que rien n'est en cours.
+const UPD={v:null};
+const vNum=v=>String(v).split('.').map(Number);
+const vNewer=(a,b)=>{const x=vNum(a),y=vNum(b);for(let i=0;i<Math.max(x.length,y.length);i++){const d=(x[i]||0)-(y[i]||0);if(d)return d>0}return false};
+function updBusy(){const a=document.activeElement;return !$('ov').hidden||!!BKT||!!DRAW||!!SBX||Object.keys(PEND).length>0||document.body.classList.contains('drawing')||!!(a&&(a.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)))}
+function updApply(){
+  if(!UPD.v)return;if(updBusy()){setTimeout(updApply,4000);return}
+  const k='pp-upd-'+UPD.v,n=+(sessionStorage.getItem(k)||0);if(n>=2)return;sessionStorage.setItem(k,n+1);
+  const q=new URLSearchParams(location.search);q.set('v',UPD.v);location.replace(location.pathname+'?'+q+location.hash);
+}
+async function updCheck(){
+  if(UPD.v||location.protocol==='file:')return;
+  try{const r=await fetch(location.pathname+'?vc='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const m=(await r.text()).match(/const VERSION='([\d.]+)'/);if(m&&vNewer(m[1],VERSION)){UPD.v=m[1];updApply()}}catch(e){}
+}
+setTimeout(updCheck,3000);setInterval(()=>{if(!document.hidden)updCheck()},60000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updCheck()});
+addEventListener('pageshow',e=>{if(e.persisted)updCheck()});
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
