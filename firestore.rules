@@ -49,6 +49,23 @@ service cloud.firestore {
       allow delete: if admin();
     }
 
+    // Matchs amicaux : { a, b: id des joueurs, sa, sb: sets, d: points des sets en texte « 21-15 », at: date, par: uid }.
+    // Toute personne connectée en enregistre un (au meilleur de 3 sets) ; seul l'admin le corrige ou le supprime.
+    match /amicaux/{id} {
+      allow read: if connecte();
+      allow create: if connecte()
+        && request.resource.data.keys().hasOnly(['a', 'b', 'sa', 'sb', 'd', 'at', 'par'])
+        && request.resource.data.a is string && request.resource.data.b is string
+        && request.resource.data.a != request.resource.data.b
+        && request.resource.data.sa is int && request.resource.data.sb is int
+        && ((request.resource.data.sa == 2 && request.resource.data.sb < 2)
+            || (request.resource.data.sb == 2 && request.resource.data.sa < 2))
+        && request.resource.data.d is list && request.resource.data.d.size() <= 3
+        && request.resource.data.at is number
+        && request.resource.data.par == request.auth.uid;
+      allow update, delete: if admin();
+    }
+
     // Un tournoi par document : réglages, joueurs, matchs et scores (voir index.html).
     match /tournois/{id} {
       function valide() {
