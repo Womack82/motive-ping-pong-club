@@ -421,8 +421,8 @@ th,td{border-bottom-color:rgba(42,30,74,.1)}
 .rke{display:flex;flex-direction:column;align-items:flex-end}.rke b{font:800 20px/1.1 Outfit,sans-serif}
 .rke small{font-size:12px;font-weight:700}.rke .up{color:#1F9D55}.rke .dn{color:#D7263D}
 .frlist{display:grid;gap:8px;margin-bottom:12px}
-.frrow{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:10px 40px 10px 14px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85)}
-.frrow span{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}.frrow span:nth-of-type(2){justify-content:flex-end}
+.frrow{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:10px 40px 10px 14px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85)}
+.frrow span{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}.frrow span:first-of-type{justify-content:flex-end}.frrow span:nth-of-type(2){justify-content:flex-start}
 .frrow span.won{color:var(--ink);font-weight:700}.frrow .rk{margin:0;flex:none}
 .frrow b{font:800 17px/1 Outfit,sans-serif}.frrow small{grid-column:1/-1;text-align:center;color:var(--mute);font-size:12px}
 .frrow .frdel{position:absolute;top:50%;right:6px;transform:translateY(-50%);min-height:30px;width:30px;padding:0;font-size:18px}
@@ -506,7 +506,7 @@ body[data-v=home] header .wrap{min-height:250px}
 .tabs a svg{flex:none;height:24px;width:auto}.tabs a svg.nrk{transform:scaleX(-1) rotate(-14deg);height:26px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}.tabs a[aria-current=page] svg.nrk{filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1.2px #fff)}
 .sbxb{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 14px;background:#2A1E4A;color:#fff;font-weight:600;font-size:14px}
 .sbxb[hidden]{display:none}.sbxb button{min-height:32px;padding:0 14px;border-radius:999px;border:0;background:#fff;color:#2A1E4A;font-weight:700}
-body[data-v=home],body[data-v=roster]{padding-bottom:96px}
+body:has(#tabs:not([hidden])){padding-bottom:calc(140px + env(safe-area-inset-bottom))!important}
 /* Langue et compte en bas de page */
 .foot{max-width:720px;margin:18px 0 8px}
 .foot .lang{position:static;display:inline-flex}
@@ -557,7 +557,7 @@ body.lecteur #play .bar{display:none}
 .col h3.live{color:#6C4CF5;opacity:1}
 .sect{font-size:24px}
 .phead{justify-content:flex-start}
-body[data-v=t],body[data-v=pstat]{padding-bottom:96px}
+
 .bracket{gap:32px;align-items:stretch;margin:0 -20px;padding:4px 20px 14px;scroll-padding-inline:20px}
 .bracket .col{flex:0 0 clamp(150px,42vw,220px)}
 .bracket .col h3{margin:0 0 8px;white-space:nowrap}
@@ -1080,7 +1080,7 @@ function renderRank(){
     h+=`<p class="note">${T('Elo : tout le monde part de 1000. Battre un joueur mieux classé rapporte plus de points. Comptent les matchs amicaux et les tournois publics.','Elo: everyone starts at 1000. Beating a higher-ranked player earns more points. Friendlies and public tournaments count.')}</p>`;
     const fr=ev.filter(x=>x.f).slice(-10).reverse();
     if(fr.length)h+=`<h2 class="hsec">${T('Derniers matchs amicaux','Latest friendlies')}</h2><div class="frlist">${fr.map(x=>{const A=rById(x.a),B=rById(x.b);
-      return`<div class="frrow"><span class="${x.aw?'won':''}">${racket(A.c,20)}${esc(A.n)}</span><b>${x.sa} – ${x.sb}</b><span class="${x.aw?'':'won'}">${esc(B.n)}${racket(B.c,20)}</span><small>${dateFr(x.at)} · ${x.dl>0?'+':''}${x.aw?x.dl:-x.dl} Elo</small>${EDIT?`<button type="button" class="danger frdel" data-fdel="${esc(x.f)}" aria-label="${T('Supprimer ce match amical','Delete this friendly')}">×</button>`:''}</div>`}).join('')}</div>`;
+      return`<div class="frrow"><span class="${x.aw?'won':''}">${racket(A.c,20)}${esc(A.n)}</span><b>${x.sa} – ${x.sb}</b><span class="${x.aw?'':'won'}">${esc(B.n)}${racket(B.c,20)}</span><small>${dateFr(x.at)} · ${(x.aw?x.dl:-x.dl)>0?'+':''}${x.aw?x.dl:-x.dl} Elo</small>${EDIT?`<button type="button" class="danger frdel" data-fdel="${esc(x.f)}" aria-label="${T('Supprimer ce match amical','Delete this friendly')}">×</button>`:''}</div>`}).join('')}</div>`;
   }else h+=hofHtml(P,ev);
   $('rbody').innerHTML=h;
 }
@@ -1369,7 +1369,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.35',VDATE='2026-12-18';
+const VERSION='1.36',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
