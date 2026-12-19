@@ -49,6 +49,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-o
 </style>
 </head>
 <body>
+<div id="sbx" class="sbxb" role="status" hidden></div>
 <div id="splash" role="status" aria-label="Chargement"><div class="ring"><svg class="prog" viewBox="0 0 182 182" aria-hidden="true"><defs><linearGradient id="splg" x1="0" x2="1"><stop offset="0" stop-color="#6C4CF5"/><stop offset="1" stop-color="#FF6B8B"/></linearGradient></defs><circle cx="91" cy="91" r="86" fill="none" stroke="url(#splg)" stroke-width="6" stroke-linecap="round" stroke-dasharray="160 400"/></svg><svg class="srk" width="70" height="98" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M42.8 96H58.8L60 128Q60.8 137 55.8 137H45.8Q40.8 137 41.6 128Z" fill="#E6CFA8"/><path d="M28.8 70C36.8 80 41.8 87 42.8 97H58.8C59.8 87 64.8 80 72.8 70Z" fill="#E6CFA8"/><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="#34343A"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="#34343A"/><path d="M50 82h8l-1.5 15h-5z" fill="#1E1E22"/><path d="M55.5 104h5l.9 25h-5.9z" fill="#E39B45"/><ellipse cx="47.5" cy="44" rx="36" ry="41" fill="#18181B"/><ellipse cx="50.7" cy="44" rx="36" ry="41" fill="#C9935A"/><ellipse id="srkc" cx="54" cy="44" rx="36" ry="41" fill="#6C4CF5" stroke="#000" stroke-opacity=".12" stroke-width="1"/></svg></div><div class="slogo" role="img" aria-label="Motive"></div><p class="st">Ping Pong<br><span>Club</span></p><div class="dots" aria-hidden="true"><i></i><i></i><i></i></div></div>
 <script>try{var c=localStorage.getItem('pp-rk');if(/^#[0-9a-f]{6}$/i.test(c))document.getElementById('srkc').setAttribute('fill',c)}catch(e){}</script>
 
@@ -190,7 +191,7 @@ a.rc{color:inherit;text-decoration:none}
 .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:14px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .lnk{min-height:36px;border:0;background:none;color:#6C4CF5;text-decoration:underline;padding:0 6px;backdrop-filter:none}
 </style>
-<nav id="tabs" class="tabs" hidden><a href="#" data-tab="home"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM10 15h4v3h3v3H7v-3h3z" fill="currentColor"/></svg><span data-en="Tournaments">Tournois</span></a><a href="#classement" data-tab="rank"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h6v15H9zM2 11h6v10H2zM16 14h6v7h-6z" fill="currentColor"/></svg><span data-en="Rankings">Classement</span></a><a href="#joueurs" data-tab="roster"><svg width="15" height="21" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="currentColor"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="currentColor"/><ellipse cx="54" cy="44" rx="36" ry="41" fill="currentColor"/></svg><span data-en="Players">Joueurs</span></a></nav>
+<nav id="tabs" class="tabs" hidden><a href="#" data-tab="home"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM10 15h4v3h3v3H7v-3h3z" fill="currentColor"/></svg><span data-en="Tournaments">Tournois</span></a><a href="#classement" data-tab="rank"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h6v15H9zM2 11h6v10H2zM16 14h6v7h-6z" fill="currentColor"/></svg><span data-en="Rankings">Classement</span></a><a href="#joueurs" data-tab="roster"><svg class="nrk" width="18" height="25" viewBox="-1 -1 102 142" aria-hidden="true"><g fill="currentColor"><path d="M42.8 96H58.8L60 128Q60.8 137 55.8 137H45.8Q40.8 137 41.6 128Z" opacity=".45"/><path d="M28.8 70C36.8 80 41.8 87 42.8 97H58.8C59.8 87 64.8 80 72.8 70Z" opacity=".45"/><ellipse cx="50.7" cy="44" rx="36" ry="41" opacity=".45"/><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z"/><ellipse cx="54" cy="44" rx="36" ry="41"/></g></svg><span data-en="Players">Joueurs</span></a></nav>
 <style>
 #gate[hidden],#acct[hidden],#importer[hidden]{display:none}
 .gate{max-width:420px;margin:24px auto;text-align:center}
@@ -501,8 +502,10 @@ body[data-v=home] header .wrap{min-height:250px}
 .sprof{display:flex;align-items:center;gap:12px}.sprof .rk{margin:0;transform:rotate(-14deg)}.sprof span{display:flex;flex-direction:column;min-width:0}.sprof b{font-size:18px}.sprof small{color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis}
 /* Barre Tournois / Joueurs flottante en bas */
 .tabs{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(440px,calc(100% - 40px));max-width:none;margin:0;z-index:5}
-.tabs a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 6px;font-size:15px;white-space:nowrap;min-width:0}
-.tabs a svg{flex:none}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:6px 4px;font-size:12.5px;line-height:1;white-space:nowrap;min-width:0}
+.tabs a svg{flex:none;height:24px;width:auto}.tabs a svg.nrk{transform:rotate(-16deg)}
+.sbxb{position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:12px;padding:8px 14px;background:#2A1E4A;color:#fff;font-weight:600;font-size:14px}
+.sbxb[hidden]{display:none}.sbxb button{min-height:32px;padding:0 14px;border-radius:999px;border:0;background:#fff;color:#2A1E4A;font-weight:700}
 body[data-v=home],body[data-v=roster]{padding-bottom:96px}
 /* Langue et compte en bas de page */
 .foot{max-width:720px;margin:18px 0 8px}
@@ -1281,6 +1284,50 @@ function makeDemo(last){
   // On attend que le serveur ait le tournoi avant de l'ouvrir (sinon l'accueil s'affiche quelques secondes).
   DB.list.unshift(t);const pr=track(t.id,store.putT(t));persist(pr);return pr.then(()=>{close();location.hash='#t/'+t.id;toast(last?T('Tournoi test créé : il reste un match de poule','Test tournament created: one group match left'):T('Tournoi test créé, visible par toi seul','Test tournament created, only you can see it'))});
 }
+// ——— Version démo (admin) : données fictives sur cet appareil seulement, rien n'est envoyé à Firebase ———
+let SBX=null;
+function sbxData(){
+  const N=['Léo','Inès','Hugo','Sofia','Jérémie','Camille','Nadia','Thomas','Léa','Antoine','Zoé','Marc','Yasmine','Paul'];
+  const now=Date.now(),D=864e5,uid=()=>Math.random().toString(36).slice(2,8);
+  const roster=N.map((n,i)=>({id:'jd'+i,n,c:COLORS[i%COLORS.length][0]}));
+  const mine=me();if(mine)roster[0]={...mine};
+  // Chaque joueur a un niveau caché : les résultats suivent à peu près ce niveau, avec des surprises.
+  const lvl={};roster.forEach(r=>lvl[r.id]=900+Math.random()*260);
+  const set=()=>Math.random()<.14?(lo=>[lo+2,lo])(20+Math.floor(Math.random()*7)):[21,Math.floor(Math.random()*20)];
+  const duel=(A,B)=>{const pA=1/(1+Math.pow(10,(lvl[B]-lvl[A])/220));let sa=0,sb=0;const d=[];
+    while(sa<2&&sb<2){const aw=Math.random()<pA,[x,y]=set();d.push(aw?[x,y]:[y,x]);aw?sa++:sb++}return{sa,sb,d}};
+  const tourn=(name,ago,format,n,frac)=>{
+    const created=now-ago*D,pick=[...roster].sort(()=>Math.random()-.5).slice(0,n);
+    const t={...fresh(),id:'td'+uid(),created,name,voit:['*'],players:pick.map((r,i)=>({id:'p'+i,n:r.n,c:r.c,rid:r.id})),sample:false,seq:n,format,bestOf:3,shuffle:true};
+    withT(t,()=>{doStart(t.players.map(p=>p.id).sort(()=>Math.random()-.5));
+      const tot=t.matches.filter(m=>!m.bye&&m.a!=null&&m.b!=null).length,stop=frac==null?1e9:Math.round(tot*frac);let k=0;
+      for(;k<stop;k++){recompute();const q=allMs().filter(m=>m.w==null&&!m.bye&&m.a!=null&&m.b!=null).sort((x,y)=>(x.id[0]==='k')-(y.id[0]==='k')||x.r-y.r);if(!q.length)break;
+        const m=q[0],r=duel(t.players.find(p=>p.id===m.a).rid,t.players.find(p=>p.id===m.b).rid);
+        Object.assign(m,{sa:r.sa,sb:r.sb,d:r.d,w:r.sa>r.sb?m.a:m.b,at:created+36e5+k*6e5})}
+      recompute()});
+    return t};
+  const list=[
+    tourn(T('Grand tournoi de décembre','December tournament'),0,'pe',14,.5),
+    tourn(T('Coupe d’automne','Autumn cup'),18,'pe',12),
+    tourn(T('Tournoi éclair','Lightning tournament'),39,'elim',10),
+    tourn(T('Open de rentrée','Back-to-school open'),62,'rr',8)];
+  const amicaux=[];for(let i=0;i<22;i++){const[a,b]=[...roster].sort(()=>Math.random()-.5),r=duel(a.id,b.id);
+    amicaux.push({id:'fd'+uid(),a:a.id,b:b.id,sa:r.sa,sb:r.sb,d:r.d,at:now-(60-i*2.6)*D-Math.random()*D,par:USER?.uid||''})}
+  return{list,roster,amicaux};
+}
+function sbxEnter(){
+  if(!EDIT||SBX)return;
+  SBX={store,DB,edit:EDIT,pend:null};
+  const ok=()=>Promise.resolve();store={mode:'demo',updT:ok,putT:ok,delT:ok,putP:ok,delP:ok,putA:ok,delA:ok,logout:ok};
+  DB=sbxData();EDIT=true;close();location.hash='#classement';render();
+  toast(T('Version démo : rien n’est enregistré','Demo version: nothing is saved'));
+}
+function sbxQuit(){
+  if(!SBX)return;const o=SBX;SBX=null;store=o.store;DB=o.DB;EDIT=o.edit;S=null;close();
+  if(o.pend)onData(o.pend);
+  if(location.hash)location.hash='';else route();
+  toast(T('Retour à l’app','Back to the app'));
+}
 function newTournament(name,voit){
   const last=DB.list[0],now=Date.now();
   const t={...fresh(),id:'t'+now.toString(36)+Math.random().toString(36).slice(2,6),created:now,name:name||T('Tournoi du ','Tournament – ')+dateFr(now),voit:voit||['*']};
@@ -1322,7 +1369,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.31',VDATE='2026-12-18';
+const VERSION='1.32',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
@@ -1334,7 +1381,7 @@ function drawSettings(){
   <div class="seg" role="group" aria-label="${T('Langue','Language')}"><button type="button" data-lang="fr" lang="fr" aria-pressed="${LANG==='fr'}">Français</button><button type="button" data-lang="en" lang="en" aria-pressed="${LANG==='en'}">English</button></div>
   ${sh?`<p class="lbl">${T('Mon profil','My profile')}</p>${prof}
   <p class="lbl" style="margin-top:20px">${T('Administration','Administration')}</p>
-  ${EDIT?`<p class="note" style="margin:0 0 10px">✓ ${T('Mode admin activé sur cet appareil.','Admin mode is on for this device.')}</p>${[['demo',T('Créer un tournoi de test','Create a test tournament')],['demolast',T('Tournoi test : dernier match de poule','Test: last group match')]].map(([a,l])=>`<button type="button" class="wide" data-act="${a}" style="margin-bottom:8px"${DEMO?' disabled':''}>${DEMO===a?'⏳ '+T('Création en cours…','Creating…'):'🧪 '+l}</button>`).join('')}<button type="button" class="wide" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`:`<button type="button" class="wide" data-act="admin">${T('Mode admin','Admin mode')}</button>`}
+  ${EDIT?`<p class="note" style="margin:0 0 10px">✓ ${T('Mode admin activé sur cet appareil.','Admin mode is on for this device.')}</p>${[['demo',T('Créer un tournoi de test','Create a test tournament')],['demolast',T('Tournoi test : dernier match de poule','Test: last group match')]].map(([a,l])=>`<button type="button" class="wide" data-act="${a}" style="margin-bottom:8px"${DEMO?' disabled':''}>${DEMO===a?'⏳ '+T('Création en cours…','Creating…'):'🧪 '+l}</button>`).join('')}${SBX?`<button type="button" class="wide primary" data-act="sbxquit">${T('Quitter la version démo','Leave the demo version')}</button>`:`<button type="button" class="wide" data-act="sbx" style="margin-bottom:8px">🧪 ${T('Ouvrir la version démo','Open the demo version')}</button><button type="button" class="wide" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`}`:`<button type="button" class="wide" data-act="admin">${T('Mode admin','Admin mode')}</button>`}
   ${USER&&!USER.anon?`<button type="button" class="wide" data-act="logout" style="margin-top:20px">${T('Se déconnecter','Sign out')}</button>`:''}`:''}
   <p class="ver">${T('Version','Version')} ${VERSION} · ${new Date(VDATE+'T12:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</p>
   <div class="acts"><button type="button" data-act="close">${T('Fermer','Close')}</button></div>`;
@@ -1359,6 +1406,8 @@ async function importLocal(){
   catch(e){console.error(e);toast(T('Échec de l’envoi. Réessaie.','Sending failed. Try again.'))}
 }
 function onData(d){
+  // En version démo, on met de côté les données du serveur pour les retrouver en quittant.
+  if(SBX){SBX.pend=d;SBX.edit=!!d.admin;return}
   EDIT=!!d.admin;
   // Tournois pas encore confirmés par le serveur (modifiés ou tout juste créés) : on garde la version locale.
   const keep=DB.list.filter(t=>PEND[t.id]),list=[...d.tournois];
@@ -1373,6 +1422,7 @@ function onData(d){
 const CHEV='<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><path d="M8 2L2 8l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
 function render(){
   document.body.classList.toggle('lecteur',!EDIT);
+  $('sbx').hidden=!SBX;if(SBX)$('sbx').innerHTML=`<span>🧪 ${T('Version démo · rien n’est enregistré','Demo version · nothing is saved')}</span><button type="button" data-act="sbxquit">${T('Quitter','Leave')}</button>`;document.body.classList.toggle('sbx',!!SBX);
   if(GATE||!READY){renderGate();return}
   $('gate').hidden=true;$('splash').classList.add('off');renderAcct();if(modal&&modal.set)drawSettings();
   // Grande raquette de l'en-tête : couleur du profil connecté, violette par défaut.
@@ -1754,6 +1804,8 @@ document.addEventListener('click',e=>{
     if(DEMO)return;const p=makeDemo(d.act==='demolast');if(!p)return;
     DEMO=d.act;drawSettings();p.then(()=>{DEMO=null},()=>{DEMO=null;if(modal&&modal.set)drawSettings()});return}
   if(d.act==='unadmin'){Promise.resolve(store.dropAdmin()).then(()=>{if(modal&&modal.set)drawSettings()},e=>persist(Promise.reject(e)));return}
+  if(d.act==='sbxquit'){sbxQuit();return}
+  if(d.act==='sbx'){sbxEnter();return}
   if(!EDIT&&!['copy','close','ok','clear'].includes(d.act))return;
   if(d.vis&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;modal.priv=d.vis==='priv';drawTInfo();return}
   if(d.vsel&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;const u=d.vsel;if(u==='*'){const all=profils().map(r=>r.uid);modal.sel=new Set(modal.sel.size===all.length?[]:all)}else modal.sel.has(u)?modal.sel.delete(u):modal.sel.add(u);drawTInfo();return}
