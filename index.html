@@ -712,6 +712,8 @@ const pcol=id=>{const p=pObj(id),r=rosterOf(p);return r?r.c:p&&p.c||'#8a8f98'};
 const nm=id=>id==null?'':racket(pcol(id))+esc(pn(id))+(isOut(id)?`<small class="ab">${T('abandon','withdrawn')}</small>`:'');
 function nextColor(){const cnt=COLORS.map(([c])=>DB.roster.filter(r=>r.c===c).length),m=Math.min(...cnt);return COLORS[cnt.indexOf(m)][0]}
 const rosterFind=n=>{const k=n.trim().toLocaleLowerCase('fr');return DB.roster.find(r=>r.n.toLocaleLowerCase('fr')===k)};
+// Genre : g:'f' pour le féminin, masculin sinon (aussi quand rien n’est renseigné).
+const femR=rid=>DB.roster.find(x=>x.id===rid)?.g==='f',femP=id=>{const p=pObj(id);return!!p&&femR(p.rid)},G=(f,m,w)=>f?w:m;
 function rosterAdd(n){let r=rosterFind(n);if(!r){r={id:'j'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:n.trim().slice(0,40),c:nextColor()};DB.roster.push(r);persist(store.putP(r))}return r}
 function addToT(r){if(!S.players.some(p=>p.rid===r.id))S.players.push({id:'p'+(S.seq++),n:r.n,rid:r.id})}
 
@@ -808,7 +810,7 @@ async function firebaseStore(cfg){
       const t=fromDb(id,snap.data());withT(t,fn);tx.set(T(id),signe(toDb(t)));})},
     putT(t){return F.setDoc(T(t.id),signe(toDb(t)))},
     delT(id){return F.deleteDoc(T(id))},
-    putP(r){return F.setDoc(F.doc(db,'joueurs',r.id),r.uid?{n:r.n,c:r.c,uid:r.uid}:{n:r.n,c:r.c})},
+    putP(r){const o={n:r.n,c:r.c};if(r.uid)o.uid=r.uid;if(r.g)o.g=r.g;return F.setDoc(F.doc(db,'joueurs',r.id),o)},
     delP(id){return F.deleteDoc(F.doc(db,'joueurs',id))},
     putA(f){const{id,...d}=f;return F.setDoc(F.doc(db,'amicaux',id),{...d,d:(d.d||[]).map(r=>Array.isArray(r)?r.join('-'):r)})},
     delA(id){return F.deleteDoc(F.doc(db,'amicaux',id))},
@@ -1037,12 +1039,12 @@ function awards(){
     {e:'🧹',t:T('Le balai','Clean sweep'),c:()=>all.filter(p=>p.clean>=2).map(p=>({id:p.id,s:p.clean,x:()=>T(`${p.clean} victoires sans lâcher un seul set.`,`${p.clean} wins without dropping a single set.`)}))},
     {e:'🏃',t:T('Le marathon','The marathon'),c:()=>{if(bo<2)return[];const mx=Math.max(...all.map(p=>p.sp+p.sc));return all.filter(p=>p.j>0).map(p=>({id:p.id,s:p.sp+p.sc,x:()=>T(`${p.sp+p.sc} sets joués en ${pl(p.j,'match')}.${p.sp+p.sc===mx?' Personne n’a passé plus de temps à la table.':''}`,`${p.sp+p.sc} sets played in ${pl(p.j,'','match','','matches')}.${p.sp+p.sc===mx?' Nobody spent more time at the table.':''}`)}))}},
     {e:'🍀',t:T('Pas de chance','Unlucky'),c:()=>all.filter(p=>p.dl>0).map(p=>({id:p.id,s:p.dl,x:()=>T(`${pl(p.dl,'match')} perdu${p.dl>1?'s':''} au set décisif. À un set près, l’histoire était différente.`,`${pl(p.dl,'','match','','matches')} lost in the deciding set. One set away from a different story.`)}))},
-    {e:'💪',t:T('Jamais abattu','Never give up'),c:()=>all.filter(p=>p.v===0&&p.sp>0).map(p=>({id:p.id,s:p.sp,x:()=>T(`Pas de victoire cette fois, mais ${pl(p.sp,'set')} arraché${p.sp>1?'s':''} à tes adversaires.`,`No win this time, but ${pl(p.sp,'','set')} snatched from your opponents.`)}))},
+    {e:'💪',t:id=>T(G(femP(id),'Jamais abattu','Jamais abattue'),'Never give up'),c:()=>all.filter(p=>p.v===0&&p.sp>0).map(p=>({id:p.id,s:p.sp,x:()=>T(`Pas de victoire cette fois, mais ${pl(p.sp,'set')} arraché${p.sp>1?'s':''} à tes adversaires.`,`No win this time, but ${pl(p.sp,'','set')} snatched from your opponents.`)}))},
   ];
   const got={},out=[];
   defs.forEach(d=>{
     const cand=d.c().filter(x=>!got[x.id]).sort((a,b)=>b.s-a.s||pos[a.id]-pos[b.id])[0];
-    if(cand){got[cand.id]=1;out.push({e:d.e,t:d.t,id:cand.id,x:cand.x(P[cand.id])})}
+    if(cand){got[cand.id]=1;out.push({e:d.e,t:typeof d.t==='function'?d.t(cand.id):d.t,id:cand.id,x:cand.x(P[cand.id])})}
   });
   let ls=null;pm.forEach(m=>(m.d||[]).forEach(r=>{if(!Array.isArray(r))return;const[x,y]=r.map(Number);if(Math.max(x,y)>21&&(!ls||x+y>ls.x+ls.y))ls={m,x,y}}));
   if(ls){const{m,x,y}=ls,[w,l,hi,lo]=x>y?[m.a,m.b,x,y]:[m.b,m.a,y,x];
@@ -1090,10 +1092,10 @@ function renderHome(){
       const ic=t.format==='elim'?'🏆':t.format==='rr'?'🔄':'🧩';
       const chips=[ic+' '+fmtName(),T('Meilleur des 3 sets','Best of 3 sets')];
       const av=t.players.slice(0,5).map(p=>`<i style="background:${esc(pcol(p.id))}"></i>`).join('')+(n>5?`<em>+${n-5}</em>`:'');
-      const act=!shared()?'':mine?`<div class="tin">✓ ${T('Tu es inscrit','You’re signed up')}</div>`:`<button type="button" class="primary" data-hjoin="${esc(t.id)}">${T('S’inscrire','Sign up')}</button>`;
+      const act=!shared()?'':mine?`<div class="tin">✓ ${T(G(femR(me()?.id),'Tu es inscrit','Tu es inscrite'),'You’re signed up')}</div>`:`<button type="button" class="primary" data-hjoin="${esc(t.id)}">${T('S’inscrire','Sign up')}</button>`;
       return{t,st,html:`<div class="tprep"><a href="#t/${esc(t.id)}">${racket('#6C4CF5',40)}<span class="tt"><small>${T('Inscriptions ouvertes','Open for sign-up')}</small><b>${lock(t)}${esc(t.name)}</b></span><span class="chips">${chips.map(c=>`<span class="chip">${esc(c)}</span>`).join('')}</span><span class="who">${n?`<span class="av">${av}</span>`:''}<b>${n?pl(n,'inscrit','player','inscrits','players'):T('Aucun inscrit pour l’instant','No one signed up yet')}</b></span></a>${act}</div>`}}
     const dd=t.created?new Date(t.created):null,dt=dd?dd.toLocaleDateString(LOC(),dd.getFullYear()===new Date().getFullYear()?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'}):'';
-    return{t,st,html:`<a class="trow tpast" href="#t/${esc(t.id)}">${racket(pcol(c),34)}<span class="tt"><b>${lock(t)}${esc(t.name)}</b><small>${dt?esc(dt)+' · ':''}${pl(t.players.length,'joueur','player','joueurs','players')}</small></span><span class="tw" aria-label="${T('Vainqueur','Winner')} : ${esc(pn(c))}">🏆 ${esc(pn(c))}</span></a>`};
+    return{t,st,html:`<a class="trow tpast" href="#t/${esc(t.id)}">${racket(pcol(c),34)}<span class="tt"><b>${lock(t)}${esc(t.name)}</b><small>${dt?esc(dt)+' · ':''}${pl(t.players.length,'joueur','player','joueurs','players')}</small></span><span class="tw" aria-label="${T(G(femP(c),'Vainqueur','Vainqueure'),'Winner')} : ${esc(pn(c))}">🏆 ${esc(pn(c))}</span></a>`};
   }));
   $('sub').textContent='';
   const nm0=m0?m0.n:USER&&!USER.anon&&USER.nom?USER.nom.split(' ')[0]:'';
@@ -1152,18 +1154,18 @@ function renderRank(){
 }
 // ——— Hall of fame : vainqueurs des tournois publics et records du club ———
 function hofHtml(P,ev){
-  const champs=DB.list.filter(t=>t.started&&pubT(t)).map(t=>withT(t,()=>{const c=champion();if(c==null)return null;const p=pObj(c);return{t,n:pn(c),c:pcol(c),key:p?.rid||'n:'+pn(c).toLocaleLowerCase('fr')}})).filter(Boolean).sort((a,b)=>(b.t.created||0)-(a.t.created||0));
+  const champs=DB.list.filter(t=>t.started&&pubT(t)).map(t=>withT(t,()=>{const c=champion();if(c==null)return null;const p=pObj(c);return{t,n:pn(c),c:pcol(c),rid:p?.rid,key:p?.rid||'n:'+pn(c).toLocaleLowerCase('fr')}})).filter(Boolean).sort((a,b)=>(b.t.created||0)-(a.t.created||0));
   const rec=[],nm2=id=>{const r=rById(id);return r?`${racket(r.c,22)}${esc(r.n)}`:''};
-  const titles={};champs.forEach(x=>{(titles[x.key]=titles[x.key]||{n:x.n,c:x.c,k:0}).k++});
+  const titles={};champs.forEach(x=>{(titles[x.key]=titles[x.key]||{n:x.n,c:x.c,rid:x.rid,k:0}).k++});
   const tt=Object.values(titles).sort((a,b)=>b.k-a.k)[0];
-  if(tt)rec.push(['🏆',T('Le plus titré','Most titles'),`${racket(tt.c,22)}${esc(tt.n)}`,pl(tt.k,'titre','title')]);
+  if(tt)rec.push(['🏆',T(G(femR(tt.rid),'Le plus titré','La plus titrée'),'Most titles'),`${racket(tt.c,22)}${esc(tt.n)}`,pl(tt.k,'titre','title')]);
   const L=Object.values(P).filter(p=>p.j);
   const pk=L.filter(p=>p.peak>ELO0).sort((a,b)=>b.peak-a.peak)[0];
   if(pk)rec.push(['📈',T('Meilleur Elo atteint','Highest Elo'),nm2(pk.id),pk.peak+' Elo']);
   const st=L.filter(p=>p.best>=2).sort((a,b)=>b.best-a.best)[0];
   if(st)rec.push(['🔥',T('Plus longue série','Longest streak'),nm2(st.id),pl(st.best,'victoire','win')+T(' d’affilée',' in a row')]);
   const as=L.sort((a,b)=>b.j-a.j)[0];
-  if(as)rec.push(['🏃',T('Le plus assidu','Most matches'),nm2(as.id),pl(as.j,'match','match','matchs','matches')]);
+  if(as)rec.push(['🏃',T(G(femR(as.id),'Le plus assidu','La plus assidue'),'Most matches'),nm2(as.id),pl(as.j,'match','match','matchs','matches')]);
   const pc=L.filter(p=>p.j>=5).sort((a,b)=>b.v/b.j-a.v/a.j||b.j-a.j)[0];
   if(pc)rec.push(['🎯',T('Meilleur % de victoires','Best win rate'),nm2(pc.id),Math.round(100*pc.v/pc.j)+' % · '+pl(pc.j,'match','match','matchs','matches')]);
   const up=ev.map(x=>({x,g:x.aw?x.eb-x.ea:x.ea-x.eb})).filter(y=>y.g>0).sort((a,b)=>b.g-a.g)[0];
@@ -1360,7 +1362,7 @@ function renderPStat(){
   const hh=Object.values(o.h2h).sort((a,b)=>(b.v+b.d)-(a.v+a.d)||a.n.localeCompare(b.n,'fr'));
   const h2hH=hh.length?`<div class="panel spanel"><h2>${T('Face-à-face','Head to head')}</h2><ul class="h2h">${hh.map(h=>`<li>${racket(h.c)}<span class="hn">${esc(h.n)}</span><span class="hb" aria-hidden="true"><i style="width:${Math.round(100*h.v/(h.v+h.d))}%"></i></span><span class="hs">${h.v} – ${h.d}</span></li>`).join('')}</ul><p class="note" style="margin:8px 0 0">${T('Victoires – défaites contre chaque adversaire.','Wins – losses against each opponent.')}</p></div>`:'';
   const hst=o.hist.map(h=>{
-    const res=h.st==='prep'?T('Inscrit, en attente du lancement','Signed up, not started yet'):h.st==='cours'?T('En cours','In progress'):h.win?'🏆 '+T('Vainqueur','Winner'):place(h.place);
+    const res=h.st==='prep'?T(G(r.g==='f','Inscrit','Inscrite')+', en attente du lancement','Signed up, not started yet'):h.st==='cours'?T('En cours','In progress'):h.win?'🏆 '+T(G(r.g==='f','Vainqueur','Vainqueure'),'Winner'):place(h.place);
     return`<a class="tc" href="#t/${esc(h.id)}"><div class="tx"><h3>${esc(h.name)}</h3><p>${h.created?dateFr(h.created)+' · ':''}${res}${h.v+h.d?' · '+h.v+' '+T('V','W')+' – '+h.d+' '+T('D','L'):''}${h.out?' · '+T('abandon','withdrawn'):''}</p></div><span class="chev" aria-hidden="true">›</span></a>`}).join('');
   const histH=o.hist.length?`<h2 class="hsec" style="margin-top:28px">${T('Tournois','Tournaments')}</h2><div class="hlist">${hst}</div>`:'';
   const ed=(canEditP(r)?`<button type="button" class="${m&&m.id===r.id?'primary':''}" data-act="pedit" style="margin-bottom:18px">${m&&m.id===r.id?T('Modifier mon profil','Edit my profile'):T('Modifier le joueur','Edit player')}</button>`:'')
@@ -1370,12 +1372,13 @@ function renderPStat(){
   if($('hrk').dataset.c!==r.c){$('hrk').dataset.c=r.c;$('hrk').innerHTML=racket(r.c,120)}
   $('pbody').innerHTML=(ed?`<div class="phead">${ed}</div>`:'')+filt+(o.j||o.t||ep?tiles+formH+h2hH+histH:`<p class="empty">${vide}</p>`);
 }
-function editPlayer(id){const r=DB.roster.find(x=>x.id===id);if(!canEditP(r))return;modal={rid:id,n:r.n,c:r.c};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}
+function editPlayer(id){const r=DB.roster.find(x=>x.id===id);if(!canEditP(r))return;modal={rid:id,n:r.n,c:r.c,g:r.g||'m'};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}
 function drawPlayer(){
   const known=COLORS.some(([c])=>c===modal.c);
   $('dlg').innerHTML=`<h2>${modal.rid?(me()?.id===modal.rid?T('Mon profil','My profile'):T('Modifier le joueur','Edit player')):T('Créer mon profil','Create my profile')}</h2>
   <div class="rprev">${racket(modal.c,72)}</div>
   <input id="rname" class="field" value="${esc(modal.n)}" maxlength="40" aria-label="${T('Nom','Name')}">
+  <div class="seg pg" role="group" aria-label="${T('Genre','Gender')}">${[['m',T('Il','He')],['f',T('Elle','She')]].map(([k,l])=>`<button type="button" data-pg="${k}" aria-pressed="${modal.g===k}">${l}</button>`).join('')}</div>
   <p class="lbl">${T('Couleur de la raquette','Racket colour')}</p>
   <div class="swatches">${COLORS.map(([c,l,le])=>`<button type="button" class="sw" style="background:${c}" data-col="${c}" aria-label="${T(l,le)}" aria-pressed="${c===modal.c}"></button>`).join('')}<label class="sw custom" aria-pressed="${!known}" title="${T('Autre couleur','Other colour')}"><input type="color" id="rcol" value="${esc(modal.c)}" aria-label="${T('Autre couleur','Other colour')}"></label></div>
   <p id="derr" role="alert"></p>
@@ -1556,7 +1559,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='2.1',VDATE='2026-12-18';
+const VERSION='2.2',VDATE='2026-12-18';
 // Mise à jour automatique : GitHub Pages laisse le navigateur garder l'ancienne page ~10 min.
 // On relit la page en ligne sans cache ; si elle porte une version plus récente, on recharge dès que rien n'est en cours.
 const UPD={v:null};
@@ -1651,7 +1654,7 @@ function renderSetup(){
   const jb=$('joinbox'),m=me(),inT=m&&S.players.some(p=>p.rid===m.id);jb.hidden=!shared();
   if(shared())jb.innerHTML=!USER||USER.anon?`<p>${T('Connecte-toi pour t’inscrire à ce tournoi.','Sign in to sign up for this tournament.')}</p><button type="button" class="primary" data-act="signin">${T('Se connecter','Sign in')}</button>`
     :!m?`<p>${T('Crée ton profil pour t’inscrire à ce tournoi.','Create your profile to sign up for this tournament.')}</p><button type="button" class="primary" data-act="newp">${T('Créer mon profil','Create my profile')}</button>`
-    :inT?`<p>✓ ${T('Tu es inscrit à ce tournoi.','You’re signed up for this tournament.')}</p><button type="button" data-act="leave">${T('Me désinscrire','Withdraw my sign-up')}</button>`
+    :inT?`<p>✓ ${T(G(femR(me()?.id),'Tu es inscrit à ce tournoi.','Tu es inscrite à ce tournoi.'),'You’re signed up for this tournament.')}</p><button type="button" data-act="leave">${T('Me désinscrire','Withdraw my sign-up')}</button>`
     :`<p>${T('Tu veux jouer ?','Want to play?')}</p><button type="button" class="primary" data-act="join">${racket(m.c)}${T('Je participe','I’m in')}</button>`;
   const pv=PREVP.id===S.id?PREVP.ids:null;PREVP={id:S.id,ids:new Set(S.players.map(p=>p.id))};
   $('plist').innerHTML=S.players.map(p=>`<li${pv&&!pv.has(p.id)?` class="pin" style="animation-delay:${Math.min(8,[...S.players].filter(x=>!pv.has(x.id)).indexOf(p))*60}ms"`:''}><span>${nm(p.id)}</span><button type="button" class="ed danger" data-del="${esc(p.id)}" aria-label="${T('Retirer','Remove')} ${esc(pn(p.id))}">×</button></li>`).join('');
@@ -1680,7 +1683,7 @@ const CROWN='<svg class="crown" width="46" height="30" viewBox="0 0 46 30" aria-
 function champHtml(c){
   const s=standings(allMs(),S.players.map(p=>p.id)).find(x=>x.id===c)||{v:0,j:0,sp:0,sc:0};
   const line=T(`${pl(s.v,'victoire')} sur ${s.j} · ${pl(s.sp,'set')} gagné${s.sp>1?'s':''}, ${s.sc} perdu${s.sc>1?'s':''}`,`${s.v} of ${s.j} matches won · ${s.sp} sets won, ${s.sc} lost`);
-  return `<div class="champ" id="champcard"><div class="crk">${CROWN}${racket(pcol(c),78)}</div><div class="ctx"><p class="cl">${T('Vainqueur du tournoi','Tournament winner')}</p><h2>${esc(pn(c))}</h2><p class="cs">${line}</p></div><button type="button" class="creplay" data-act="confetti" aria-label="${T('Revoir l’animation','Replay the animation')}" title="${T('Revoir','Replay')}">🎉</button></div>`;
+  return `<div class="champ" id="champcard"><div class="crk">${CROWN}${racket(pcol(c),78)}</div><div class="ctx"><p class="cl">${T(G(femP(c),'Vainqueur du tournoi','Vainqueure du tournoi'),'Tournament winner')}</p><h2>${esc(pn(c))}</h2><p class="cs">${line}</p></div><button type="button" class="creplay" data-act="confetti" aria-label="${T('Revoir l’animation','Replay the animation')}" title="${T('Revoir','Replay')}">🎉</button></div>`;
 }
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function champFx(c,force){
@@ -2000,16 +2003,16 @@ document.addEventListener('click',e=>{
   if(['elogin','esignup','ereset'].includes(d.act)){authEmail(d.act,b);return}
   if(d.act==='logout'){close();location.hash='';persist(store.logout());return}
   if(d.act==='myp'){const m=me();if(m)editPlayer(m.id);return}
-  if(d.act==='newp'){if(USER&&!USER.anon&&!me()){modal={rid:null,n:USER.nom||'',c:nextColor()};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}return}
+  if(d.act==='newp'){if(USER&&!USER.anon&&!me()){modal={rid:null,n:USER.nom||'',c:nextColor(),g:'m'};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}return}
   if(d.claim){const r=DB.roster.find(x=>x.id===d.claim);if(r&&!r.uid&&USER&&!USER.anon&&!me()){r.uid=USER.uid;persist(store.putP(r));toast(T('Profil associé : ','Profile linked: ')+r.n);editPlayer(r.id)}return}
   if(d.act==='pedit'){if(PID)editPlayer(PID);return}
   if(d.sf){SFILT=d.sf;render();listIn('pbody');return}
   if(d.hjoin){const t=DB.list.find(x=>x.id===d.hjoin),m=me();if(!t||t.started)return;if(!m){location.hash='#t/'+t.id;return}const rid=m.id;
     const fn=()=>{if(S.started||S.players.some(p=>p.rid===rid))return;const r=DB.roster.find(x=>x.id===rid);S.players.push({id:'r'+rid,n:r?r.n:m.n,rid})};
-    withT(t,fn);render();saveT(t.id,fn);toast(T('Tu es inscrit','You’re signed up'));return}
+    withT(t,fn);render();saveT(t.id,fn);toast(T(G(femR(me()?.id),'Tu es inscrit','Tu es inscrite'),'You’re signed up'));return}
   if((d.act==='join'||d.act==='leave')&&S&&!S.started){const m=me();if(!m)return;const rid=m.id,on=d.act==='join';
     const fn=()=>{if(S.started)return;if(on){if(!S.players.some(p=>p.rid===rid)){const r=DB.roster.find(x=>x.id===rid);S.players.push({id:'r'+rid,n:r?r.n:m.n,rid})}}else S.players=S.players.filter(p=>p.rid!==rid)};
-    fn();render();saveT(S.id,fn);toast(on?T('Tu es inscrit','You’re signed up'):T('Inscription annulée','Sign-up withdrawn'));return}
+    fn();render();saveT(S.id,fn);toast(on?T(G(femR(me()?.id),'Tu es inscrit','Tu es inscrite'),'You’re signed up'):T('Inscription annulée','Sign-up withdrawn'));return}
   if(d.dacc){answerDefi(d.dacc,true);return}
   if(d.dref){answerDefi(d.dref,false);return}
   if(d.ddel){dropDefi(d.ddel);return}
@@ -2017,6 +2020,7 @@ document.addEventListener('click',e=>{
   if(d.fbo&&modal&&modal.fr){const bo=+d.fbo;if(bo!==modal.bo){modal.bo=bo;const n=frRows(bo);modal.d=Array.from({length:n},(_,i)=>modal.d[i]||['',''])}drawFriendly();return}
   if(d.mf){MFILT=d.mf;MLIM=30;render();listIn('prbody');return}
   if(d.r){editPlayer(d.r);return}
+  if(d.pg&&modal){modal.n=$('rname').value;modal.g=d.pg;drawPlayer();return}
   if(d.col&&modal){modal.n=$('rname').value;modal.c=d.col;drawPlayer();return}
   if(d.act==='rsave'){savePlayer();return}
   if(d.act==='admin'){openAdmin();return}
@@ -2063,7 +2067,7 @@ document.addEventListener('click',e=>{
     case'rdel':{
       const r=DB.roster.find(x=>x.id===modal.rid);
       modal={rdel:r.id};
-      $('dlg').innerHTML=`<h2>${T(`Supprimer ${esc(r.n)} ?`,`Delete ${esc(r.n)}?`)}</h2><p style="margin:0">${T('Le joueur disparaît de la liste. Son nom reste dans les tournois déjà créés.','The player is removed from the list. Their name stays in existing tournaments.')}</p><div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="button" class="primary dng" data-act="rdodel">${T('Supprimer','Delete')}</button></div>`;
+      $('dlg').innerHTML=`<h2>${T(`Supprimer ${esc(r.n)} ?`,`Delete ${esc(r.n)}?`)}</h2><p style="margin:0">${T(G(r.g==='f','Le joueur disparaît','La joueuse disparaît')+' de la liste. Son nom reste dans les tournois déjà créés.','The player is removed from the list. Their name stays in existing tournaments.')}</p><div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="button" class="primary dng" data-act="rdodel">${T('Supprimer','Delete')}</button></div>`;
       break;
     }
     case'rdodel':{const id=modal.rdel;DB.roster=DB.roster.filter(x=>x.id!==id);persist(store.delP(id));close();render();break}
@@ -2094,8 +2098,8 @@ function savePlayer(){
   const n=$('rname').value.trim().slice(0,40),other=n&&rosterFind(n);
   if(!n){$('derr').textContent=T('Le nom ne peut pas être vide.','The name can’t be empty.');return}
   if(other&&other.id!==modal.rid){$('derr').textContent=modal.rid||other.uid?T('Un autre joueur porte déjà ce nom.','Another player already has this name.'):T('Ce nom est déjà dans la liste : touche « C’est moi » sur ta ligne.','This name is already on the list: tap “That’s me” on your row.');return}
-  if(!modal.rid){const r={id:USER.uid,n,c:modal.c,uid:USER.uid};DB.roster.push(r);persist(store.putP(r));close();toast(T('Profil créé','Profile created'));render();return}
-  const r=DB.roster.find(x=>x.id===modal.rid);if(!canEditP(r))return;r.n=n;r.c=modal.c;
+  if(!modal.rid){const r={id:USER.uid,n,c:modal.c,uid:USER.uid,g:modal.g};DB.roster.push(r);persist(store.putP(r));close();toast(T('Profil créé','Profile created'));render();return}
+  const r=DB.roster.find(x=>x.id===modal.rid);if(!canEditP(r))return;r.n=n;r.c=modal.c;r.g=modal.g;
   if(store.mode==='local')DB.list.forEach(t=>t.players.forEach(p=>{if(p.rid===r.id)p.n=n}));
   persist(store.putP(r));close();render();
 }
