@@ -362,7 +362,7 @@ body::before{width:320px;height:320px;background:#FFB0C8;filter:blur(70px);opaci
 body::after{width:360px;height:360px;background:#A99BFF;filter:blur(80px);opacity:.5;right:-120px;bottom:60px}
 header{background:none;color:var(--ink);border:0}
 header::before,header::after{display:none}
-header .wrap{padding-block:30px 10px}
+header .wrap{padding-block:46px 10px}
 #tname{color:var(--ink);font-weight:800;letter-spacing:-.02em}
 #tname:hover,#tname:focus{border-bottom-color:rgba(42,30,74,.35)}
 #sub{color:var(--mute)}
@@ -481,11 +481,11 @@ body:has(#ov:not([hidden])) main *,body:has(#ov:not([hidden])) .tabs{backdrop-fi
 header .wrap{position:relative}
 #hball{display:none}
 body[data-v=home] #tname{font-size:clamp(42px,6vw,64px);line-height:1}
-body[data-v=home] header .wrap{padding-block:24px 18px;min-height:250px;align-items:flex-start}
+body[data-v=home] header .wrap{padding-block:40px 18px;min-height:250px;align-items:flex-start}
 body[data-v=home] #hrk{position:absolute;right:18px;top:26px;transform:scaleX(-1) rotate(-18deg);filter:drop-shadow(0 18px 22px rgba(80,40,140,.35))}
 body[data-v=home] #hrk .rk{width:clamp(120px,30vw,150px)}
 body[data-v=roster] #hrk,body[data-v=rank] #hrk,body[data-v=profil] #hrk{display:none}
-body[data-v=roster] header .wrap,body[data-v=rank] header .wrap,body[data-v=profil] header .wrap{padding-top:calc(29px - clamp(32px,7vw,52px)*.525)!important}
+body[data-v=roster] header .wrap,body[data-v=rank] header .wrap,body[data-v=profil] header .wrap{padding-top:calc(45px - clamp(32px,7vw,52px)*.525)!important}
 body[data-v=home] #hball{display:block;position:absolute;right:calc(18px + clamp(120px,30vw,150px) + 4px);top:clamp(190px,46vw,214px);width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFC59A 0 18%,#FF9A4D 19%);filter:drop-shadow(0 8px 10px rgba(255,120,60,.4))}
 body[data-v=home] #tname{max-width:calc(100% - 150px)}
 .feat{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink);border-radius:26px;padding:16px;margin-bottom:14px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(90,50,140,.14)}
@@ -508,10 +508,10 @@ body[data-v=home] #tname{max-width:calc(100% - 150px)}
 .tprep>button{width:100%;margin:14px 0 0}.tprep .tin{margin-top:14px;padding:11px;border-radius:999px;text-align:center;font-weight:700;background:#DDF5E8;color:#1F7A4D}
 .trow:hover,.feat:hover{background:rgba(255,255,255,.75)}
 /* Roue des réglages */
-.gear{position:absolute;top:12px;right:16px;width:44px;height:44px;padding:0;display:grid;place-items:center;z-index:3}
+.gear{position:absolute;top:28px;right:16px;width:44px;height:44px;padding:0;display:grid;place-items:center;z-index:3}
 .gear.pbtn{right:68px}.pbtn[aria-current=page]{background:#2A1E4A!important;color:#fff!important;border-color:#2A1E4A!important}
 .pdot{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#E5484D;color:#fff;font:700 11px/15px Outfit,sans-serif;border:2px solid #fff;box-sizing:border-box;text-align:center}
-body[data-v=home] #hrk{top:70px!important}
+body[data-v=home] #hrk{top:86px!important}
 .dcard{border-radius:24px;padding:16px;margin-bottom:12px;background:linear-gradient(135deg,#2A1E4A,#4B2C7A);color:#fff;box-shadow:0 14px 34px rgba(42,30,74,.3)}
 .dcard>small{display:block;color:#FFD166;font-weight:700;letter-spacing:.06em;font-size:12px;text-transform:uppercase}
 .dcard .dhd{display:flex;align-items:center;gap:12px;margin:8px 0 12px}.dcard .dhd .rk{margin:0;transform:rotate(-16deg);flex:none}
@@ -1559,7 +1559,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='2.2',VDATE='2026-12-18';
+const VERSION='2.3',VDATE='2026-12-18';
 // Mise à jour automatique : GitHub Pages laisse le navigateur garder l'ancienne page ~10 min.
 // On relit la page en ligne sans cache ; si elle porte une version plus récente, on recharge dès que rien n'est en cours.
 const UPD={v:null};
