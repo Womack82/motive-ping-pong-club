@@ -982,6 +982,9 @@ function awards(){
     const cand=d.c().filter(x=>!got[x.id]).sort((a,b)=>b.s-a.s||pos[a.id]-pos[b.id])[0];
     if(cand){got[cand.id]=1;out.push({e:d.e,t:d.t,id:cand.id,x:cand.x(P[cand.id])})}
   });
+  let ls=null;pm.forEach(m=>(m.d||[]).forEach(r=>{if(!Array.isArray(r))return;const[x,y]=r.map(Number);if(Math.max(x,y)>21&&(!ls||x+y>ls.x+ls.y))ls={m,x,y}}));
+  if(ls){const{m,x,y}=ls,[w,l,hi,lo]=x>y?[m.a,m.b,x,y]:[m.b,m.a,y,x];
+    out.push({e:'⏳',t:T('Le set interminable','The endless set'),pair:[w,l],x:T(`Un set à rallonge remporté ${hi}-${lo} par ${N(w)}. Personne n’a poussé plus loin au-delà de 21.`,`An endless set won ${hi}-${lo} by ${N(w)}. Nobody went further past 21.`)})}
   const best=all.reduce((a,p)=>p.best>a.best?p:a,{best:0});
   const facts=[T(`${pl(pm.length,'match')} et ${sets} sets joués.`,`${pl(pm.length,'','match','','matches')} and ${sets} sets played.`)];
   if(bo>1)facts.push(deciding?T(`${pl(deciding,'match')} ${deciding>1?'se sont joués':'s’est joué'} au set décisif.`,`${pl(deciding,'','match','','matches')} went to the deciding set.`):T('Aucun match n’est allé jusqu’au set décisif.','No match went to the deciding set.'));
@@ -990,7 +993,7 @@ function awards(){
 }
 function awardsHtml(){
   const a=awards();if(!a)return'';
-  return`<h2 class="sect">${T('Récompenses','Awards')}</h2><div class="agrid">${a.list.map(w=>`<div class="aw"><span class="em" aria-hidden="true">${w.e}</span><div><p class="at">${w.t}</p><h3>${nm(w.id)}</h3><p class="ax">${w.x}</p></div></div>`).join('')}</div>
+  return`<h2 class="sect">${T('Récompenses','Awards')}</h2><div class="agrid">${a.list.map(w=>`<div class="aw"><span class="em" aria-hidden="true">${w.e}</span><div><p class="at">${w.t}</p><h3>${w.pair?w.pair.map(nm).join(' &amp; '):nm(w.id)}</h3><p class="ax">${w.x}</p></div></div>`).join('')}</div>
   <div class="panel facts"><h2>${T('Faits du tournoi','Tournament facts')}</h2><ul>${a.facts.map(f=>`<li>${f}</li>`).join('')}</ul></div>`;
 }
 function koName(r,R){
@@ -1319,7 +1322,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.30',VDATE='2026-12-18';
+const VERSION='1.31',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
