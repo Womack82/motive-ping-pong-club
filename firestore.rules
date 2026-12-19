@@ -53,7 +53,7 @@ service cloud.firestore {
     // Toute personne connectée en enregistre un (au meilleur de 3 sets) ; seul l'admin le corrige ou le supprime.
     match /amicaux/{id} {
       allow read: if connecte();
-      allow create: if connecte()
+      allow create: if admin() || connecte()
         && request.resource.data.keys().hasOnly(['a', 'b', 'sa', 'sb', 'd', 'at', 'par'])
         && request.resource.data.a is string && request.resource.data.b is string
         && request.resource.data.a != request.resource.data.b
@@ -64,6 +64,20 @@ service cloud.firestore {
         && request.resource.data.at is number
         && request.resource.data.par == request.auth.uid;
       allow update, delete: if admin();
+    }
+
+    // Sauvegardes automatiques : 5 emplacements (s0 à s4) qui tournent, le compteur _n dit lequel écraser.
+    // Tout le monde en écrit (chacun rentre des scores), seul l'admin les lit et les restaure.
+    match /sauvegardes/{id} {
+      allow read: if admin() || (id == '_n' && connecte());
+      allow write: if id == '_n' && connecte()
+        && request.resource.data.keys().hasOnly(['n']) && request.resource.data.n is int;
+      allow create, update: if id in ['s0', 's1', 's2', 's3', 's4'] && connecte()
+        && request.resource.data.keys().hasOnly(['at', 'label', 'tournois', 'amicaux', 'par'])
+        && request.resource.data.at is number && request.resource.data.label is string
+        && request.resource.data.tournois is list && request.resource.data.amicaux is list
+        && request.resource.data.par == request.auth.uid;
+      allow delete: if admin();
     }
 
     // Un tournoi par document : réglages, joueurs, matchs et scores (voir index.html).

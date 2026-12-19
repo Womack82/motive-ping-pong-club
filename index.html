@@ -130,6 +130,9 @@ main{padding-block:24px 48px}
 .tabs[hidden]{display:none}
 .tabs a{flex:1;text-align:center;padding:10px;border-radius:9px;color:var(--ink);text-decoration:none;font-weight:600}
 .tabs a[aria-current=page]{background:var(--table);color:#fff}
+.tabs.pill a[aria-current=page]{background:none}.tabs a{position:relative;z-index:1;transition:color .25s}
+.tpill{display:none;position:absolute;left:0;top:0;border-radius:999px;background:var(--table);pointer-events:none}.tabs.pill .tpill{display:block}.tabs.pill.anim .tpill{transition:transform .38s cubic-bezier(.3,1.35,.5,1),width .38s cubic-bezier(.3,1.35,.5,1)}
+@media (prefers-reduced-motion:reduce){.tabs.pill.anim .tpill{transition:none}}
 .rk{flex:none;vertical-align:-5px;margin-right:7px;transform:rotate(-16deg);filter:drop-shadow(0 1.5px 1.5px rgba(42,30,74,.28))}
 #hrk .rk{transform:none}
 #roster[hidden]{display:none}
@@ -191,7 +194,7 @@ a.rc{color:inherit;text-decoration:none}
 .or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:14px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .lnk{min-height:36px;border:0;background:none;color:#6C4CF5;text-decoration:underline;padding:0 6px;backdrop-filter:none}
 </style>
-<nav id="tabs" class="tabs" hidden><a href="#" data-tab="home"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM10 15h4v3h3v3H7v-3h3z" fill="currentColor"/></svg><span data-en="Tournaments">Tournois</span></a><a href="#classement" data-tab="rank"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h6v15H9zM2 11h6v10H2zM16 14h6v7h-6z" fill="currentColor"/></svg><span data-en="Rankings">Classement</span></a><a href="#joueurs" data-tab="roster"><svg class="nrk" width="19" height="26" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M42.8 96H58.8L60 128Q60.8 137 55.8 137H45.8Q40.8 137 41.6 128Z" fill="#E6CFA8"/><path d="M28.8 70C36.8 80 41.8 87 42.8 97H58.8C59.8 87 64.8 80 72.8 70Z" fill="#E6CFA8"/><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="#34343A"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="#34343A"/><path d="M50 82h8l-1.5 15h-5z" fill="#1E1E22"/><ellipse cx="49.2" cy="44" rx="36" ry="41" fill="#18181B"/><ellipse cx="50.7" cy="44" rx="36" ry="41" fill="#C9935A"/><ellipse cx="54" cy="44" rx="36" ry="41" fill="#1C1C20" stroke="#000" stroke-opacity=".12" stroke-width="1"/></svg><span data-en="Players">Joueurs</span></a></nav>
+<nav id="tabs" class="tabs" hidden><span class="tpill" aria-hidden="true"></span><a href="#" data-tab="home"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM10 15h4v3h3v3H7v-3h3z" fill="currentColor"/></svg><span data-en="Tournaments">Tournois</span></a><a href="#classement" data-tab="rank"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h6v15H9zM2 11h6v10H2zM16 14h6v7h-6z" fill="currentColor"/></svg><span data-en="Rankings">Classement</span></a><a href="#joueurs" data-tab="roster"><svg class="nrk" width="19" height="26" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M42.8 96H58.8L60 128Q60.8 137 55.8 137H45.8Q40.8 137 41.6 128Z" fill="#E6CFA8"/><path d="M28.8 70C36.8 80 41.8 87 42.8 97H58.8C59.8 87 64.8 80 72.8 70Z" fill="#E6CFA8"/><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="#34343A"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="#34343A"/><path d="M50 82h8l-1.5 15h-5z" fill="#1E1E22"/><ellipse cx="49.2" cy="44" rx="36" ry="41" fill="#18181B"/><ellipse cx="50.7" cy="44" rx="36" ry="41" fill="#C9935A"/><ellipse cx="54" cy="44" rx="36" ry="41" fill="#1C1C20" stroke="#000" stroke-opacity=".12" stroke-width="1"/></svg><span data-en="Players">Joueurs</span></a></nav>
 <style>
 #gate[hidden],#acct[hidden],#importer[hidden]{display:none}
 .gate{max-width:420px;margin:24px auto;text-align:center}
@@ -301,7 +304,7 @@ tr.top td:first-child{color:var(--ball)}
 .rm .sc.ff,.m .p b.ff{white-space:nowrap;font-size:14px;font-weight:600;color:var(--mute)}
 .wdl{display:grid;gap:8px;margin:0 0 6px}.wdl button{justify-content:flex-start;display:flex;align-items:center;text-align:left}
 .agrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));margin-bottom:20px}
-.aw{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.aw{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .aw .em{font-size:34px;line-height:1.1;flex:none}
 .aw .at{margin:0;font-size:13px;font-weight:600;color:var(--ball);text-transform:uppercase;letter-spacing:.04em}
 .aw h3{font-size:24px;margin:2px 0 4px;overflow-wrap:anywhere}
@@ -414,9 +417,9 @@ th,td{border-bottom-color:rgba(42,30,74,.1)}
 .famical{margin:0 0 16px}
 .rklist{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
 .rkrow{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);box-shadow:var(--glass)}
-.rkrow.mine{box-shadow:0 0 0 2px #6C4CF5,var(--glass)}
+.rkrow.mine,.rc.mine{border:3px solid transparent;background:linear-gradient(rgba(255,255,255,.72),rgba(255,255,255,.72)) padding-box,linear-gradient(135deg,#6C4CF5,#FF6B8B) border-box;box-shadow:0 10px 28px rgba(108,76,245,.3)}
 .rkrow .rk{margin:0}
-.rkn{width:30px;text-align:center;font:800 18px/1 Outfit,sans-serif;color:var(--mute)}
+.rkn{flex:none;width:40px;text-align:center;font:800 18px/1 Outfit,sans-serif;color:var(--mute)}.rkn.md{font-size:32px}
 .rkx{flex:1;min-width:0;display:flex;flex-direction:column}.rkx b{font-size:17px;overflow-wrap:anywhere}.rkx small{color:var(--mute);font-size:13px}
 .rke{display:flex;flex-direction:column;align-items:flex-end}.rke b{font:800 20px/1.1 Outfit,sans-serif}
 .rke small{font-size:12px;font-weight:700}.rke .up{color:#1F9D55}.rke .dn{color:#D7263D}
@@ -436,12 +439,9 @@ button:active:not(:disabled){transform:scale(.95)}
 .frrow .frdel:active{transform:translateY(-50%) scale(.9)}
 main.pgin>*:not(#tabs){animation:pgin .32s cubic-bezier(.2,.8,.2,1) both}
 @keyframes pgin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-main.pgin .hlist>*,main.pgin #hcur>*,main.pgin .rklist>li,main.pgin .rlist>*{animation:pgin .4s cubic-bezier(.2,.8,.2,1) both}
-main.pgin .hlist>*:nth-child(2),main.pgin .rklist>li:nth-child(2),main.pgin .rlist>*:nth-child(2){animation-delay:.05s}
-main.pgin .hlist>*:nth-child(3),main.pgin .rklist>li:nth-child(3),main.pgin .rlist>*:nth-child(3){animation-delay:.1s}
-main.pgin .hlist>*:nth-child(4),main.pgin .rklist>li:nth-child(4),main.pgin .rlist>*:nth-child(4){animation-delay:.15s}
-main.pgin .hlist>*:nth-child(n+5),main.pgin .rklist>li:nth-child(n+5),main.pgin .rlist>*:nth-child(n+5){animation-delay:.2s}
 .fin{animation:pgin .28s cubic-bezier(.2,.8,.2,1) both}
+.lin{animation:lin .42s cubic-bezier(.2,.8,.2,1) var(--ld,0ms) both}@keyframes lin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.lin{animation:none}}
 .ov:not([hidden]){animation:ovin .2s ease-out both}.ov:not([hidden]) .dlg{animation:dlgup .3s cubic-bezier(.2,.9,.3,1.1) both}
 @keyframes ovin{from{opacity:0}to{opacity:1}}
 @keyframes dlgup{from{opacity:.4;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
@@ -481,6 +481,7 @@ body[data-v=home] header .wrap{padding-block:24px 18px;min-height:250px;align-it
 body[data-v=home] #hrk{position:absolute;right:18px;top:26px;transform:scaleX(-1) rotate(-18deg);filter:drop-shadow(0 18px 22px rgba(80,40,140,.35))}
 body[data-v=home] #hrk .rk{width:clamp(120px,30vw,150px)}
 body[data-v=roster] #hrk,body[data-v=rank] #hrk{display:none}
+body[data-v=roster] header .wrap,body[data-v=rank] header .wrap{padding-top:calc(29px - clamp(32px,7vw,52px)*.525)!important}
 body[data-v=home] #hball{display:block;position:absolute;right:calc(18px + clamp(120px,30vw,150px) + 4px);top:clamp(190px,46vw,214px);width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFC59A 0 18%,#FF9A4D 19%);filter:drop-shadow(0 8px 10px rgba(255,120,60,.4))}
 body[data-v=home] #tname{max-width:calc(100% - 150px)}
 .feat{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink);border-radius:26px;padding:16px;margin-bottom:14px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(90,50,140,.14)}
@@ -616,7 +617,8 @@ body.lecteur #play .bar{display:none}
 .qt tr.q:has(+tr.cut) td{border-bottom:0}
 .qt tr.cut span{display:flex;align-items:center;gap:8px;margin:-9px 0;position:relative;font:700 12px/18px Outfit,sans-serif;color:#6C4CF5;white-space:nowrap}
 .qt tr.cut span::before,.qt tr.cut span::after{content:"";flex:1;border-top:2px dashed #6C4CF5}
-#dlg .ver{margin:22px 0 0;text-align:center;font-size:13px;color:var(--mute)}
+.bkl{list-style:none;margin:0;padding:0;display:grid;gap:8px}.bkl li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.9)}.bkl span{flex:1;min-width:0}.bkl b{display:block;font-size:15px}.bkl small{display:block;color:var(--mute);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkl button{flex:none;min-height:36px;padding:0 14px}
+#dlg h2 .hver{font:600 13px/1 Outfit,sans-serif;color:var(--mute);vertical-align:middle;margin-left:4px;letter-spacing:0}
 #ptabs:not([hidden])~#board>.sect{display:none}
 </style>
 <div class="ov" id="ov" hidden><div class="dlg" role="dialog" aria-modal="true" id="dlg"></div></div>
@@ -769,6 +771,18 @@ async function firebaseStore(cfg){
     delP(id){return F.deleteDoc(F.doc(db,'joueurs',id))},
     putA(f){const{id,...d}=f;return F.setDoc(F.doc(db,'amicaux',id),{...d,d:(d.d||[]).map(r=>Array.isArray(r)?r.join('-'):r)})},
     delA(id){return F.deleteDoc(F.doc(db,'amicaux',id))},
+    // Sauvegardes : 5 emplacements qui tournent (s0…s4), le compteur _n dit lequel écraser.
+    backup(snap){const M=F.doc(db,'sauvegardes','_n');return F.runTransaction(db,async tx=>{const m=await tx.get(M),n=m.exists()?(m.data().n||0):0;
+      tx.set(M,{n:n+1});tx.set(F.doc(db,'sauvegardes','s'+(n%5)),{...snap,par:USER.uid})})},
+    async backups(){const x=await F.getDocs(F.collection(db,'sauvegardes'));return x.docs.filter(d=>d.id!=='_n').map(d=>({id:d.id,...d.data()})).sort((a,b)=>b.at-a.at)},
+    async restore(snap,list,am){
+      const keep=new Set(snap.tournois.map(t=>t.id)),keepA=new Set(snap.amicaux.map(f=>f.id)),ops=[];
+      snap.tournois.forEach(({id,...d})=>ops.push(b=>b.set(T(id),signe(d))));
+      list.filter(t=>!keep.has(t.id)&&(t.created||0)>snap.at).forEach(t=>ops.push(b=>b.delete(T(t.id))));
+      snap.amicaux.forEach(({id,...d})=>ops.push(b=>b.set(F.doc(db,'amicaux',id),d)));
+      am.filter(f=>!keepA.has(f.id)).forEach(f=>ops.push(b=>b.delete(F.doc(db,'amicaux',f.id))));
+      for(let i=0;i<ops.length;i+=400){const b=F.writeBatch(db);ops.slice(i,i+400).forEach(o=>o(b));await b.commit()}
+    },
     async bulk(ts,ps){
       const all=[...ps.map(r=>[F.doc(db,'joueurs',r.id),{n:r.n,c:r.c}]),...ts.map(t=>[T(t.id),signe(toDb(t))])];
       for(let i=0;i<all.length;i+=400){const b=F.writeBatch(db);all.slice(i,i+400).forEach(([r,d])=>b.set(r,d));await b.commit()}
@@ -1075,7 +1089,7 @@ function renderRank(){
     const l=rankList(P);
     h+=`<button type="button" class="primary wide famical" data-act="fnew">＋ ${T('Match amical','Friendly match')}</button>`;
     h+=l.length?`<ol class="rklist">${l.map((p,i)=>{const r=rById(p.id),md=['🥇','🥈','🥉'][i];
-      return`<li><a href="#j/${esc(r.id)}" class="rkrow${m&&m.id===r.id?' mine':''}"><span class="rkn">${md||i+1}</span>${racket(r.c,30)}<span class="rkx"><b>${esc(r.n)}${m&&m.id===r.id?`<small class="me">${T('toi','you')}</small>`:''}</b><small>${pl(p.j,'match','match','matchs','matches')} · ${p.v} ${T('V','W')} – ${p.d} ${T('D','L')}</small></span><span class="rke"><b>${p.e}</b>${p.last?`<small class="${p.last>0?'up':'dn'}">${p.last>0?'▲ +'+p.last:'▼ '+p.last}</small>`:''}</span></a></li>`}).join('')}</ol>`
+      return`<li><a href="#j/${esc(r.id)}" class="rkrow${m&&m.id===r.id?' mine':''}"><span class="rkn${md?' md':''}">${md||i+1}</span>${racket(r.c,30)}<span class="rkx"><b>${esc(r.n)}</b><small>${pl(p.j,'match','match','matchs','matches')} · ${p.v} ${T('V','W')} – ${p.d} ${T('D','L')}</small></span><span class="rke"><b>${p.e}</b>${p.last?`<small class="${p.last>0?'up':'dn'}">${p.last>0?'▲ +'+p.last:'▼ '+p.last}</small>`:''}</span></a></li>`}).join('')}</ol>`
       :`<p class="empty">${T('Personne n’est encore classé. Joue un match amical ou un tournoi public pour entrer au classement.','Nobody is ranked yet. Play a friendly or a public tournament to get ranked.')}</p>`;
     h+=`<p class="note">${T('Elo : tout le monde part de 1000. Battre un joueur mieux classé rapporte plus de points. Comptent les matchs amicaux et les tournois publics.','Elo: everyone starts at 1000. Beating a higher-ranked player earns more points. Friendlies and public tournaments count.')}</p>`;
     const fr=ev.filter(x=>x.f).slice(-10).reverse();
@@ -1134,7 +1148,7 @@ function saveFriendly(){
   const f={id:'f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),a:modal.pa,b:modal.pb,sa:r.a,sb:r.b,d:r.dd,at:Date.now(),par:USER?.uid||''};
   (DB.amicaux=DB.amicaux||[]).push(f);close();render();
   const A=rById(f.a),B=rById(f.b);toast(T(`Match amical enregistré : ${(f.sa>f.sb?A:B).n} gagne`,`Friendly saved: ${(f.sa>f.sb?A:B).n} wins`));
-  persist(store.putA(f));
+  persist(store.putA(f));backup(scoreLbl(A.n,f.sa,f.sb,B.n,T('Match amical','Friendly')));
 }
 function renderRoster(){
   document.title=T('Joueurs','Players')+' · Motive Ping Pong Club';
@@ -1151,7 +1165,7 @@ function renderRoster(){
   const shared=store.mode==='firebase',m=me(),claim=shared&&USER&&!USER.anon&&!m;
   const intro=!shared?'':USER.anon?`<div class="panel pintro"><p>${T('Connecte-toi pour créer ton profil et choisir la couleur de ta raquette.','Sign in to create your profile and pick your racket colour.')}</p><button type="button" class="primary" data-act="signin">${T('Se connecter','Sign in')}</button></div>`
     :claim?`<div class="panel pintro"><p>${T('Ton nom est déjà dans la liste ? Touche « C’est moi » à côté. Sinon, crée ton profil.','Already on the list? Tap “That’s me” next to your name. Otherwise, create your profile.')}</p><button type="button" class="primary" data-act="newp">${T('Créer mon profil','Create my profile')}</button></div>`:'';
-  $('rlist').innerHTML=intro+(l.length?l.map(r=>{const st=stat[r.id];return`<div class="rcw"><a class="rc" href="#j/${esc(r.id)}">${racket(r.c,56)}<span class="tx"><b>${esc(r.n)}${m&&m.id===r.id?`<small class="me">${T('toi','you')}</small>`:''}</b><small>${st.t||st.f?pl(st.v,'victoire','win')+(st.w?' · 🏆 '+st.w:''):T('Pas encore joué','Not played yet')}</small></span></a>${claim&&!r.uid?`<button type="button" class="claim" data-claim="${esc(r.id)}">${T('C’est moi','That’s me')}</button>`:''}</div>`}).join(''):`<p class="empty">${T('Aucun joueur pour l’instant.','No players yet.')}</p>`);
+  $('rlist').innerHTML=intro+(l.length?l.map(r=>{const st=stat[r.id];return`<div class="rcw"><a class="rc${m&&m.id===r.id?' mine':''}" href="#j/${esc(r.id)}"${m&&m.id===r.id?` aria-label="${esc(r.n)} (${T('toi','you')})"`:''}>${racket(r.c,56)}<span class="tx"><b>${esc(r.n)}</b><small>${st.t||st.f?pl(st.v,'victoire','win')+(st.w?' · 🏆 '+st.w:''):T('Pas encore joué','Not played yet')}</small></span></a>${claim&&!r.uid?`<button type="button" class="claim" data-claim="${esc(r.id)}">${T('C’est moi','That’s me')}</button>`:''}</div>`}).join(''):`<p class="empty">${T('Aucun joueur pour l’instant.','No players yet.')}</p>`);
 }
 // Statistiques d'un joueur enregistré, sur tous les tournois visibles. Les forfaits ne comptent pas.
 function pStats(rid){
@@ -1319,14 +1333,37 @@ function sbxEnter(){
   if(!EDIT||SBX)return;
   SBX={store,DB,edit:EDIT,pend:null};
   const ok=()=>Promise.resolve();store={mode:'demo',updT:ok,putT:ok,delT:ok,putP:ok,delP:ok,putA:ok,delA:ok,logout:ok};
-  DB=sbxData();EDIT=true;close();location.hash='#classement';render();
+  DB=sbxData();EDIT=true;MEMBK.length=0;close();location.hash='#classement';render();
   toast(T('Version démo : rien n’est enregistré','Demo version: nothing is saved'));
 }
 function sbxQuit(){
-  if(!SBX)return;const o=SBX;SBX=null;store=o.store;DB=o.DB;EDIT=o.edit;S=null;close();
+  if(!SBX)return;const o=SBX;SBX=null;MEMBK.length=0;clearTimeout(BKT);store=o.store;DB=o.DB;EDIT=o.edit;S=null;close();
   if(o.pend)onData(o.pend);
   if(location.hash)location.hash='';else route();
   toast(T('Retour à l’app','Back to the app'));
+}
+// ——— Sauvegardes automatiques : après chaque score, on garde les 5 dernières ———
+let BKT=null;const MEMBK=[];
+const encF=f=>({...f,d:(f.d||[]).map(r=>Array.isArray(r)?r.join('-'):r)});
+const snapNow=label=>({at:Date.now(),label:String(label||'').slice(0,140),tournois:DB.list.map(t=>({id:t.id,...toDb(t)})),amicaux:(DB.amicaux||[]).map(encF)});
+function backup(label){clearTimeout(BKT);BKT=setTimeout(()=>{const sn=snapNow(label);
+  if(JSON.stringify(sn).length>900000){console.warn('Sauvegarde trop grosse, ignorée');return}
+  if(store.backup)store.backup(sn).catch(e=>console.warn('sauvegarde',e));else{MEMBK.unshift(sn);MEMBK.length=Math.min(MEMBK.length,5)}},1200)}
+const scoreLbl=(a,sa,sb,b,where)=>`${a} ${sa}–${sb} ${b} · ${where}`;
+function listBackups(){return store.backups?store.backups():Promise.resolve(MEMBK.slice())}
+async function doRestore(sn){
+  const before=snapNow(T('Avant restauration','Before restore'));clearTimeout(BKT);
+  if(store.backup&&store.restore){await store.backup(before);await store.restore(sn,DB.list,DB.amicaux||[]);return}
+  MEMBK.unshift(before);MEMBK.length=Math.min(MEMBK.length,5);
+  const keep=new Set(sn.tournois.map(t=>t.id));
+  DB.list=[...sn.tournois.map(({id,...d})=>fromDb(id,JSON.parse(JSON.stringify(d)))),...DB.list.filter(t=>!keep.has(t.id)&&(t.created||0)<=sn.at)].sort((a,b)=>(b.created||0)-(a.created||0));
+  DB.amicaux=sn.amicaux.map(f=>({...f,d:(f.d||[]).map(r=>typeof r==='string'?r.split('-').map(Number):r)}));save();
+}
+function openBackups(){
+  modal={bk:[]};$('dlg').innerHTML=`<h2>${T('Sauvegardes','Backups')}</h2><p class="note" style="margin:0 0 12px">${T('Une sauvegarde est faite après chaque score. On garde les 5 dernières.','A backup is made after every score. The last 5 are kept.')}</p><div id="bkl"><p class="note">⏳ ${T('Chargement…','Loading…')}</p></div><div class="acts"><button type="button" data-act="close">${T('Fermer','Close')}</button></div>`;$('ov').hidden=false;
+  listBackups().then(l=>{if(!modal||!modal.bk)return;modal.bk=l;const fmt=at=>new Date(at).toLocaleString(LOC(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    $('bkl').innerHTML=l.length?`<ul class="bkl">${l.map((b,i)=>`<li><span><b>${fmt(b.at)}</b><small>${esc(b.label||'')}</small></span><button type="button" data-bkr="${i}">${T('Restaurer','Restore')}</button></li>`).join('')}</ul>`:`<p class="note">${T('Aucune sauvegarde pour l’instant : la première sera faite au prochain score.','No backup yet: the first one will be made at the next score.')}</p>`},
+    e=>{console.error(e);if($('bkl'))$('bkl').innerHTML=`<p class="note">${T('Impossible de lire les sauvegardes. As-tu publié les nouvelles règles Firestore ?','Could not read backups. Did you publish the new Firestore rules?')}</p>`});
 }
 function newTournament(name,voit){
   const last=DB.list[0],now=Date.now();
@@ -1346,7 +1383,20 @@ function route(){
 // ——— Animations ———
 // Entrée de page : la classe pgin ne reste que le temps de l'animation (un nouveau rendu ne la rejoue pas).
 function fadeIn(id){const e=$(id);if(!e||calm())return;e.classList.remove('fin');void e.offsetWidth;e.classList.add('fin')}
-function pageIn(){const w=document.querySelector('main');if(!w)return;w.classList.remove('pgin');void w.offsetWidth;w.classList.add('pgin');clearTimeout(pageIn.t);pageIn.t=setTimeout(()=>w.classList.remove('pgin'),900)}
+// Pastille du menu : une seule pastille qui glisse vers l'onglet actif.
+function movePill(){const nav=$('tabs'),a=nav&&nav.querySelector('a[aria-current=page]'),pl=nav&&nav.querySelector('.tpill');
+  if(!a||!pl||nav.hidden||!a.offsetWidth)return;
+  pl.style.width=a.offsetWidth+'px';pl.style.height=a.offsetHeight+'px';pl.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`;
+  if(!nav.classList.contains('pill')){nav.classList.add('pill');void pl.offsetWidth;requestAnimationFrame(()=>nav.classList.add('anim'))}}
+document.fonts&&document.fonts.ready.then(()=>movePill());
+addEventListener('resize',()=>{const n=$('tabs');if(!n)return;n.classList.remove('anim');movePill();requestAnimationFrame(()=>n.classList.add('anim'))});
+// Listes : les éléments apparaissent l'un après l'autre (au changement de page ou d'onglet seulement).
+const LISTS='.hlist,#hcur,.rlist,.rklist,.frlist,.hofrec,.agrid,.stiles,.pgrid,.rrgrid,.bracket,.facts ul';
+function listIn(root){if(calm())return;root=typeof root==='string'?$(root):root;if(!root)return;
+  const seen=new Set();root.querySelectorAll(LISTS).forEach(l=>{if(l.closest('[hidden]'))return;let i=0;[...l.children].forEach(el=>{if(seen.has(el)||el.hidden)return;seen.add(el);
+    el.style.setProperty('--ld',Math.min(i++,11)*40+'ms');el.classList.remove('lin');void el.offsetWidth;el.classList.add('lin');
+    const end=e=>{if(e.target!==el)return;el.classList.remove('lin');el.removeEventListener('animationend',end)};el.addEventListener('animationend',end)})})}
+function pageIn(){const w=document.querySelector('main');if(!w)return;document.querySelectorAll('.lin').forEach(e=>e.classList.remove('lin'));listIn(w);w.classList.remove('pgin');void w.offsetWidth;w.classList.add('pgin');clearTimeout(pageIn.t);pageIn.t=setTimeout(()=>w.classList.remove('pgin'),900)}
 // Réordonnancement fluide (classements) : on mémorise la position des lignes, on rend, puis on anime l'écart.
 function flip(fn){
   const before={};document.querySelectorAll('[data-flip]').forEach(e=>before[e.dataset.flip]=e.getBoundingClientRect().top);
@@ -1369,21 +1419,20 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='1.36',VDATE='2026-12-18';
+const VERSION='1.37',VDATE='2026-12-18';
 function drawSettings(){
   const sh=shared(),m=sh?me():null;
   const prof=!sh?'':!USER||USER.anon
     ?`<p class="note" style="margin:0 0 10px">${T('Connecte-toi pour créer ton profil, choisir la couleur de ta raquette et t’inscrire aux tournois.','Sign in to create your profile, pick your racket colour and sign up for tournaments.')}</p><button type="button" class="primary wide" data-act="signin">${T('Se connecter','Sign in')}</button>`
     :m?`<div class="sprof">${racket(m.c,44)}<span><b>${esc(m.n)}</b><small>${esc(USER.email||'')}</small></span></div><div class="acts" style="margin-top:10px"><button type="button" data-act="myp">${T('Modifier mon profil','Edit my profile')}</button><button type="button" data-act="mystats">${T('Mes stats','My stats')}</button></div>`
     :`<p class="note" style="margin:0 0 10px">${T('Connecté','Signed in')}${USER.email?' : '+esc(USER.email):''}. ${T('Crée ton profil pour apparaître dans la liste des joueurs.','Create your profile to appear in the players list.')}</p><button type="button" class="primary wide" data-act="newp">${T('Créer mon profil','Create my profile')}</button>`;
-  $('dlg').innerHTML=`<h2>${T('Réglages','Settings')}</h2>
+  $('dlg').innerHTML=`<h2>${T('Réglages','Settings')} <small class="hver">v${VERSION}</small></h2>
   <p class="lbl" style="margin-top:0">${T('Langue','Language')}</p>
   <div class="seg" role="group" aria-label="${T('Langue','Language')}"><button type="button" data-lang="fr" lang="fr" aria-pressed="${LANG==='fr'}">Français</button><button type="button" data-lang="en" lang="en" aria-pressed="${LANG==='en'}">English</button></div>
   ${sh?`<p class="lbl">${T('Mon profil','My profile')}</p>${prof}
-  <p class="lbl" style="margin-top:20px">${T('Administration','Administration')}</p>
-  ${EDIT?`<p class="note" style="margin:0 0 10px">✓ ${T('Mode admin activé sur cet appareil.','Admin mode is on for this device.')}</p>${[['demo',T('Créer un tournoi de test','Create a test tournament')],['demolast',T('Tournoi test : dernier match de poule','Test: last group match')]].map(([a,l])=>`<button type="button" class="wide" data-act="${a}" style="margin-bottom:8px"${DEMO?' disabled':''}>${DEMO===a?'⏳ '+T('Création en cours…','Creating…'):'🧪 '+l}</button>`).join('')}${SBX?`<button type="button" class="wide primary" data-act="sbxquit">${T('Quitter la version démo','Leave the demo version')}</button>`:`<button type="button" class="wide" data-act="sbx" style="margin-bottom:8px">🧪 ${T('Ouvrir la version démo','Open the demo version')}</button><button type="button" class="wide" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`}`:`<button type="button" class="wide" data-act="admin">${T('Mode admin','Admin mode')}</button>`}
-  ${USER&&!USER.anon?`<button type="button" class="wide" data-act="logout" style="margin-top:20px">${T('Se déconnecter','Sign out')}</button>`:''}`:''}
-  <p class="ver">${T('Version','Version')} ${VERSION} · ${new Date(VDATE+'T12:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'})}</p>
+  ${USER&&!USER.anon?`<button type="button" class="wide" data-act="logout" style="margin-top:20px">${T('Se déconnecter','Sign out')}</button>`:''}
+  <p class="lbl" style="margin-top:26px">${T('Administration','Administration')}</p>
+  ${EDIT?`<p class="note" style="margin:0 0 10px">✓ ${T('Mode admin activé sur cet appareil.','Admin mode is on for this device.')}</p>${[['demo',T('Créer un tournoi de test','Create a test tournament')],['demolast',T('Tournoi test : dernier match de poule','Test: last group match')]].map(([a,l])=>`<button type="button" class="wide" data-act="${a}" style="margin-bottom:8px"${DEMO?' disabled':''}>${DEMO===a?'⏳ '+T('Création en cours…','Creating…'):'🧪 '+l}</button>`).join('')}<button type="button" class="wide" data-act="bklist" style="margin-bottom:8px">🕘 ${T('Sauvegardes','Backups')}</button>${SBX?`<button type="button" class="wide primary" data-act="sbxquit">${T('Quitter la version démo','Leave the demo version')}</button>`:`<button type="button" class="wide" data-act="sbx" style="margin-bottom:8px">🧪 ${T('Ouvrir la version démo','Open the demo version')}</button><button type="button" class="wide" data-act="unadmin">${T('Quitter le mode admin','Leave admin mode')}</button>`}`:`<button type="button" class="wide" data-act="admin">${T('Mode admin','Admin mode')}</button>`}`:''}
   <div class="acts"><button type="button" data-act="close">${T('Fermer','Close')}</button></div>`;
 }
 function renderAcct(){
@@ -1433,6 +1482,7 @@ function render(){
   $('home').hidden=!!S||VIEW!=='home';$('roster').hidden=!!S||VIEW!=='roster';$('pstat').hidden=!!S||VIEW!=='pstat';$('rank').hidden=!!S||VIEW!=='rank';$('tabs').hidden=false;$('back').hidden=!S&&VIEW!=='pstat';
   const bk=$('back');if(!S&&VIEW==='pstat'){bk.href='#joueurs';bk.innerHTML=CHEV+T('Joueurs','Players')}else{bk.href='#';bk.innerHTML=CHEV+T('Tournois','Tournaments')}
   document.querySelectorAll('[data-tab]').forEach(a=>a.dataset.tab===(S?'home':VIEW==='pstat'?'roster':VIEW)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  movePill();
   if(!S){$('tname').contentEditable='false';$('tname').removeAttribute('role');$('setup').hidden=$('play').hidden=true;VIEW==='pstat'?renderPStat():VIEW==='roster'?renderRoster():VIEW==='rank'?renderRank():renderHome();save();return}
   document.title=S.name;
   $('tname').contentEditable=EDIT?'plaintext-only':'false';EDIT?$('tname').setAttribute('role','textbox'):$('tname').removeAttribute('role');
@@ -1775,8 +1825,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
   if(d.lang){LANG=d.lang;try{localStorage.setItem('pp-lang',LANG)}catch(e){}applyLang();if(modal&&modal.id)drawScore();else if(modal&&modal.set)drawSettings();else if(modal)close();render();return}
-  if(d.pt){PTAB=d.pt;render();fadeIn('board');fadeIn('champ');return}
-  if(d.rt){RTAB=d.rt;render();fadeIn('rbody');return}
+  if(d.pt){PTAB=d.pt;render();fadeIn('board');fadeIn('champ');listIn('board');listIn('champ');return}
+  if(d.rt){RTAB=d.rt;render();fadeIn('rbody');listIn('rbody');return}
   if(d.fdel&&EDIT){modal={fid:d.fdel};$('dlg').innerHTML=`<h2>${T('Supprimer ce match amical ?','Delete this friendly?')}</h2><p style="margin:0">${T('Il ne comptera plus dans le classement.','It will no longer count in the rankings.')}</p><div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="button" class="primary dng" data-act="fdodel">${T('Supprimer','Delete')}</button></div>`;$('ov').hidden=false;return}
   if(d.m&&!b.disabled){openScore(d.m);return}
   if(d.wd&&EDIT){confirmWithdraw(d.wd);return}
@@ -1797,7 +1847,7 @@ document.addEventListener('click',e=>{
   if(d.act==='newp'){if(USER&&!USER.anon&&!me()){modal={rid:null,n:USER.nom||'',c:nextColor()};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}return}
   if(d.claim){const r=DB.roster.find(x=>x.id===d.claim);if(r&&!r.uid&&USER&&!USER.anon&&!me()){r.uid=USER.uid;persist(store.putP(r));toast(T('Profil associé : ','Profile linked: ')+r.n);editPlayer(r.id)}return}
   if(d.act==='pedit'){if(PID)editPlayer(PID);return}
-  if(d.sf){SFILT=d.sf;render();return}
+  if(d.sf){SFILT=d.sf;render();listIn('pbody');return}
   if((d.act==='join'||d.act==='leave')&&S&&!S.started){const m=me();if(!m)return;const rid=m.id,on=d.act==='join';
     const fn=()=>{if(S.started)return;if(on){if(!S.players.some(p=>p.rid===rid)){const r=DB.roster.find(x=>x.id===rid);S.players.push({id:'r'+rid,n:r?r.n:m.n,rid})}}else S.players=S.players.filter(p=>p.rid!==rid)};
     fn();render();saveT(S.id,fn);toast(on?T('Tu es inscrit','You’re signed up'):T('Inscription annulée','Sign-up withdrawn'));return}
@@ -1813,6 +1863,11 @@ document.addEventListener('click',e=>{
   if(d.act==='unadmin'){Promise.resolve(store.dropAdmin()).then(()=>{if(modal&&modal.set)drawSettings()},e=>persist(Promise.reject(e)));return}
   if(d.act==='sbxquit'){sbxQuit();return}
   if(d.act==='sbx'){sbxEnter();return}
+  if(d.act==='bklist'&&EDIT){openBackups();return}
+  if(d.bkr!=null&&EDIT&&modal&&modal.bk){const b=modal.bk[+d.bkr];if(!b)return;modal={bksel:b};
+    $('dlg').innerHTML=`<h2>${T('Restaurer cette sauvegarde ?','Restore this backup?')}</h2><p style="margin:0">${T(`Les tournois et les matchs amicaux reviennent à leur état du ${new Date(b.at).toLocaleString(LOC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}, pour tout le monde. L’état actuel est sauvegardé avant, tu pourras revenir en arrière.`,`Tournaments and friendlies go back to how they were on ${new Date(b.at).toLocaleString(LOC(),{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}, for everyone. The current state is saved first, so you can undo.`)}</p><div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="button" class="primary dng" data-act="bkdo">${T('Restaurer','Restore')}</button></div>`;return}
+  if(d.act==='bkdo'&&EDIT&&modal&&modal.bksel){const b=modal.bksel;const btn=$('dlg').querySelector('[data-act=bkdo]');if(btn){btn.disabled=true;btn.textContent='⏳ '+T('Restauration…','Restoring…')}
+    doRestore(b).then(()=>{close();S=null;if(location.hash)location.hash='';else route();render();toast(T('Sauvegarde restaurée','Backup restored'))},e=>{console.error(e);close();toast(T('Échec de la restauration','Restore failed'))});return}
   if(!EDIT&&!['copy','close','ok','clear'].includes(d.act))return;
   if(d.vis&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;modal.priv=d.vis==='priv';drawTInfo();return}
   if(d.vsel&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;const u=d.vsel;if(u==='*'){const all=profils().map(r=>r.uid);modal.sel=new Set(modal.sel.size===all.length?[]:all)}else modal.sel.has(u)?modal.sel.delete(u):modal.sel.add(u);drawTInfo();return}
@@ -1847,16 +1902,16 @@ document.addEventListener('click',e=>{
     case'fnew':openFriendly();break;
     case'fdefi':openFriendly(b.dataset.r);break;
     case'fok':saveFriendly();break;
-    case'fdodel':{const id=modal.fid;close();DB.amicaux=(DB.amicaux||[]).filter(f=>f.id!==id);render();persist(store.delA(id));toast(T('Match amical supprimé','Friendly deleted'));break}
+    case'fdodel':{const id=modal.fid;close();DB.amicaux=(DB.amicaux||[]).filter(f=>f.id!==id);render();persist(store.delA(id));backup(T('Match amical supprimé','Friendly deleted'));toast(T('Match amical supprimé','Friendly deleted'));break}
     case'confetti':{const c=champion();if(c!=null)champFx(c,true);break}
     case'dodel':{const t=S;DB.list=DB.list.filter(x=>x!==t);close();persist(store.delT(t.id));save();location.hash='';break}
     case'close':close();break;
-    case'clear':{const id=modal.id;close();edit(()=>{const m=findM(id);if(m){m.sa=m.sb=m.w=null;delete m.d;delete m.at;recompute()}},true);break}
+    case'clear':{const id=modal.id;close();edit(()=>{const m=findM(id);if(m){m.sa=m.sb=m.w=null;delete m.d;delete m.at;recompute()}},true);backup(T('Score effacé','Score cleared')+' · '+S.name);break}
     case'ok':{
       const m=findM(modal.id),n=need();let a=modal.a,bb=modal.b,dd=null;
       if(modal.pts){const r=checkSets(modal.d,n);if(!r.ok){$('derr').textContent=r.msg;return}a=r.a;bb=r.b;dd=r.dd}
       if(!((a===n&&bb<n)||(bb===n&&a<n))){$('derr').textContent=T('Un joueur doit avoir exactement '+pl(n,'set','set')+', l’autre moins.','One player must have exactly '+pl(n,'set','set')+', the other fewer.');return}
-      const id=m.id,pa=m.a,pb=m.b;close();
+      const id=m.id,pa=m.a,pb=m.b;close();backup(scoreLbl(pn(pa),a,bb,pn(pb),S.name));
       FLASH={ids:[id],t:Date.now()};
       // Ne rien écrire si, entre-temps, ce match a changé de joueurs (score corrigé ailleurs).
       flip(()=>edit(()=>{const x=findM(id);if(!x||x.a!==pa||x.b!==pb)return;x.sa=a;x.sb=bb;x.w=a>bb?x.a:x.b;x.at=Date.now();if(dd)x.d=dd;else delete x.d;recompute();
