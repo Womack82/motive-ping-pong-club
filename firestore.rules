@@ -65,7 +65,10 @@ service cloud.firestore {
         && request.resource.data.d is list && request.resource.data.d.size() <= 3
         && request.resource.data.at is number
         && request.resource.data.par == request.auth.uid;
-      allow update, delete: if admin();
+      allow update: if admin();
+      // « Annuler » : l'auteur d'un match amical peut l'effacer pendant 15 minutes.
+      allow delete: if admin() || (connecte() && resource.data.par == request.auth.uid
+        && request.time.toMillis() < resource.data.at + 900000);
     }
 
     // Défis : { de: joueur qui défie, a: joueur défié, bo: 1 ou 3, at: date, st: 'att' | 'ok' | 'non', par: uid }.

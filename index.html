@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#2A1E4A;--mute:#6E6390;--line:rgba(42,30,74,.12);--card:rgba(255,255,255,.6);--table:#2A1E4A;--table2:#6C4CF5;--ball:#6C4CF5;--pink:#FF6B8B;--grad:linear-gradient(90deg,#6C4CF5,#FF6B8B);--win:#2A1E4A;--glass:0 10px 30px rgba(90,50,140,.12)}
+:root{color-scheme:light;--bg:#fff;--ink:#2A1E4A;--mute:#5A4E7C;--line:rgba(42,30,74,.12);--card:rgba(255,255,255,.6);--table:#2A1E4A;--table2:#6C4CF5;--ball:#6C4CF5;--pink:#FF6B8B;--grad:linear-gradient(90deg,#5B3BE0,#C8385F);--win:#2A1E4A;--glass:0 10px 30px rgba(90,50,140,.12)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
 h2,h3{font-family:Outfit,system-ui,sans-serif;font-weight:800;line-height:1.1;letter-spacing:-.01em;margin:0}
@@ -26,6 +26,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ball);outline-o
 .primary{background:var(--ball);border-color:var(--ball);color:#fff}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* v2.5 */
+.tabs{background:rgba(255,255,255,.93)!important;box-shadow:0 10px 30px rgba(90,50,140,.2)}
+.tabs::after{content:"";position:absolute;left:-12px;right:-12px;bottom:calc(100% - 6px);height:64px;pointer-events:none;z-index:-1;background:linear-gradient(rgba(236,214,244,0),rgba(236,214,244,.92))}
+.pact .ptx{min-height:38px;padding:0 14px;font-size:14px;font-weight:700}
+.dst.w{color:var(--mute);background:rgba(42,30,74,.07)}
+.ecard{display:flex;align-items:center;gap:14px;padding:18px;margin:0 0 12px}.ecard b{display:block;font-size:44px;line-height:1;font-weight:800}.ecard small{display:block;margin-top:6px;color:var(--mute);font-weight:600}.ecard .espark{margin-left:auto;flex:none}
+.stiles.st2{grid-template-columns:1fr 1fr}
+.pmore{width:100%;min-height:48px;margin:2px 0 18px;font-weight:700;color:var(--ink)}
+.rk text{font-family:Outfit,sans-serif;font-weight:800;pointer-events:none}
 </style>
 <style>
 /* Écran de chargement L3 : raquette dans une pastille en verre, anneau dégradé qui tourne */
@@ -223,9 +232,10 @@ body.lecteur #setup .seg button{pointer-events:none}
 <section id="prof" hidden><div id="prbody"></div></section>
 <section id="rank" hidden><div id="rbody"></div></section>
 <section id="home" hidden>
-  <div id="hdefi"></div>
   <div id="hcur"></div>
-  <button type="button" class="primary newt ed" data-act="new" data-en="+ New tournament">+ Nouveau tournoi</button>
+  <div id="hdefi"></div>
+  <div id="hfr"></div>
+  <button type="button" class="newt ed" data-act="new" data-en="+ New tournament">+ Nouveau tournoi</button>
   <div id="hlist"></div>
 </section>
 <section id="setup" class="setup" hidden>
@@ -425,12 +435,14 @@ th,td{border-bottom-color:rgba(42,30,74,.1)}
 .rkn{flex:none;width:40px;text-align:center;font:800 18px/1 Outfit,sans-serif;color:var(--mute)}.rkn.md{font-size:32px}
 .rkx{flex:1;min-width:0;display:flex;flex-direction:column}.rkx b{font-size:17px;overflow-wrap:anywhere}.rkx small{color:var(--mute);font-size:13px}
 .rke{display:flex;flex-direction:column;align-items:flex-end}.rke b{font:800 20px/1.1 Outfit,sans-serif}
-.rke small{font-size:12px;font-weight:700}.rke .up{color:#1F9D55}.rke .dn{color:#D7263D}
+.rke small{font-size:12px;font-weight:700}.rke .up{color:#13733D}.rke .dn{color:#B4152B}
+.rklg{margin:-6px 0 12px;font-size:13px}
 .frlist{display:grid;gap:8px;margin-bottom:12px}
 .frrow{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:10px 40px 10px 14px;border-radius:16px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85)}
 .frrow span{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mute)}.frrow span:first-of-type{justify-content:flex-end}.frrow span:nth-of-type(2){justify-content:flex-start}
 .frrow span.won{color:var(--ink);font-weight:700}.frrow .rk{margin:0;flex:none}
 .frrow b{font:800 17px/1 Outfit,sans-serif}.frrow small{grid-column:1/-1;text-align:center;color:var(--mute);font-size:12px}
+.frh{display:flex;align-items:center;justify-content:space-between;gap:10px}.fred{min-height:36px;padding:0 14px;font-size:14px;font-weight:700}
 .frrow .frdel{position:absolute;top:50%;right:6px;transform:translateY(-50%);min-height:30px;width:30px;padding:0;font-size:18px}
 .hofrec{display:grid;gap:8px;margin-bottom:8px}
 .hofc{padding:9px 14px;gap:12px}.hofc .em{font-size:28px}.hofc .at{font-size:11px}.hofc h3{font-size:19px;margin:0 0 1px;line-height:1.15}.hofc .ax{font-size:13px}
@@ -464,7 +476,15 @@ body[data-v=home] #hrk .rk{animation:sway 7s ease-in-out infinite;transform-orig
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -6px}}
 .ptabs button,.rseg button{transition:background-color .3s,color .3s,box-shadow .3s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.pstate{margin:10px 0 0;min-height:20px;font-size:14px;font-weight:600;color:#B4235A}.pstate.ok{color:#1F9D55}
+.pstate{margin:10px 0 0;min-height:20px;font-size:14px;font-weight:600;color:#B4235A}.pstate.ok{color:#17804A}.pstate.hint{color:var(--mute);font-weight:500}
+.todo2{padding:16px;margin:0 0 18px}.todo2 h2{margin:0 0 2px}.todo2 .note{margin:0 0 6px}.todo2 .note:last-child{margin:10px 0 0}
+.todo2 .tdr{display:block;margin:10px 0 4px;font-size:12px;font-weight:700;color:var(--mute)}
+.rm.tdo .sc i{font-style:normal;font-size:13px;font-weight:700;color:#fff;background:#2A1E4A;border-radius:999px;padding:4px 10px}
+.rfold{width:100%;display:flex;justify-content:space-between;align-items:center;min-height:50px;margin:14px 0 6px;padding:0 18px;font-weight:700;color:var(--ink)}.rfold .chev{font-size:20px;line-height:1}
+.fixn{margin:-2px 8px 10px;font-size:13px;color:var(--mute)}
+#toast.act{display:flex;align-items:center;gap:12px;border-radius:18px;padding:12px 12px 12px 16px;text-align:left;width:min(420px,calc(100% - 32px));max-width:none}
+#toast.act.on{pointer-events:auto}#toast.act span{flex:1;line-height:1.3}#toast.act small{display:block;font-weight:500;opacity:.85;font-size:13px;margin-top:2px}
+#toast.act button{background:#fff;color:#2A1E4A;border:0;min-height:40px;padding:0 16px;font-weight:700;flex:none;backdrop-filter:none}
 .dlnk{display:block;margin:4px auto 0;color:#D7263D}
 .primary:disabled{opacity:.4;box-shadow:none;cursor:not-allowed}
 /* Fenêtre ouverte : fond assombri sans flou et flous de la page coupés (fluidité sur iPhone). */
@@ -491,7 +511,10 @@ body[data-v=home] #tname{max-width:calc(100% - 150px)}
 .feat{display:flex;align-items:center;gap:16px;text-decoration:none;color:var(--ink);border-radius:26px;padding:16px;margin-bottom:14px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(90,50,140,.14)}
 .feat svg{flex:none}.feat .tx{flex:1;min-width:0;display:flex;flex-direction:column}
 .feat small{font-weight:600;font-size:13px;color:#6C4CF5}.feat b{font-weight:800;font-size:22px;overflow-wrap:anywhere}.feat .tx>span{font-size:14px;opacity:.7}
-.newt{margin:0 0 24px}
+.newt{margin:0 0 24px;background:rgba(255,255,255,.55);color:var(--ink);border:1.5px solid rgba(42,30,74,.16);font-weight:700}
+#hcur .feat .nxt{display:block;margin-top:6px;font-style:normal;font-size:14px;font-weight:700;color:#5B3BE0}
+.dcard .dplay{background:#fff;color:#2A1E4A;border-color:#fff;font-weight:700}
+.hfr{width:100%;min-height:52px;margin:0 0 12px;font-weight:700;color:var(--ink)}
 .hsec{font-size:19px;font-weight:800;margin:0 0 10px}
 .hlist{gap:8px}
 .trow{display:flex;align-items:center;gap:12px;border-radius:18px;padding:8px 14px;min-height:56px;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(90,50,140,.14)}
@@ -510,7 +533,7 @@ body[data-v=home] #tname{max-width:calc(100% - 150px)}
 /* Roue des réglages */
 .gear{position:absolute;top:28px;right:16px;width:44px;height:44px;padding:0;display:grid;place-items:center;z-index:3}
 .gear.pbtn{right:68px}.pbtn[aria-current=page]{background:#2A1E4A!important;color:#fff!important;border-color:#2A1E4A!important}
-.pdot{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#E5484D;color:#fff;font:700 11px/15px Outfit,sans-serif;border:2px solid #fff;box-sizing:border-box;text-align:center}
+.pdot{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#C62A2F;color:#fff;font:700 11px/15px Outfit,sans-serif;border:2px solid #fff;box-sizing:border-box;text-align:center}
 body[data-v=home] #hrk{top:86px!important}
 .dcard{border-radius:24px;padding:16px;margin-bottom:12px;background:linear-gradient(135deg,#2A1E4A,#4B2C7A);color:#fff;box-shadow:0 14px 34px rgba(42,30,74,.3)}
 .dcard>small{display:block;color:#FFD166;font-weight:700;letter-spacing:.06em;font-size:12px;text-transform:uppercase}
@@ -696,7 +719,10 @@ let DB={list:[],roster:[],amicaux:[],defis:[]}, MFILT='all', MLIM=30, S=null, mo
 // EDIT = droits d'admin (créer, supprimer, joueurs). Les scores, eux, sont ouverts à tous.
 let store=null, EDIT=true, USER=null, GATE=null, READY=false;
 const COLORS=[['#d7263d','Rouge','Red'],['#1b1b1f','Noir','Black'],['#1f6fd1','Bleu','Blue'],['#2a9d4b','Vert','Green'],['#ff7a1a','Orange','Orange'],['#7b4bd1','Violet','Purple'],['#e64fa0','Rose','Pink'],['#e8b500','Jaune','Yellow'],['#14a3a3','Turquoise','Teal'],['#8a8f98','Gris','Grey']];
-const racket=(c,s=22)=>`<svg class="rk" width="${Math.round(s*.72)}" height="${s}" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M42.8 96H58.8L60 128Q60.8 137 55.8 137H45.8Q40.8 137 41.6 128Z" fill="#E6CFA8"/><path d="M28.8 70C36.8 80 41.8 87 42.8 97H58.8C59.8 87 64.8 80 72.8 70Z" fill="#E6CFA8"/><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="#34343A"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="#34343A"/><path d="M50 82h8l-1.5 15h-5z" fill="#1E1E22"/><path d="M55.5 104h5l.9 25h-5.9z" fill="#E39B45"/><ellipse cx="49.2" cy="44" rx="36" ry="41" fill="#18181B"/><ellipse cx="50.7" cy="44" rx="36" ry="41" fill="#C9935A"/><ellipse cx="54" cy="44" rx="36" ry="41" fill="${esc(c)}" stroke="#000" stroke-opacity=".12" stroke-width="1"/></svg>`;
+// Initiale sur la raquette (à partir de 30 px) : distingue deux joueurs qui ont la même couleur.
+const lightC=c=>{const m=/^#?([0-9a-f]{6})$/i.exec(c||'');if(!m)return false;const n=parseInt(m[1],16),r=n>>16,g=n>>8&255,b=n&255;return .299*r+.587*g+.114*b>170};
+const ini=n=>n?[...String(n).trim()][0].toLocaleUpperCase('fr'):'';
+const racket=(c,s=22,L)=>`<svg class="rk" width="${Math.round(s*.72)}" height="${s}" viewBox="-1 -1 102 142" aria-hidden="true"><path d="M42.8 96H58.8L60 128Q60.8 137 55.8 137H45.8Q40.8 137 41.6 128Z" fill="#E6CFA8"/><path d="M28.8 70C36.8 80 41.8 87 42.8 97H58.8C59.8 87 64.8 80 72.8 70Z" fill="#E6CFA8"/><path d="M46 96H62L63.2 128Q64 137 59 137H49Q44 137 44.8 128Z" fill="#34343A"/><path d="M32 70C40 80 45 87 46 97H62C63 87 68 80 76 70Z" fill="#34343A"/><path d="M50 82h8l-1.5 15h-5z" fill="#1E1E22"/><path d="M55.5 104h5l.9 25h-5.9z" fill="#E39B45"/><ellipse cx="49.2" cy="44" rx="36" ry="41" fill="#18181B"/><ellipse cx="50.7" cy="44" rx="36" ry="41" fill="#C9935A"/><ellipse cx="54" cy="44" rx="36" ry="41" fill="${esc(c)}" stroke="#000" stroke-opacity=".12" stroke-width="1"/>${L&&s>=30?`<text x="54" y="58" text-anchor="middle" font-size="40" ${lightC(c)?'fill="#2A1E4A"':'fill="#fff" stroke="rgba(0,0,0,.3)" stroke-width="4" paint-order="stroke"'}>${esc(L)}</text>`:''}</svg>`;
 document.getElementById('hrk').innerHTML=racket('#6C4CF5',120);
 // Profil du compte connecté (Google ou courriel), et droit de modifier un joueur.
 // Visibilité d'un tournoi : voit = ['*'] (public) ou la liste des comptes (uid) qui peuvent le voir.
@@ -1024,24 +1050,26 @@ function awards(){
   const finalM=S.format==='rr'?null:(S.format==='elim'?S.matches.find(m=>m.r===S.rounds-1):S.ko.find(m=>m.r===S.koR-1));
   const runner=finalM?(finalM.w===finalM.a?finalM.b:finalM.a):ids.find(id=>pos[id]===2);
   const N=id=>esc(pn(id));
+  // Texte au « tu » seulement sur la récompense de la personne connectée, à la 3e personne sinon.
+  const Y=id=>{const m=me(),p=pObj(id);return!!(m&&p&&p.rid===m.id)},X=(id,yf,tf,ye,te)=>Y(id)?T(yf,ye):T(tf,te);
   const defs=[
-    {e:'🏆',t:T('Le trophée','The trophy'),c:()=>[{id:c,s:1,x:p=>T(`Tu remportes le tournoi : ${pl(p.v,'victoire')} en ${pl(p.j,'match')}, ${pl(p.sp,'set')} gagné${p.sp>1?'s':''} pour ${p.sc} perdu${p.sc>1?'s':''}.`,`You win the tournament: ${pl(p.v,'','win')} in ${pl(p.j,'','match','','matches')}, ${pl(p.sp,'','set')} won and ${p.sc} lost.`)}]},
     {e:'🥈',t:T('Si près du but','So close'),c:()=>runner==null?[]:[{id:runner,s:1,x:p=>{
-      if(!finalM||finalM.ff)return T(`Tu termines à la 2e place, avec ${pl(p.v,'victoire')} en ${pl(p.j,'match')}.`,`You finish 2nd, with ${pl(p.v,'','win')} in ${pl(p.j,'','match','','matches')}.`);
+      if(!finalM||finalM.ff)return X(p.id,`Tu termines à la 2e place, avec ${pl(p.v,'victoire')} en ${pl(p.j,'match')}.`,`Termine à la 2e place, avec ${pl(p.v,'victoire')} en ${pl(p.j,'match')}.`,`You finish 2nd, with ${pl(p.v,'','win')} in ${pl(p.j,'','match','','matches')}.`,`Finishes 2nd, with ${pl(p.v,'','win')} in ${pl(p.j,'','match','','matches')}.`);
       const ws=Math.max(finalM.sa,finalM.sb),ls=Math.min(finalM.sa,finalM.sb);
-      return T(`Tu vas jusqu’en finale et tu t’inclines ${ws}-${ls} contre ${N(c)}.`,`You reach the final and lose ${ws}-${ls} to ${N(c)}.`)}}]},
+      return X(p.id,`Tu vas jusqu’en finale et tu t’inclines ${ws}-${ls} contre ${N(c)}.`,`Va jusqu’en finale et s’incline ${ws}-${ls} contre ${N(c)}.`,`You reach the final and lose ${ws}-${ls} to ${N(c)}.`,`Reaches the final and loses ${ws}-${ls} to ${N(c)}.`)}}]},
     {e:'⚡',t:T('La sensation','The upset'),c:()=>all.flatMap(p=>{const u=p.wins.filter(w=>w.gap>=2).sort((a,b)=>b.gap-a.gap)[0];
-      return u?[{id:p.id,s:u.gap,x:()=>T(`Tu bats ${N(u.o)}, qui finit à la ${place(pos[u.o])}, alors que tu termines à la ${place(pos[p.id])}. Personne ne l’avait vu venir.`,`You beat ${N(u.o)}, who finishes in ${place(pos[u.o])}, while you finish in ${place(pos[p.id])}. Nobody saw it coming.`)}]:[]})},
-    {e:'🚂',t:T('Le rouleau compresseur','The steamroller'),c:()=>bo<2?[]:all.filter(p=>p.sp-p.sc>0).map(p=>({id:p.id,s:p.sp-p.sc,x:()=>T(`${p.sp} sets gagnés pour ${p.sc} perdu${p.sc>1?'s':''}, soit +${p.sp-p.sc}. Ça ne traîne pas avec toi.`,`${p.sp} sets won and ${p.sc} lost, that’s +${p.sp-p.sc}. No time wasted.`)}))},
+      return u?[{id:p.id,s:u.gap,x:()=>X(p.id,`Tu bats ${N(u.o)}, qui finit à la ${place(pos[u.o])}, alors que tu termines à la ${place(pos[p.id])}. Personne ne l’avait vu venir.`,`Bat ${N(u.o)}, qui finit à la ${place(pos[u.o])}, en terminant à la ${place(pos[p.id])}. Personne ne l’avait vu venir.`,`You beat ${N(u.o)}, who finishes in ${place(pos[u.o])}, while you finish in ${place(pos[p.id])}. Nobody saw it coming.`,`Beats ${N(u.o)}, who finishes in ${place(pos[u.o])}, while finishing in ${place(pos[p.id])}. Nobody saw it coming.`)}]:[]})},
+    {e:'🚂',t:T('Le rouleau compresseur','The steamroller'),c:()=>bo<2?[]:all.filter(p=>p.sp-p.sc>0).map(p=>({id:p.id,s:p.sp-p.sc,x:()=>X(p.id,`${p.sp} sets gagnés pour ${p.sc} perdu${p.sc>1?'s':''}, soit +${p.sp-p.sc}. Ça ne traîne pas avec toi.`,`${p.sp} sets gagnés pour ${p.sc} perdu${p.sc>1?'s':''}, soit +${p.sp-p.sc}. Ça ne traîne pas.`,`${p.sp} sets won and ${p.sc} lost, that’s +${p.sp-p.sc}. No time wasted.`,`${p.sp} sets won and ${p.sc} lost, that’s +${p.sp-p.sc}. No time wasted.`)}))},
     {e:'🧱',t:T('Le mur','The wall'),c:()=>bo<2?[]:all.filter(p=>p.j>=2&&p.sc<p.j).map(p=>({id:p.id,s:-p.sc/p.j,x:()=>p.sc?T(`Seulement ${pl(p.sc,'set')} concédé${p.sc>1?'s':''} en ${p.j} matchs.`,`Only ${pl(p.sc,'','set')} conceded in ${p.j} matches.`):T(`Aucun set concédé en ${p.j} matchs.`,`Not a single set conceded in ${p.j} matches.`)}))},
-    {e:'🎯',t:T('Nerfs d’acier','Nerves of steel'),c:()=>all.filter(p=>p.dw>0).map(p=>({id:p.id,s:p.dw,x:()=>T(`${pl(p.dw,'match')} gagné${p.dw>1?'s':''} au set décisif. La pression ne te fait pas peur.`,`${pl(p.dw,'','match','','matches')} won in the deciding set. Pressure doesn’t scare you.`)}))},
-    {e:'🔥',t:T('En feu','On fire'),c:()=>all.filter(p=>p.best>=3).map(p=>({id:p.id,s:p.best,x:()=>T(`${p.best} victoires d’affilée. Il fallait t’arrêter plus tôt.`,`${p.best} wins in a row. Someone should have stopped you sooner.`)}))},
+    {e:'🎯',t:T('Nerfs d’acier','Nerves of steel'),c:()=>all.filter(p=>p.dw>0).map(p=>({id:p.id,s:p.dw,x:()=>X(p.id,`${pl(p.dw,'match')} gagné${p.dw>1?'s':''} au set décisif. La pression ne te fait pas peur.`,`${pl(p.dw,'match')} gagné${p.dw>1?'s':''} au set décisif. La pression ne lui fait pas peur.`,`${pl(p.dw,'','match','','matches')} won in the deciding set. Pressure doesn’t scare you.`,`${pl(p.dw,'','match','','matches')} won in the deciding set. Pressure is no problem.`)}))},
+    {e:'🔥',t:T('En feu','On fire'),c:()=>all.filter(p=>p.best>=3).map(p=>({id:p.id,s:p.best,x:()=>X(p.id,`${p.best} victoires d’affilée. Il fallait t’arrêter plus tôt.`,`${p.best} victoires d’affilée. Il fallait l’arrêter plus tôt.`,`${p.best} wins in a row. Someone should have stopped you sooner.`,`${p.best} wins in a row. Nobody could stop that run.`)}))},
     {e:'🧹',t:T('Le balai','Clean sweep'),c:()=>all.filter(p=>p.clean>=2).map(p=>({id:p.id,s:p.clean,x:()=>T(`${p.clean} victoires sans lâcher un seul set.`,`${p.clean} wins without dropping a single set.`)}))},
     {e:'🏃',t:T('Le marathon','The marathon'),c:()=>{if(bo<2)return[];const mx=Math.max(...all.map(p=>p.sp+p.sc));return all.filter(p=>p.j>0).map(p=>({id:p.id,s:p.sp+p.sc,x:()=>T(`${p.sp+p.sc} sets joués en ${pl(p.j,'match')}.${p.sp+p.sc===mx?' Personne n’a passé plus de temps à la table.':''}`,`${p.sp+p.sc} sets played in ${pl(p.j,'','match','','matches')}.${p.sp+p.sc===mx?' Nobody spent more time at the table.':''}`)}))}},
     {e:'🍀',t:T('Pas de chance','Unlucky'),c:()=>all.filter(p=>p.dl>0).map(p=>({id:p.id,s:p.dl,x:()=>T(`${pl(p.dl,'match')} perdu${p.dl>1?'s':''} au set décisif. À un set près, l’histoire était différente.`,`${pl(p.dl,'','match','','matches')} lost in the deciding set. One set away from a different story.`)}))},
-    {e:'💪',t:id=>T(G(femP(id),'Jamais abattu','Jamais abattue'),'Never give up'),c:()=>all.filter(p=>p.v===0&&p.sp>0).map(p=>({id:p.id,s:p.sp,x:()=>T(`Pas de victoire cette fois, mais ${pl(p.sp,'set')} arraché${p.sp>1?'s':''} à tes adversaires.`,`No win this time, but ${pl(p.sp,'','set')} snatched from your opponents.`)}))},
+    {e:'💪',t:id=>T(G(femP(id),'Jamais abattu','Jamais abattue'),'Never give up'),c:()=>all.filter(p=>p.v===0&&p.sp>0).map(p=>({id:p.id,s:p.sp,x:()=>X(p.id,`Pas de victoire cette fois, mais ${pl(p.sp,'set')} arraché${p.sp>1?'s':''} à tes adversaires.`,`Pas de victoire cette fois, mais ${pl(p.sp,'set')} arraché${p.sp>1?'s':''} à ses adversaires.`,`No win this time, but ${pl(p.sp,'','set')} snatched from your opponents.`,`No win this time, but ${pl(p.sp,'','set')} snatched from the opponents.`)}))},
   ];
-  const got={},out=[];
+  // Le vainqueur a déjà sa carte : il ne prend pas une autre récompense.
+  const got={[c]:1},out=[];
   defs.forEach(d=>{
     const cand=d.c().filter(x=>!got[x.id]).sort((a,b)=>b.s-a.s||pos[a.id]-pos[b.id])[0];
     if(cand){got[cand.id]=1;out.push({e:d.e,t:typeof d.t==='function'?d.t(cand.id):d.t,id:cand.id,x:cand.x(P[cand.id])})}
@@ -1086,7 +1114,10 @@ function renderHome(){
       const[d,n]=progress(),R0=30,C=2*Math.PI*R0,off=n?C*(1-d/n):C;
       const stage=isPE()?(S.ko.length?T('Phase finale','Knockout stage'):T('Poules','Groups')):S.format==='rr'?T('Poule','Round robin'):(()=>{const r=Math.min(...S.matches.filter(m=>m.w==null&&!m.bye).map(m=>m.r));return isFinite(r)?koName(r,S.rounds):T('Élimination','Knockout')})();
       const left=n-d,line=left===1?T('Dernier match à jouer','One match left to play'):pl(left,'match restant','match left','matchs restants','matches left');
-      return{t,st,html:`<a class="feat" href="#t/${esc(t.id)}"><svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(108,76,245,.15)" stroke-width="9"/><circle cx="37" cy="37" r="30" fill="none" stroke="#6C4CF5" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 37 37)"/><text x="37" y="42" text-anchor="middle" font-family="Outfit" font-weight="800" font-size="${String(d+'/'+n).length>5?14:17}" fill="#2A1E4A">${d}/${n}</text></svg><span class="tx"><small>${stage} · ${T('en cours','in progress')}</small><b>${lock(t)}${esc(t.name)}</b><span>${line}</span></span></a>`}}
+      // Prochain match du joueur connecté dans ce tournoi.
+      const mm1=me(),mp=mm1&&t.players.find(p=>p.rid===mm1.id),nx=mp&&allMs().filter(x=>x.w==null&&!x.bye&&x.a!=null&&x.b!=null&&(x.a===mp.id||x.b===mp.id)).sort((x,y)=>(x.id[0]==='k')-(y.id[0]==='k')||x.r-y.r)[0];
+      const nxt=nx?`<em class="nxt">${T('Ton prochain match : contre ','Your next match: vs ')}${esc(pn(nx.a===mp.id?nx.b:nx.a))} · ${esc(matchTitle(nx))} ›</em>`:'';
+      return{t,st,html:`<a class="feat" href="#t/${esc(t.id)}"><svg width="74" height="74" viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="30" fill="none" stroke="rgba(108,76,245,.15)" stroke-width="9"/><circle cx="37" cy="37" r="30" fill="none" stroke="#6C4CF5" stroke-width="9" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 37 37)"/><text x="37" y="42" text-anchor="middle" font-family="Outfit" font-weight="800" font-size="${String(d+'/'+n).length>5?14:17}" fill="#2A1E4A">${d}/${n}</text></svg><span class="tx"><small>${stage} · ${T('en cours','in progress')}</small><b>${lock(t)}${esc(t.name)}</b><span>${line}</span>${nxt}</span></a>`}}
     if(st==='prep'){const mine=m0&&t.players.some(p=>p.rid===m0.id),n=t.players.length;
       // Carte détaillée : formule, réglages, premiers inscrits, bouton d'inscription.
       const ic=t.format==='elim'?'🏆':t.format==='rr'?'🔄':'🧩';
@@ -1098,11 +1129,12 @@ function renderHome(){
     return{t,st,html:`<a class="trow tpast" href="#t/${esc(t.id)}">${racket(pcol(c),34)}<span class="tt"><b>${lock(t)}${esc(t.name)}</b><small>${dt?esc(dt)+' · ':''}${pl(t.players.length,'joueur','player','joueurs','players')}</small></span><span class="tw" aria-label="${T(G(femP(c),'Vainqueur','Vainqueure'),'Winner')} : ${esc(pn(c))}">🏆 ${esc(pn(c))}</span></a>`};
   }));
   $('sub').textContent='';
-  const nm0=m0?m0.n:USER&&!USER.anon&&USER.nom?USER.nom.split(' ')[0]:'';
+  const mm=me(),nm0=mm?mm.n:USER&&!USER.anon&&USER.nom?USER.nom.split(' ')[0]:'';
   $('hello').textContent=nm0?T('Bonjour ','Hello ')+nm0:T('Bonjour l’équipe','Hello team');
   const sec=(st,title)=>{const l=info.filter(x=>x.st===st);return l.length?`<h2 class="hsec">${title}</h2><div class="hlist">${l.map(x=>x.html).join('')}</div>`:''};
   {const D=myDefis();$('hdefi').innerHTML=D.recv.map(defiCard).join('')+D.play.map(playCard).join('')}
   $('hcur').innerHTML=info.filter(x=>x.st==='cours').map(x=>x.html).join('');
+  $('hfr').innerHTML=DB.roster.length>1?`<button type="button" class="wide hfr" data-act="fnew">🏓 ${T('Enregistrer un match amical','Record a friendly match')}</button>`:'';
   $('hlist').innerHTML=DB.list.length?sec('prep',T('Inscriptions ouvertes','Open for sign-up'))+sec('fini',T('Tournois passés','Past tournaments')):`<p class="empty">${T('Aucun tournoi pour l’instant.','No tournaments yet.')}</p>`;
 }
 // ——— Classement Elo : tournois publics + matchs amicaux, dans l'ordre où ils ont été joués ———
@@ -1142,13 +1174,14 @@ function renderRank(){
   if(RTAB==='rank'){
     const l=rankList(P);
     h+=`<button type="button" class="primary wide famical" data-act="fnew">＋ ${T('Match amical','Friendly match')}</button>`;
+    if(l.length)h+=`<p class="note rklg">${T('▲ ▼ : points Elo gagnés ou perdus au dernier match','▲ ▼: Elo points won or lost in the last match')}</p>`;
     h+=l.length?`<ol class="rklist">${l.map((p,i)=>{const r=rById(p.id),md=['🥇','🥈','🥉'][i];
-      return`<li><a href="#j/${esc(r.id)}" class="rkrow${m&&m.id===r.id?' mine':''}"><span class="rkn${md?' md':''}">${md||i+1}</span>${racket(r.c,30)}<span class="rkx"><b>${esc(r.n)}</b><small>${pl(p.j,'match','match','matchs','matches')} · ${p.v} ${T('V','W')} – ${p.d} ${T('D','L')}</small></span><span class="rke"><b>${p.e}</b>${p.last?`<small class="${p.last>0?'up':'dn'}">${p.last>0?'▲ +'+p.last:'▼ '+p.last}</small>`:''}</span></a></li>`}).join('')}</ol>`
+      return`<li><a href="#j/${esc(r.id)}" class="rkrow${m&&m.id===r.id?' mine':''}"><span class="rkn${md?' md':''}">${md||i+1}</span>${racket(r.c,30,ini(r.n))}<span class="rkx"><b>${esc(r.n)}</b><small>${pl(p.j,'match','match','matchs','matches')} · ${p.v} ${T('V','W')} – ${p.d} ${T('D','L')}</small></span><span class="rke"><b>${p.e}</b>${p.last?`<small class="${p.last>0?'up':'dn'}">${p.last>0?'▲ +'+p.last:'▼ '+p.last}</small>`:''}</span></a></li>`}).join('')}</ol>`
       :`<p class="empty">${T('Personne n’est encore classé. Joue un match amical ou un tournoi public pour entrer au classement.','Nobody is ranked yet. Play a friendly or a public tournament to get ranked.')}</p>`;
     h+=`<p class="note">${T('Elo : tout le monde part de 1000. Battre un joueur mieux classé rapporte plus de points. Comptent les matchs amicaux et les tournois publics.','Elo: everyone starts at 1000. Beating a higher-ranked player earns more points. Friendlies and public tournaments count.')}</p>`;
     const fr=ev.filter(x=>x.f).slice(-10).reverse();
-    if(fr.length)h+=`<h2 class="hsec">${T('Derniers matchs amicaux','Latest friendlies')}</h2><div class="frlist">${fr.map(x=>{const A=rById(x.a),B=rById(x.b);
-      return`<div class="frrow"><span class="${x.aw?'won':''}">${racket(A.c,20)}${esc(A.n)}</span><b>${frSc(x)}</b><span class="${x.aw?'':'won'}">${esc(B.n)}${racket(B.c,20)}</span><small>${dateFr(x.at)} · ${(x.aw?x.dl:-x.dl)>0?'+':''}${x.aw?x.dl:-x.dl} Elo</small>${EDIT?`<button type="button" class="danger frdel" data-fdel="${esc(x.f)}" aria-label="${T('Supprimer ce match amical','Delete this friendly')}">×</button>`:''}</div>`}).join('')}</div>`;
+    if(fr.length)h+=`<h2 class="hsec frh">${T('Derniers matchs amicaux','Latest friendlies')}${EDIT?`<button type="button" class="fred" data-act="fredit" aria-pressed="${FREDIT}">${FREDIT?T('Terminé','Done'):T('Modifier','Edit')}</button>`:''}</h2><div class="frlist">${fr.map(x=>{const A=rById(x.a),B=rById(x.b);
+      return`<div class="frrow"><span class="${x.aw?'won':''}">${racket(A.c,20)}${esc(A.n)}</span><b>${frSc(x)}</b><span class="${x.aw?'':'won'}">${esc(B.n)}${racket(B.c,20)}</span><small>${dateFr(x.at)} · ${(x.aw?x.dl:-x.dl)>0?'+':''}${x.aw?x.dl:-x.dl} Elo</small>${EDIT&&FREDIT?`<button type="button" class="danger frdel" data-fdel="${esc(x.f)}" aria-label="${T('Supprimer ce match amical','Delete this friendly')}">×</button>`:''}</div>`}).join('')}</div>`;
   }else h+=hofHtml(P,ev);
   $('rbody').innerHTML=h;
 }
@@ -1196,7 +1229,7 @@ function drawFriendly(){
   <p class="note" style="margin:0 0 12px">${one?T('Un seul set · compte pour le classement','A single set · counts for the rankings'):T('Premier à 2 sets · points de chaque set · compte pour le classement','First to 2 sets · points of each set · counts for the rankings')}</p>
   <div class="fpick">${sel('a',modal.pa)}<span>${T('contre','vs')}</span>${sel('b',modal.pb)}</div>
   <div class="ptsg"><span></span><b>${A?esc(A.n):T('Joueur 1','Player 1')}</b><b>${B?esc(B.n):T('Joueur 2','Player 2')}</b>
-  ${modal.d.map((r,i)=>`<span>${one?T('Points','Points'):'Set '+(i+1)}</span>${[0,1].map(j=>`<input type="number" inputmode="numeric" min="0" max="99" data-pt-i="${i}" data-pt-j="${j}" value="${r[j]}" aria-label="Set ${i+1}">`).join('')}`).join('')}
+  ${modal.d.map((r,i)=>`<span data-ri="${i}">${one?T('Points','Points'):'Set '+(i+1)}</span>${[0,1].map(j=>`<input type="number" inputmode="numeric" min="0" max="99" data-pt-i="${i}" data-pt-j="${j}" value="${r[j]}" aria-label="Set ${i+1}">`).join('')}`).join('')}
   ${one?'':`<span>${T('Sets','Sets')}</span><output id="psa">${a}</output><output id="psb">${b}</output>`}</div><p id="pstate" class="pstate" aria-live="polite"></p>
   <p id="derr" role="alert"></p>
   <div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="button" class="primary" data-act="fok">${T('Enregistrer','Save')}</button></div>`;
@@ -1212,7 +1245,9 @@ function saveFriendly(){
   const m=me(),pair=d=>(d.de===f.a&&d.a===f.b)||(d.de===f.b&&d.a===f.a);
   (DB.defis||[]).filter(d=>pair(d)&&(EDIT||m&&(d.de===m.id||d.a===m.id))).forEach(d=>{DB.defis=DB.defis.filter(x=>x!==d);Promise.resolve(store.delD&&store.delD(d.id)).catch(e=>console.warn(e))});
   close();render();
-  const A=rById(f.a),B=rById(f.b);toast(T(`Match amical enregistré : ${(f.sa>f.sb?A:B).n} gagne`,`Friendly saved: ${(f.sa>f.sb?A:B).n} wins`));
+  const A=rById(f.a),B=rById(f.b),fe=eloRun().ev.find(x=>x.f===f.id),gain=fe?Math.abs(fe.dl):0;
+  toastAct(T('Match amical enregistré','Friendly saved'),T(`${(f.sa>f.sb?A:B).n} gagne${gain?` · +${gain} Elo`:''}`,`${(f.sa>f.sb?A:B).n} wins${gain?` · +${gain} Elo`:''}`),T('Annuler','Undo'),()=>{
+    DB.amicaux=(DB.amicaux||[]).filter(x=>x.id!==f.id);render();toast(T('Match amical annulé','Friendly undone'));persist(store.delA(f.id))});
   persist(store.putA(f));backup(scoreLbl(A.n,f.sa,f.sb,B.n,T('Match amical','Friendly')));
 }
 // ——— Défis ———
@@ -1247,9 +1282,9 @@ function answerDefi(id,ok){const d=(DB.defis||[]).find(x=>x.id===id);if(!d)retur
 function dropDefi(id){DB.defis=(DB.defis||[]).filter(x=>x.id!==id);render();persist(store.delD(id))}
 // Carte de défi reçu (accueil)
 function defiCard(d){const r=rById(d.de);
-  return`<div class="dcard"><small>⚔️ ${T('Nouveau défi','New challenge')}</small><div class="dhd">${racket(r.c,38)}<span><b>${T(`${esc(r.n)} te défie !`,`${esc(r.n)} challenges you!`)}</b><small>${T('Match amical','Friendly')} · ${ago(d.at)}</small></span></div><div class="acts"><button type="button" data-dref="${esc(d.id)}">${T('Refuser','Decline')}</button><button type="button" class="primary" data-dacc="${esc(d.id)}">${T('Accepter','Accept')}</button></div></div>`}
-function playCard(d){const A=rById(d.de),B=rById(d.a),m=me(),o=m&&d.de===m.id?B:A;
-  return`<div class="dcard"><small>⚔️ ${T('Défi accepté','Challenge accepted')}</small><div class="dhd">${racket(o.c,38)}<span><b>${esc(A.n)} ${T('contre','vs')} ${esc(B.n)}</b><small>${T('Match amical · à jouer','Friendly · to play')}</small></span></div><div class="acts"><button type="button" class="primary" data-dplay="${esc(d.id)}">🏓 ${T('Commencer le match','Start the match')}</button></div></div>`}
+  return`<div class="dcard"><small>⚔️ ${T('Nouveau défi','New challenge')}</small><div class="dhd">${racket(r.c,38,ini(r.n))}<span><b>${T(`${esc(r.n)} te défie !`,`${esc(r.n)} challenges you!`)}</b><small>${T('Match amical','Friendly')} · ${ago(d.at)}</small></span></div><div class="acts"><button type="button" data-dref="${esc(d.id)}">${T('Refuser','Decline')}</button><button type="button" class="primary" data-dacc="${esc(d.id)}">${T('Accepter','Accept')}</button></div></div>`}
+function playCard(d){const A=rById(d.de),B=rById(d.a),m=me(),o=m&&d.de===m.id?B:A,mine=m&&(d.de===m.id||d.a===m.id);
+  return`<div class="dcard"><small>⚔️ ${T('Défi accepté','Challenge accepted')}</small><div class="dhd">${racket(o.c,38,ini(o.n))}<span><b>${mine?T('Toi contre ','You vs ')+esc(o.n):esc(A.n)+' '+T('contre','vs')+' '+esc(B.n)}</b><small>${T('Match amical · à jouer','Friendly · to play')}</small></span></div><div class="acts"><button type="button" class="dplay" data-dplay="${esc(d.id)}">🏓 ${T('Commencer le match','Start the match')}</button></div></div>`}
 // ——— Page Profil ———
 function myMatches(rid){
   const L=[],ds=at=>at?new Date(at).toLocaleDateString(LOC(),{day:'numeric',month:'short'}):'';
@@ -1271,12 +1306,12 @@ function renderProfil(){
     return}
   const{P}=eloRun(),RL=rankList(P),ep=P[m.id],rk=RL.findIndex(x=>x.id===m.id)+1;
   const sf=SFILT;SFILT='all';const o=pStats(m.id);SFILT=sf;
-  const head=`<div class="prh">${racket(m.c,56)}<span><b>${esc(m.n)}</b><small>${ep?ep.e+' Elo'+(rk?' · '+T(`${place(rk)} du classement`,`${place(rk)} in the rankings`):''):T('Pas encore classé','Not ranked yet')}</small></span><button type="button" data-act="myp">✏️ ${T('Modifier','Edit')}</button></div>`;
+  const head=`<div class="prh">${racket(m.c,56,ini(m.n))}<span><b>${esc(m.n)}</b><small>${ep?ep.e+' Elo'+(rk?' · '+T(`${place(rk)} du classement`,`${place(rk)} in the rankings`):''):T('Pas encore classé','Not ranked yet')}</small></span><button type="button" data-act="myp">✏️ ${T('Modifier','Edit')}</button></div>`;
   const D=myDefis(),row=(d,txt,sub,act)=>{const r=rById(d.de===m.id?d.a:d.de);return`<div class="prow">${racket(r.c,26)}<span><b>${esc(r.n)}</b> ${txt}<small>${sub}</small></span><span class="pact">${act}</span></div>`};
-  const rows=[...D.recv.map(d=>row(d,T('te défie','challenges you'),T('reçu ','received ')+ago(d.at),`<button type="button" class="x" data-dref="${esc(d.id)}" aria-label="${T('Refuser','Decline')}">✕</button><button type="button" class="primary" data-dacc="${esc(d.id)}">${T('Accepter','Accept')}</button>`)),
+  const rows=[...D.recv.map(d=>row(d,T('te défie','challenges you'),T('reçu ','received ')+ago(d.at),`<button type="button" class="ptx" data-dref="${esc(d.id)}">${T('Refuser','Decline')}</button><button type="button" class="primary" data-dacc="${esc(d.id)}">${T('Accepter','Accept')}</button>`)),
     ...D.play.map(d=>row(d,'· '+T('à jouer','to play'),T('défi accepté','challenge accepted'),`<button type="button" class="primary" data-dplay="${esc(d.id)}">${T('Commencer le match','Start the match')}</button>`)),
-    ...D.sent.map(d=>row(d,'· '+T('envoyé','sent'),T('en attente de réponse','waiting for an answer'),`<span class="dst">⏳</span><button type="button" class="x" data-ddel="${esc(d.id)}" aria-label="${T('Annuler le défi','Cancel challenge')}">✕</button>`)),
-    ...D.refused.map(d=>row(d,'· '+T('envoyé','sent'),ago(d.at),`<span class="dst l">${T('Refusé','Declined')}</span><button type="button" class="x" data-ddel="${esc(d.id)}" aria-label="${T('Retirer','Remove')}">✕</button>`))];
+    ...D.sent.map(d=>row(d,'· '+T('envoyé','sent'),T('en attente de réponse','waiting for an answer'),`<span class="dst w">${T('En attente','Pending')}</span><button type="button" class="ptx" data-ddel="${esc(d.id)}">${T('Annuler','Cancel')}</button>`)),
+    ...D.refused.map(d=>row(d,'· '+T('envoyé','sent'),ago(d.at),`<span class="dst l">${T('Refusé','Declined')}</span><button type="button" class="ptx" data-ddel="${esc(d.id)}">OK</button>`))];
   const defH=`<h2 class="hsec prsec">${T('Mes défis','My challenges')}</h2>${rows.length?`<div class="plist">${rows.join('')}</div>`:`<p class="note">${T('Aucun défi en cours. Ouvre la fiche d’un joueur pour le défier.','No challenges right now. Open a player’s page to challenge them.')}</p>`}`;
   const pct=o.j?Math.round(100*o.v/o.j)+' %':'–',tile=(v,l)=>`<div class="stile"><b>${v}</b><small>${l}</small></div>`;
   const statH=`<h2 class="hsec prsec">${T('Mes stats','My stats')}</h2><div class="stiles">${tile(o.j,T('Matchs','Matches'))}${tile(pct,T('Victoires','Win rate'))}${tile(o.cur,T('Série en cours','Current streak'))}${tile(o.w,T('Titres','Titles'))}${tile(ep?ep.peak:'–',T('Meilleur Elo','Best Elo'))}${tile(o.sp+'–'+o.sc,'Sets')}</div><a class="tc" href="#j/${esc(m.id)}" style="margin-top:10px"><div class="tx"><h3>📊 ${T('Toutes mes stats','All my stats')}</h3><p>${T('Forme, face-à-face, tournois','Form, head to head, tournaments')}</p></div><span class="chev" aria-hidden="true">›</span></a>`;
@@ -1301,7 +1336,7 @@ function renderRoster(){
   const shared=store.mode==='firebase',m=me(),claim=shared&&USER&&!USER.anon&&!m;
   const intro=!shared?'':USER.anon?`<div class="panel pintro"><p>${T('Connecte-toi pour créer ton profil et choisir la couleur de ta raquette.','Sign in to create your profile and pick your racket colour.')}</p><button type="button" class="primary" data-act="signin">${T('Se connecter','Sign in')}</button></div>`
     :claim?`<div class="panel pintro"><p>${T('Ton nom est déjà dans la liste ? Touche « C’est moi » à côté. Sinon, crée ton profil.','Already on the list? Tap “That’s me” next to your name. Otherwise, create your profile.')}</p><button type="button" class="primary" data-act="newp">${T('Créer mon profil','Create my profile')}</button></div>`:'';
-  $('rlist').innerHTML=intro+(l.length?l.map(r=>{const st=stat[r.id];return`<div class="rcw"><a class="rc${m&&m.id===r.id?' mine':''}" href="#j/${esc(r.id)}"${m&&m.id===r.id?` aria-label="${esc(r.n)} (${T('toi','you')})"`:''}>${racket(r.c,56)}<span class="tx"><b>${esc(r.n)}</b><small>${st.t||st.f?pl(st.v,'victoire','win')+(st.w?' · 🏆 '+st.w:''):T('Pas encore joué','Not played yet')}</small></span></a>${claim&&!r.uid?`<button type="button" class="claim" data-claim="${esc(r.id)}">${T('C’est moi','That’s me')}</button>`:''}</div>`}).join(''):`<p class="empty">${T('Aucun joueur pour l’instant.','No players yet.')}</p>`);
+  $('rlist').innerHTML=intro+(l.length?l.map(r=>{const st=stat[r.id];return`<div class="rcw"><a class="rc${m&&m.id===r.id?' mine':''}" href="#j/${esc(r.id)}"${m&&m.id===r.id?` aria-label="${esc(r.n)} (${T('toi','you')})"`:''}>${racket(r.c,56,ini(r.n))}<span class="tx"><b>${esc(r.n)}</b><small>${st.t||st.f?pl(st.v,'victoire','win')+(st.w?' · 🏆 '+st.w:''):T('Pas encore joué','Not played yet')}</small></span></a>${claim&&!r.uid?`<button type="button" class="claim" data-claim="${esc(r.id)}">${T('C’est moi','That’s me')}</button>`:''}</div>`}).join(''):`<p class="empty">${T('Aucun joueur pour l’instant.','No players yet.')}</p>`);
 }
 // Statistiques d'un joueur enregistré, sur tous les tournois visibles. Les forfaits ne comptent pas.
 function pStats(rid){
@@ -1340,23 +1375,26 @@ function renderPStat(){
   // Le filtre Tous / Publics / Privés n'apparaît que si ce joueur a joué au moins un tournoi privé (visible ici).
   const hasPriv=shared()&&DB.list.some(t=>isPriv(t)&&t.players.some(p=>p.rid===r.id));if(!hasPriv)SFILT='all';
   const o=pStats(r.id),m=me();
-  const{P:EP}=eloRun(),RL=rankList(EP),ep=EP[r.id],rk=RL.findIndex(x=>x.id===r.id)+1;
+  const{P:EP,ev:EV}=eloRun(),RL=rankList(EP),ep=EP[r.id],rk=RL.findIndex(x=>x.id===r.id)+1;
   document.title=r.n+' · Motive Ping Pong Club';
   $('tname').innerHTML=esc(r.n);$('tname').contentEditable='false';$('tname').removeAttribute('role');
   $('sub').textContent=(m&&m.id===r.id?T('Mon profil · ','My profile · '):'')+(o.t?pl(o.t,'tournoi','tournament'):T('Pas encore de tournoi','No tournaments yet'));
   const pct=o.j?Math.round(100*o.v/o.j)+' %':'–',diff=o.sp-o.sc;
   const tile=(v,l,x)=>`<div class="stile"><b>${v}</b><small>${l}</small>${x?`<span>${x}</span>`:''}</div>`;
-  const tiles=`<div class="stiles">
-    ${ep?tile(ep.e,T('Elo','Elo'),rk?T(`${place(rk)} du classement`,`${place(rk)} in the rankings`):''):''}
-    ${tile(o.w,T('Titres','Titles'),o.w?'🏆'.repeat(Math.min(o.w,5)):'')}
-    ${tile(o.pod,T('Podiums','Podiums'),o.best?T('Meilleur : ','Best: ')+place(o.best):'')}
+  // Courbe Elo : la valeur après chaque match classé, depuis 1000.
+  const curve=[ELO0];EV.forEach(x=>{if(x.a===r.id)curve.push(x.ea+x.dl);else if(x.b===r.id)curve.push(x.eb-x.dl)});
+  const spark=(()=>{if(curve.length<3)return'';const W=128,H=46,lo=Math.min(...curve),hi=Math.max(...curve),k=hi-lo||1;
+    const pts=curve.map((v,i)=>`${(2+i*(W-4)/(curve.length-1)).toFixed(1)},${(H-3-(v-lo)*(H-6)/k).toFixed(1)}`).join(' ');
+    return`<svg class="espark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${T('Évolution de l’Elo','Elo over time')}"><polyline fill="none" stroke="#6C4CF5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/></svg>`})();
+  const eloH=ep?`<div class="panel ecard"><div><b>${ep.e}</b><small>Elo${rk?' · '+T(`${place(rk)} du classement`,`${place(rk)} in the rankings`):''}</small></div>${spark}</div>`:'';
+  const more=[tile(o.pod,T('Podiums','Podiums'),o.best?T('Meilleur : ','Best: ')+place(o.best):''),tile((diff>0?'+':'')+diff,T('Différence de sets','Set difference'),o.sp+' – '+o.sc),tile(o.dj?o.dv+' / '+o.dj:'–',T('Sets décisifs gagnés','Deciding sets won'),''),tile(o.t,T('Tournois','Tournaments'),'')];
+  const tiles=`${eloH}<div class="stiles st2">
     ${tile(pct,T('Victoires','Win rate'),o.j?pl(o.v,'victoire','win')+' · '+pl(o.d,'défaite','loss','','losses'):'')}
     ${tile(o.j,T('Matchs joués','Matches played'),o.fj?T(`dont ${o.fj} amica${o.fj>1?'ux':'l'}`,`incl. ${o.fj} friendl${o.fj>1?'ies':'y'}`):'')}
-    ${tile((diff>0?'+':'')+diff,T('Différence de sets','Set difference'),o.sp+' – '+o.sc)}
-    ${tile(o.dj?o.dv+' / '+o.dj:'–',T('Sets décisifs gagnés','Deciding sets won'),'')}
     ${tile(o.bs,T('Meilleure série','Best streak'),o.bs?pl(o.bs,'victoire','win')+T(' d’affilée',' in a row'):'')}
-    ${tile(o.t,T('Tournois','Tournaments'),'')}
-  </div>`;
+    ${tile(o.w,T('Titres','Titles'),(o.w?'🏆'.repeat(Math.min(o.w,5))+' · ':'')+pl(o.pod,'podium','podium'))}
+    ${PMORE?more.join(''):''}
+  </div><button type="button" class="wide pmore" data-act="pmore" aria-expanded="${PMORE}">${PMORE?T('Moins de stats','Fewer stats'):T('Plus de stats (sets, tournois…)','More stats (sets, tournaments…)')} <span aria-hidden="true">${PMORE?'⌃':'›'}</span></button>`;
   const form=o.form.slice(-8);
   const formH=form.length?`<div class="panel spanel"><h2>${T('Forme récente','Recent form')}</h2><div class="fm">${form.map(w=>`<span class="${w?'w':'l'}" title="${w?T('Victoire','Win'):T('Défaite','Loss')}">${w?T('V','W'):T('D','L')}</span>`).join('')}</div><p class="note" style="margin:8px 0 0">${T('Du plus ancien au plus récent.','Oldest to most recent.')}</p></div>`:'';
   const hh=Object.values(o.h2h).sort((a,b)=>(b.v+b.d)-(a.v+a.d)||a.n.localeCompare(b.n,'fr'));
@@ -1369,7 +1407,7 @@ function renderPStat(){
     +(m&&m.id!==r.id?`<button type="button" class="primary" data-act="fdefi" data-fr="${esc(r.id)}" style="margin-bottom:18px">⚔️ ${T('Défier','Challenge')}</button>`:EDIT&&!m?`<button type="button" class="primary" data-act="fdefi" data-fr="${esc(r.id)}" style="margin-bottom:18px">🏓 ${T('Match amical','Friendly match')}</button>`:'');
   const filt=hasPriv?`<div class="seg sfilt" role="group" aria-label="${T('Tournois pris en compte','Tournaments included')}">${[['all',T('Tous','All')],['pub','🌐 '+T('Publics','Public')],['priv','🔒 '+T('Privés','Private')]].map(([k,l])=>`<button type="button" data-sf="${k}" aria-pressed="${SFILT===k}">${l}</button>`).join('')}</div>`:'';
   const vide=SFILT==='pub'?T('Aucun match dans les tournois publics.','No matches in public tournaments.'):SFILT==='priv'?T('Aucun match dans les tournois privés que tu peux voir.','No matches in the private tournaments you can see.'):T('Pas encore de match joué.','No matches played yet.');
-  if($('hrk').dataset.c!==r.c){$('hrk').dataset.c=r.c;$('hrk').innerHTML=racket(r.c,120)}
+  if($('hrk').dataset.c!==r.c+r.n){$('hrk').dataset.c=r.c+r.n;$('hrk').innerHTML=racket(r.c,120,ini(r.n))}
   $('pbody').innerHTML=(ed?`<div class="phead">${ed}</div>`:'')+filt+(o.j||o.t||ep?tiles+formH+h2hH+histH:`<p class="empty">${vide}</p>`);
 }
 function editPlayer(id){const r=DB.roster.find(x=>x.id===id);if(!canEditP(r))return;modal={rid:id,n:r.n,c:r.c,g:r.g||'m'};drawPlayer();$('ov').hidden=false;setTimeout(()=>$('rname')?.focus(),0)}
@@ -1559,7 +1597,7 @@ function renderGate(){
 // Réglages (roue dentée) : langue, profil, compte, mode admin.
 function openSettings(){modal={set:1};drawSettings();$('ov').hidden=false}
 // Numéro de version affiché dans les réglages : à augmenter à chaque mise en ligne.
-const VERSION='2.4',VDATE='2026-12-18';
+const VERSION='2.5',VDATE='2026-12-18';
 // Mise à jour automatique : GitHub Pages laisse le navigateur garder l'ancienne page ~10 min.
 // On relit la page en ligne sans cache ; si elle porte une version plus récente, on recharge dès que rien n'est en cours.
 const UPD={v:null};
@@ -1746,13 +1784,20 @@ function tableHtml(st,isQ,cut,isR){
   return `<table class="${cut?'qt':''}"><thead><tr><th>#</th><th>${T('Joueur','Player')}</th><th>${T('J','P')}</th><th>${T('V','W')}</th><th>${T('D','L')}</th><th>Sets</th></tr></thead><tbody>${st.map((s,i)=>`${cut&&n&&i===n&&i<st.length?`<tr class="cut"><td colspan="6"><span>${T('Qualifiés ↑ · éliminés ↓','Qualified ↑ · out ↓')}</span></td></tr>`:''}<tr data-flip="r${esc(s.id)}" class="${isQ(s,i)?'q':isR?.(s)?'q rp':cut?'o':''}"><td>${cut&&(isQ(s,i)||isR?.(s))?`<span class="rn">${i+1}</span>`:i+1}</td><td>${nm(s.id)}${isR?.(s)?`<em class="rpt">${T('repêché','wildcard')}</em>`:''}</td><td>${s.j}</td><td>${s.v}</td><td>${s.d}</td><td>${s.sp}-${s.sc}</td></tr>`).join('')}</tbody></table>`;
 }
 
-function roundsHtml(ms,ids){
+// Tours terminés en tête : repliés en une ligne qu'on peut ouvrir (RX garde les blocs ouverts).
+const RX=new Set();let FREDIT=false,PMORE=false;
+const hm=at=>new Date(at).toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit'});
+function roundsHtml(ms,ids,key){
   let h='';const R=nRounds(ms);
-  for(let r=0;r<R;r++){
+  let k0=0;while(k0<R&&ms.filter(m=>m.r===k0).every(m=>m.w!=null||m.bye))k0++;
+  const fold=!!key&&k0>0&&!RX.has(S.id+key);
+  if(key&&k0>0){const n=ms.filter(m=>m.r<k0&&!m.bye).length;
+    h+=`<button type="button" class="rfold" data-rx="${key}" aria-expanded="${!fold}"><span>✓ ${k0===1?T('Tour 1','Round 1'):T(`Tours 1 à ${k0}`,`Rounds 1 to ${k0}`)} · ${pl(n,'résultat','result')}</span><span class="chev" aria-hidden="true">${fold?'›':'⌄'}</span></button>`}
+  for(let r=fold?k0:0;r<R;r++){
     const rm=ms.filter(m=>m.r===r);
     const inm=new Set(rm.flatMap(m=>[m.a,m.b]));
     const rest=ids.filter(id=>!inm.has(id)).map(id=>esc(pn(id)));
-    h+=`<div class="round"><h3>${T('Tour','Round')} ${r+1}</h3>${rest.length?`<p class="rest">${T('Au repos : ','Resting: ')}${rest.join(', ')}</p>`:''}${rm.map(m=>`<button type="button" class="rm${m.w==null?' todo':''}${flashing(m.id)?' flash':''}" data-m="${m.id}"${m.ff||locked(m)?' disabled':''}><span class="${m.w===m.a?'won':''}">${nm(m.a)}</span><span class="sc${m.ff?' ff':''}">${m.ff?T('forfait','forfeit'):m.w==null?'–':m.sa+'–'+m.sb}</span><span class="${m.w===m.b?'won':''}">${nm(m.b)}</span></button>`).join('')}</div>`;
+    h+=`<div class="round"><h3>${T('Tour','Round')} ${r+1}</h3>${rest.length?`<p class="rest">${T('Au repos : ','Resting: ')}${rest.join(', ')}</p>`:''}${rm.map(m=>`<button type="button" class="rm${m.w==null?' todo':''}${flashing(m.id)?' flash':''}" data-m="${m.id}"${m.ff||locked(m)?' disabled':''}><span class="${m.w===m.a?'won':''}">${nm(m.a)}</span><span class="sc${m.ff?' ff':''}">${m.ff?T('forfait','forfeit'):m.w==null?'–':m.sa+'–'+m.sb}</span><span class="${m.w===m.b?'won':''}">${nm(m.b)}</span></button>${!EDIT&&mineFix(m)?`<p class="fixn">${T('Saisi par toi · tu peux le corriger jusqu’à ','Entered by you · you can fix it until ')}${hm(m.at+FIX)}</p>`:''}`).join('')}</div>`;
   }
   return h;
 }
@@ -1775,8 +1820,13 @@ function renderPlay(){
   // Matchs saisis avant la v1.16 : pas d'heure, on prend le dernier joué dans l'ordre du tournoi.
   const pm=allMs().filter(m=>m.w!=null&&!m.bye&&!m.ff&&m.a!=null&&m.b!=null);
   const lm=c==null&&(pm.filter(m=>m.at).sort((x,y)=>y.at-x.at)[0]||[...pm].sort((x,y)=>x.r-y.r).pop());
-  const hp=(id,w)=>`<div class="hp${w?'':' lose'}">${racket(pcol(id),58)}<b>${esc(pn(id))}</b></div>`;
-  $('hero').innerHTML=lm?`<div class="hero"><p class="hl">${T('Dernier match','Latest match')} · ${esc(matchTitle(lm))}</p><div class="vs">${hp(lm.a,lm.w===lm.a)}<div class="hs">${lm.sa} – ${lm.sb}<small>${T('manches','sets')}</small></div>${hp(lm.b,lm.w===lm.b)}</div>${ptsTxt(lm)?`<p class="hpts">${ptsTxt(lm)}</p>`:''}${EDIT?`<button type="button" data-m="${lm.id}">${T('Corriger le score','Fix the score')}</button>`:''}</div>`:'';
+  const hp=(id,w)=>`<div class="hp${w?'':' lose'}">${racket(pcol(id),58,ini(pn(id)))}<b>${esc(pn(id))}</b></div>`;
+  // À jouer : les prochains matchs du joueur connecté, en premier.
+  const mp=c==null&&me()&&S.players.find(p=>p.rid===me().id);
+  const pend=allMs().filter(m=>m.w==null&&!m.bye&&!m.ff&&m.a!=null&&m.b!=null);
+  const mine=mp?pend.filter(m=>m.a===mp.id||m.b===mp.id).sort((x,y)=>(x.id[0]==='k')-(y.id[0]==='k')||x.r-y.r).slice(0,3):[];
+  const todoH=mine.length?`<div class="panel todo2"><h2>${T('À jouer','To play')}</h2><p class="note">${T('Tes prochains matchs · touche pour saisir le score','Your next matches · tap to enter the score')}</p>${mine.map(m=>`<small class="tdr">${esc(matchTitle(m))}</small><button type="button" class="rm todo tdo" data-m="${m.id}"><span>${nm(m.a)}</span><span class="sc"><i>${T('Saisir','Enter')}</i></span><span>${nm(m.b)}</span></button>`).join('')}<p class="note">${pend.length===1?T('C’est le dernier match du tournoi.','This is the last match of the tournament.'):T(`${pend.length} matchs restent à jouer dans le tournoi.`,`${pend.length} matches left to play in the tournament.`)}</p></div>`:'';
+  $('hero').innerHTML=todoH+(lm?`<div class="hero"><p class="hl">${T('Dernier match','Latest match')} · ${esc(matchTitle(lm))}</p><div class="vs">${hp(lm.a,lm.w===lm.a)}<div class="hs">${lm.sa} – ${lm.sb}<small>sets</small></div>${hp(lm.b,lm.w===lm.b)}</div>${ptsTxt(lm)?`<p class="hpts">${ptsTxt(lm)}</p>`:''}${EDIT||mineFix(lm)?`<button type="button" data-m="${lm.id}">${T('Corriger le score','Fix the score')}</button>`:''}</div>`:'');
   $('champ').innerHTML=c!=null&&show('prix')?champHtml(c)+awardsHtml():'';
   if(c!=null&&show('prix'))champFx(c,false);
   if(c!=null&&tabs.length>1&&PTAB==='prix'){$('board').innerHTML='';return}
@@ -1785,19 +1835,21 @@ function renderPlay(){
   }else if(S.format==='rr'){
     const ids=S.players.map(p=>p.id);
     const tbl=`<div class="panel"><h2>${T('Classement','Standings')}</h2>${tableHtml(standings(S.matches,ids),(s,i)=>i===0&&s.j)}<p class="note">${T('Départage : victoires, puis différence de sets, puis sets gagnés.','Tiebreak: wins, then set difference, then sets won.')}</p></div>`;
-    $('board').innerHTML=`<div class="rrgrid">${tbl}<div class="panel"><h2>${T('Matchs','Matches')}</h2>${roundsHtml(S.matches,ids)}</div></div>`;
+    $('board').innerHTML=`<div class="rrgrid">${tbl}<div class="panel"><h2>${T('Matchs','Matches')}</h2>${roundsHtml(S.matches,ids,'rr')}</div></div>`;
   }else{
     const Q=qualTotal(),rx=repCount(),rl=new Set(repList().map(x=>x.id));
     const ko=S.ko.length
       ?`<h2 class="sect">${T('Phase finale','Knockout stage')}</h2>${bracketHtml(S.ko,S.koR)}<div style="height:24px"></div>`
       :`<div class="panel wait"><h2>${T('Phase finale','Knockout stage')}</h2><p>${T(`${S.nQual===1?'Le premier':'Les '+S.nQual+' premiers'} de chaque poule se qualifient, ${rx?`, plus les ${rx} meilleurs ${ordTxt(S.nQual+1)}`:''} : ${Q} joueurs. Le tableau apparaîtra quand tous les matchs de poule seront joués.`,`The top ${S.nQual===1?'player':S.nQual} of each group qualify${rx?`, plus the ${rx} best ${ordTxt(S.nQual+1)}`:''}: ${Q} players in all. The bracket appears once every group match has been played.`)}</p></div>`;
-    const gr=`<h2 class="sect">${T('Poules','Groups')}</h2>${rx?`<p class="note">${T(`Repêchage : les ${rx} meilleurs ${ordTxt(S.nQual+1)} de toutes les poules sont aussi qualifiés. Départage : % de victoires, puis écart de sets, puis écart de points par match.`,`Wildcards: the ${rx} best ${ordTxt(S.nQual+1)} across all groups also qualify. Tiebreak: win rate, then set difference, then point difference per match.`)}</p>`:''}<div class="pgrid">${S.groups.map((ids,g)=>`<div class="panel"><h2>${T('Poule','Group')} ${GL[g]}</h2>${tableHtml(standings(gms(g),ids),(s,i)=>i<S.nQual,true,s=>rl.has(s.id))}<p class="note" style="margin-bottom:16px">${S.ko.length?T(`Les ${S.nQual} au-dessus du trait sont qualifiés.`,`The top ${S.nQual} above the line are qualified.`):T(`Les ${S.nQual} au-dessus du trait se qualifient si la poule finit maintenant.`,`The top ${S.nQual} above the line qualify if the group ends now.`)}</p>${roundsHtml(gms(g),ids)}</div>`).join('')}</div>`;
+    const gr=`<h2 class="sect">${T('Poules','Groups')}</h2>${rx?`<p class="note">${T(`Repêchage : les ${rx} meilleurs ${ordTxt(S.nQual+1)} de toutes les poules sont aussi qualifiés. Départage : % de victoires, puis écart de sets, puis écart de points par match.`,`Wildcards: the ${rx} best ${ordTxt(S.nQual+1)} across all groups also qualify. Tiebreak: win rate, then set difference, then point difference per match.`)}</p>`:''}<div class="pgrid">${S.groups.map((ids,g)=>`<div class="panel"><h2>${T('Poule','Group')} ${GL[g]}</h2>${tableHtml(standings(gms(g),ids),(s,i)=>i<S.nQual,true,s=>rl.has(s.id))}<p class="note" style="margin-bottom:16px">${S.ko.length?T(`Les ${S.nQual} au-dessus du trait sont qualifiés.`,`The top ${S.nQual} above the line are qualified.`):T(`Les ${S.nQual} au-dessus du trait se qualifient si la poule finit maintenant.`,`The top ${S.nQual} above the line qualify if the group ends now.`)} ${T('Égalité : victoires, puis différence de sets, puis sets gagnés.','Ties: wins, then set difference, then sets won.')}</p>${roundsHtml(gms(g),ids,'g'+g)}</div>`).join('')}</div>`;
     $('board').innerHTML=PTAB==='ko'?ko:gr;
   }
 }
 
 // Score enregistré = verrouillé : seul l'admin peut le corriger ou l'effacer.
-const locked=m=>m&&m.w!=null&&!m.bye&&!EDIT;
+// Exception : celui qui a saisi un score peut le corriger pendant 15 minutes.
+const FIX=15*60e3,mineFix=m=>!!(m&&m.w!=null&&m.by&&USER&&m.by===USER.uid&&Date.now()-(m.at||0)<FIX);
+const locked=m=>m&&m.w!=null&&!m.bye&&!EDIT&&!mineFix(m);
 function openScore(id){
   const m=findM(id);if(!m)return;if(locked(m)){toast(T('Score enregistré : seul l’admin peut le corriger.','Score saved: only the admin can change it.'));return}
   const n=2*need()-1,d=m.d||[];
@@ -1813,7 +1865,7 @@ function checkSets(d,n){
   for(let i=0;i<d.length;i++){
     const[x,y]=d[i],ex=x===''||x==null,ey=y===''||y==null,S1=T('Set ','Set ')+(i+1)+' : ';
     if(a===n||b===n){if(!ex||!ey)return{msg:T(`Le match est déjà gagné : laisse le set ${i+1} vide.`,`The match is already won: leave set ${i+1} empty.`)};continue}
-    if(ex&&ey){return{msg:a+b===0&&i===0?T('Entre les points du set 1.','Enter the points of set 1.'):a===b?T(`${a}-${b} : remplis le set ${i+1}.`,`${a}-${b}: fill in set ${i+1}.`):T(`Il manque le set ${i+1}.`,`Set ${i+1} is missing.`)}}
+    if(ex&&ey){return{hint:true,first:a+b===0&&i===0,msg:a+b===0&&i===0?T('Entre les points du set 1.','Enter the points of set 1.'):a===b?T(`${a}-${b} : remplis le set ${i+1}.`,`${a}-${b}: fill in set ${i+1}.`):T(`Il manque le set ${i+1}.`,`Set ${i+1} is missing.`)}}
     if(ex||ey)return{msg:S1+T('il manque des points.','points are missing.')};
     const hi=Math.max(+x,+y),lo=Math.min(+x,+y);
     if(hi===lo)return{msg:S1+T('égalité impossible.','a set can’t be tied.')};
@@ -1824,19 +1876,24 @@ function checkSets(d,n){
   return a===n||b===n?{ok:true,a,b,dd}:{msg:T(`${a}-${b} : il faut un gagnant.`,`${a}-${b}: a winner is needed.`)};
 }
 function ptsState(){const r=checkSets(modal.d,modal.fr?(modal.bo===1?1:2):need()),e=$('pstate'),ok=$('dlg').querySelector('[data-act=ok],[data-act=fok]');
-  if(e){e.textContent=r.ok?'✓ '+T('Score complet','Score complete'):r.msg;e.classList.toggle('ok',!!r.ok)}if(ok)ok.disabled=!r.ok;return r}
+  const n=modal.fr?(modal.bo===1?1:2):need(),dl=$('dlg'),fill=v=>v!==''&&v!=null;
+  // Un set au-delà du minimum n'apparaît que s'il est utile (ex. le set 3 à 1–1).
+  if(dl)modal.d.forEach((row,i)=>{let a=0,b=0,full=true;for(let k=0;k<i;k++){const[x,y]=modal.d[k];if(!fill(x)||!fill(y)){full=false;break}if(+x>+y)a++;else if(+y>+x)b++}
+    const vis=i<n||(full&&a<n&&b<n)||fill(row[0])||fill(row[1]);dl.querySelectorAll(`[data-pt-i="${i}"],[data-ri="${i}"]`).forEach(x=>x.style.display=vis?'':'none')});
+  if(e){e.textContent=r.ok?'✓ '+T('Score complet','Score complete'):r.msg+(r.first&&n===2&&modal.d.length>2?T(' Le set 3 n’apparaît qu’à 1–1.',' Set 3 only appears at 1–1.'):'');e.classList.toggle('ok',!!r.ok);e.classList.toggle('hint',!r.ok&&!!r.hint)}if(ok)ok.disabled=!r.ok;return r}
 function setsFrom(d){let a=0,b=0;for(const[x,y]of d){if(x===''||y===''||x==null||y==null)continue;if(+x>+y)a++;else if(+y>+x)b++}return[a,b]}
 function ptsGrid(m){
   const [a,b]=setsFrom(modal.d);
   return `<div class="ptsg"><span></span><b>${esc(pn(m.a))}</b><b>${esc(pn(m.b))}</b>
-  ${modal.d.map((r,i)=>`<span>Set ${i+1}</span>${[0,1].map(j=>`<input type="number" inputmode="numeric" min="0" max="99" data-pt-i="${i}" data-pt-j="${j}" value="${r[j]}" aria-label="Set ${i+1} · ${esc(pn(j?m.b:m.a))}">`).join('')}`).join('')}
+  ${modal.d.map((r,i)=>`<span data-ri="${i}">Set ${i+1}</span>${[0,1].map(j=>`<input type="number" inputmode="numeric" min="0" max="99" data-pt-i="${i}" data-pt-j="${j}" value="${r[j]}" aria-label="Set ${i+1} · ${esc(pn(j?m.b:m.a))}">`).join('')}`).join('')}
   <span>${T('Sets','Sets')}</span><output id="psa">${a}</output><output id="psb">${b}</output></div><p id="pstate" class="pstate" aria-live="polite"></p>`;
 }
 function drawScore(){
   const m=findM(modal.id);
   const warn=m.g!=null&&S.ko.some(x=>x.w!=null&&!x.bye)
     ?`<p class="warn">${T('La phase finale a commencé. Si ce score change les qualifiés ou leur ordre, son tableau sera refait et ses scores effacés.','The knockout stage has started. If this score changes who qualifies or their order, the bracket will be redrawn and its scores cleared.')}</p>`:'';
-  $('dlg').innerHTML=`<h2>${matchTitle(m)}</h2>${warn}
+  const fx=!EDIT&&mineFix(m)?`<p class="note fixn" style="margin:0 0 10px">${T('Tu as saisi ce score : tu peux le corriger jusqu’à ','You entered this score: you can fix it until ')}${hm(m.at+FIX)}.</p>`:'';
+  $('dlg').innerHTML=`<h2>${matchTitle(m)}</h2>${warn}${fx}
   <p class="note" style="margin:0 0 14px">${T('Premier à','First to')} ${pl(need(),'set','set')}${modal.pts?T(' · points de chaque set',' · points of each set'):''}</p>
   ${modal.pts?ptsGrid(m):['a','b'].map(k=>`<div class="pl"><span>${esc(pn(m[k]))}</span><button type="button" data-st="${k}-" aria-label="${T('Moins','Minus')}">−</button><output>${modal[k]}</output><button type="button" data-st="${k}+" aria-label="${T('Plus','Plus')}">+</button></div>`).join('')}
   <p id="derr" role="alert"></p>
@@ -1869,7 +1926,12 @@ function confirmWithdraw(id){
   $('dlg').innerHTML=`<h2>${T(`Retirer ${esc(pn(id))} ?`,`Withdraw ${esc(pn(id))}?`)}</h2><p style="margin:0">${what}</p><p class="note">${T('Tu pourras le réintégrer si c’est une erreur.','You can reinstate them if it’s a mistake.')}</p><div class="acts"><button type="button" data-act="close">${T('Annuler','Cancel')}</button><button type="button" class="primary dng" data-act="dowd">${T('Retirer','Withdraw')}</button></div>`;
 }
 function close(){modal=null;$('ov').hidden=true}
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
+// Message avec une action (ex. Annuler), affiché 6 secondes.
+function toastAct(t,sub,lbl,fn){const e=$('toast');
+  e.innerHTML=`<span>${esc(t)}${sub?`<small>${esc(sub)}</small>`:''}</span><button type="button">${esc(lbl)}</button>`;
+  e.classList.add('on','act');e.querySelector('button').onclick=()=>{e.classList.remove('on');clearTimeout(toast.t);fn()};
+  clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),6000)}
+function toast(t){const e=$('toast');e.classList.remove('act');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1800)}
 
 function start(){
   const n=S.players.length;
@@ -2018,6 +2080,7 @@ document.addEventListener('click',e=>{
   if(d.ddel){dropDefi(d.ddel);return}
   if(d.dplay){openFriendly(null,d.dplay);return}
   if(d.fbo&&modal&&modal.fr){const bo=+d.fbo;if(bo!==modal.bo){modal.bo=bo;const n=frRows(bo);modal.d=Array.from({length:n},(_,i)=>modal.d[i]||['',''])}drawFriendly();return}
+  if(d.rx){if(S){const k=S.id+d.rx;RX.has(k)?RX.delete(k):RX.add(k)}render();return}
   if(d.mf){MFILT=d.mf;MLIM=30;render();listIn('prbody');return}
   if(d.r){editPlayer(d.r);return}
   if(d.pg&&modal){modal.n=$('rname').value;modal.g=d.pg;drawPlayer();return}
@@ -2044,6 +2107,8 @@ document.addEventListener('click',e=>{
   if(d.act==='dsend'){sendDefi();return}
   if(d.act==='profil'){close();location.hash=location.hash==='#profil'?'':'#profil';return}
   if(d.act==='mmore'){MLIM+=30;render();return}
+  if(d.act==='fredit'){FREDIT=!FREDIT;render();return}
+  if(d.act==='pmore'){PMORE=!PMORE;render();return}
   if(!EDIT&&!['copy','close','ok','clear'].includes(d.act))return;
   if(d.vis&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;modal.priv=d.vis==='priv';drawTInfo();return}
   if(d.vsel&&modal&&modal.tn){if($('tnin'))modal.name=$('tnin').value;const u=d.vsel;if(u==='*'){const all=profils().map(r=>r.uid);modal.sel=new Set(modal.sel.size===all.length?[]:all)}else modal.sel.has(u)?modal.sel.delete(u):modal.sel.add(u);drawTInfo();return}
@@ -2084,12 +2149,19 @@ document.addEventListener('click',e=>{
       const m=findM(modal.id),n=need();let a=modal.a,bb=modal.b,dd=null;
       if(modal.pts){const r=checkSets(modal.d,n);if(!r.ok){$('derr').textContent=r.msg;return}a=r.a;bb=r.b;dd=r.dd}
       if(!((a===n&&bb<n)||(bb===n&&a<n))){$('derr').textContent=T('Un joueur doit avoir exactement '+pl(n,'set','set')+', l’autre moins.','One player must have exactly '+pl(n,'set','set')+', the other fewer.');return}
-      const id=m.id,pa=m.a,pb=m.b;close();backup(scoreLbl(pn(pa),a,bb,pn(pb),S.name));
+      const id=m.id,pa=m.a,pb=m.b,tid=S.id,prev=m.w!=null?{sa:m.sa,sb:m.sb,w:m.w,at:m.at,d:m.d,by:m.by}:null;close();backup(scoreLbl(pn(pa),a,bb,pn(pb),S.name));
       FLASH={ids:[id],t:Date.now()};
       // Ne rien écrire si, entre-temps, ce match a changé de joueurs (score corrigé ailleurs).
-      flip(()=>edit(()=>{const x=findM(id);if(!x||x.a!==pa||x.b!==pb)return;x.sa=a;x.sb=bb;x.w=a>bb?x.a:x.b;x.at=Date.now();if(dd)x.d=dd;else delete x.d;recompute();
+      flip(()=>edit(()=>{const x=findM(id);if(!x||x.a!==pa||x.b!==pb)return;x.sa=a;x.sb=bb;x.w=a>bb?x.a:x.b;x.at=Date.now();x.by=USER?.uid||'';if(dd)x.d=dd;else delete x.d;recompute();
         // Le gagnant arrive dans le match suivant du tableau : on le fait briller aussi.
-        const nx=allMs().find(y=>y.r===x.r+1&&y.id[0]===x.id[0]&&y.g==null&&x.g==null&&(y.a===x.w||y.b===x.w));if(nx)FLASH.ids.push(nx.id)},true));break;
+        const nx=allMs().find(y=>y.r===x.r+1&&y.id[0]===x.id[0]&&y.g==null&&x.g==null&&(y.a===x.w||y.b===x.w));if(nx)FLASH.ids.push(nx.id)},true));
+      toastAct(T('Score enregistré','Score saved'),`${pn(pa)} ${a}–${bb} ${pn(pb)}${EDIT?'':T(' · corrigeable 15 min',' · editable for 15 min')}`,T('Annuler','Undo'),()=>{
+        if(!S||S.id!==tid)return;
+        edit(()=>{const x=findM(id);if(!x||x.a!==pa||x.b!==pb)return;
+          if(prev){x.sa=prev.sa;x.sb=prev.sb;x.w=prev.w;if(prev.at)x.at=prev.at;else delete x.at;if(prev.d)x.d=prev.d;else delete x.d;if(prev.by)x.by=prev.by;else delete x.by}
+          else{x.sa=x.sb=x.w=null;delete x.d;delete x.at;delete x.by}recompute()},true);
+        backup(T('Score annulé','Score undone')+' · '+S.name);toast(T('Score annulé','Score undone'))});
+      break;
     }
   }
 });
